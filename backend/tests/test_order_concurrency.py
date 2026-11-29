@@ -1,4 +1,3 @@
-import asyncio
 import uuid
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
@@ -19,6 +18,7 @@ from app.models.workshop import Workshop
 from app.schemas.order import OrderStatusChange
 from app.services.order_service import OrderService
 from app.services.outbox import Outbox
+from tests.concurrency import run_concurrently
 from tests.factories import (
     assign_member,
     create_bay,
@@ -107,7 +107,7 @@ async def test_parallel_status_changes_end_with_one_winner(
 ) -> None:
     targets = [OrderStatus.DIAGNOSIS, OrderStatus.CANCELLED]
 
-    outcomes = await asyncio.gather(
+    outcomes = await run_concurrently(
         *(
             move_in_own_session(session_factory, settings, committed, actor, target)
             for actor, target in zip(committed.managers, targets, strict=True)

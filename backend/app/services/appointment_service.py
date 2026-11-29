@@ -2,10 +2,11 @@ import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from enum import StrEnum
 from zoneinfo import ZoneInfo
 
 from fastapi import status
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
@@ -42,6 +43,8 @@ BAY_CONSTRAINT = "ex_appointments_bay_id_period"
 VEHICLE_CONSTRAINT = "ex_appointments_vehicle_id_period"
 MAX_CALENDAR_RANGE_DAYS = 31
 REMINDER_BATCH_SIZE = 100
+DEADLOCK_SQLSTATE = "40P01"
+MAX_INSERT_ATTEMPTS_PER_BAY = 3
 
 ALLOWED_STAFF_TRANSITIONS: dict[AppointmentStatus, frozenset[AppointmentStatus]] = {
     AppointmentStatus.SCHEDULED: frozenset(
@@ -62,10 +65,21 @@ class DayAvailabilityResult:
     slots: list[AvailableSlot]
 
 
+class InsertOutcome(StrEnum):
+    INSERTED = "inserted"
+    BAY_TAKEN = "bay_taken"
+    DEADLOCKED = "deadlocked"
+
+
 def violated_constraint(error: IntegrityError) -> str | None:
     cause = getattr(error.orig, "__cause__", None)
     constraint_name = getattr(cause, "constraint_name", None)
     return constraint_name if isinstance(constraint_name, str) else None
+
+
+def is_deadlock(error: DBAPIError) -> bool:
+    cause = getattr(error.orig, "__cause__", None)
+    return getattr(cause, "sqlstate", None) == DEADLOCK_SQLSTATE
 
 
 def invalid_transition_error(
@@ -128,23 +142,28 @@ class AppointmentService:
             now if slot.start_at - now <= self._settings.appointment_reminder_window else None
         )
         for bay_id in slot.free_bay_ids:
-            appointment = Appointment(
-                workshop_id=workshop.id,
-                bay_id=bay_id,
-                vehicle_id=vehicle.id,
-                client_id=client.id,
-                service_type_id=service_type.id,
-                start_at=slot.start_at,
-                end_at=slot.end_at,
-                status=AppointmentStatus.SCHEDULED,
-                problem_description=data.problem_description,
-                reminder_sent_at=reminder_sent_at,
-            )
-            if await self._try_insert(appointment):
-                self._stage_appointment_event(appointment)
-                await self._session.commit()
-                await self._outbox.flush()
-                return await self._finalize_booking(appointment)
+            for _ in range(MAX_INSERT_ATTEMPTS_PER_BAY):
+                appointment = Appointment(
+                    workshop_id=workshop.id,
+                    bay_id=bay_id,
+                    vehicle_id=vehicle.id,
+                    client_id=client.id,
+                    service_type_id=service_type.id,
+                    start_at=slot.start_at,
+                    end_at=slot.end_at,
+                    status=AppointmentStatus.SCHEDULED,
+                    problem_description=data.problem_description,
+                    reminder_sent_at=reminder_sent_at,
+                )
+                outcome = await self._try_insert(appointment)
+                if outcome is InsertOutcome.INSERTED:
+                    self._stage_appointment_event(appointment)
+                    await self._session.commit()
+                    await self._outbox.flush()
+                    return await self._finalize_booking(appointment)
+                if outcome is InsertOutcome.BAY_TAKEN:
+                    break
+                logger.info("appointment_insert_deadlock_retried", bay_id=str(bay_id))
         raise self._slot_taken_error()
 
     async def list_for_client(
@@ -248,7 +267,7 @@ class AppointmentService:
         )
         return detailed
 
-    async def _try_insert(self, appointment: Appointment) -> bool:
+    async def _try_insert(self, appointment: Appointment) -> InsertOutcome:
         try:
             async with self._session.begin_nested():
                 self._appointments.add(appointment)
@@ -260,9 +279,13 @@ class AppointmentService:
                     "This vehicle already has an appointment at this time",
                 ) from error
             if constraint == BAY_CONSTRAINT:
-                return False
+                return InsertOutcome.BAY_TAKEN
             raise
-        return True
+        except DBAPIError as error:
+            if is_deadlock(error):
+                return InsertOutcome.DEADLOCKED
+            raise
+        return InsertOutcome.INSERTED
 
     async def _resolve_slot(
         self,
