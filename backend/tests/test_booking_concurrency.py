@@ -1,4 +1,3 @@
-import asyncio
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from datetime import UTC, datetime, time, timedelta
@@ -6,6 +5,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app.core.config import Settings
@@ -15,8 +15,9 @@ from app.models.user import User
 from app.models.vehicle import Vehicle
 from app.models.workshop import Workshop
 from app.schemas.appointment import AppointmentCreate
-from app.services.appointment_service import AppointmentService
+from app.services.appointment_service import AppointmentService, is_deadlock
 from app.services.outbox import Outbox
+from tests.concurrency import run_concurrently
 from tests.factories import (
     create_bay,
     create_service_type,
@@ -98,7 +99,7 @@ async def test_parallel_bookings_of_last_free_slot_end_with_one_winner(
         for _, vehicle in committed.clients
     ]
 
-    outcomes = await asyncio.gather(
+    outcomes = await run_concurrently(
         *(
             book_in_own_session(session_factory, settings, client, payload)
             for (client, _), payload in zip(committed.clients, payloads, strict=True)
@@ -109,3 +110,20 @@ async def test_parallel_bookings_of_last_free_slot_end_with_one_winner(
     async with session_factory() as session:
         stored = await session.scalar(text("SELECT count(*) FROM appointments"))
     assert stored == 1
+
+
+class DriverError(Exception):
+    def __init__(self, sqlstate: str) -> None:
+        super().__init__(sqlstate)
+        self.sqlstate = sqlstate
+
+
+def wrapped_driver_error(sqlstate: str) -> DBAPIError:
+    adapted = Exception("adapted driver error")
+    adapted.__cause__ = DriverError(sqlstate)
+    return DBAPIError("INSERT INTO appointments", {}, adapted)
+
+
+def test_deadlock_is_recognised_by_sqlstate() -> None:
+    assert is_deadlock(wrapped_driver_error("40P01"))
+    assert not is_deadlock(wrapped_driver_error("23P01"))

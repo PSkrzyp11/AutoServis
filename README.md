@@ -179,6 +179,7 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 - Free slots are computed every 15 minutes from the weekly opening hours, closure days, the service duration and existing appointments. A slot is free when at least one suitable bay is free for the whole duration. Services can require a bay type, for example a tire bay.
 - Clients pick a time, the bay is assigned automatically inside a database savepoint.
 - Double booking is impossible at the database level. Two `EXCLUDE USING gist` constraints on a generated `tstzrange` column prevent overlapping active appointments on the same bay and for the same vehicle. A concurrency test books the last free slot from two transactions at once and expects exactly one winner.
+- When two transactions insert conflicting rows at the same moment, PostgreSQL can resolve the exclusion check with a deadlock instead of a constraint violation. The losing booking retries the insert on the same bay, waits for the winner and then gets the regular `APPOINTMENT_SLOT_TAKEN` answer.
 - Opening hours are local wall-clock times. Slots are converted to UTC with `zoneinfo`, so daylight saving time changes are handled.
 - A confirmation email is sent after booking. An ARQ cron job runs every 15 minutes and sends reminders 24 hours ahead, claiming rows with `FOR UPDATE SKIP LOCKED` so that parallel workers never send the same reminder twice.
 - Booking rules are configurable in `.env`: lead time, booking horizon, client cancellation deadline and reminder window.
