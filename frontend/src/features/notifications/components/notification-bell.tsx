@@ -48,6 +48,20 @@ function useNotificationText(): (content: NotificationContent) => string {
           vehicle: content.vehicle,
           assignedBy: content.assignedBy,
         });
+      case "estimateAccepted":
+      case "estimateRejected":
+        return t(content.kind, {
+          number: content.orderNumber,
+          vehicle: content.vehicle,
+          decidedBy: content.decidedBy,
+        });
+      case "lowStock":
+        return t("lowStock", {
+          part: content.partName,
+          sku: content.sku,
+          quantity: content.quantity,
+          minimum: content.minQuantity,
+        });
     }
   };
 }
@@ -64,24 +78,33 @@ function NotificationItem({
   const content = describeNotification(notification);
   const isUnread = notification.read_at === null;
 
+  const className = cn(
+    "grid w-full gap-1 rounded-md p-2 text-left text-sm hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+    isUnread ? "bg-primary/5" : "",
+  );
+  const body = (
+    <>
+      <span className={isUnread ? "font-medium" : ""}>
+        {isUnread ? <span className="sr-only">{t("unread")} </span> : null}
+        {text(content)}
+      </span>
+      <time dateTime={notification.created_at} className="text-xs text-muted-foreground">
+        {formatDateTime(notification.created_at)}
+      </time>
+    </>
+  );
+
   return (
     <li>
-      <Link
-        href={content.href}
-        onClick={() => onOpen(notification)}
-        className={cn(
-          "grid gap-1 rounded-md p-2 text-sm hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-          isUnread ? "bg-primary/5" : "",
-        )}
-      >
-        <span className={isUnread ? "font-medium" : ""}>
-          {isUnread ? <span className="sr-only">{t("unread")} </span> : null}
-          {text(content)}
-        </span>
-        <time dateTime={notification.created_at} className="text-xs text-muted-foreground">
-          {formatDateTime(notification.created_at)}
-        </time>
-      </Link>
+      {content.href ? (
+        <Link href={content.href} onClick={() => onOpen(notification)} className={className}>
+          {body}
+        </Link>
+      ) : (
+        <button type="button" onClick={() => onOpen(notification)} className={className}>
+          {body}
+        </button>
+      )}
     </li>
   );
 }

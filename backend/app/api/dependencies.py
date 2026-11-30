@@ -15,6 +15,8 @@ from app.models.workshop import Workshop
 from app.schemas.pagination import PageParams
 from app.services.appointment_service import AppointmentService
 from app.services.auth_service import AuthService
+from app.services.estimate_service import EstimateService
+from app.services.inventory_service import InventoryService
 from app.services.notification_service import NotificationService
 from app.services.order_service import OrderService
 from app.services.password_reset_service import PasswordResetService
@@ -93,6 +95,18 @@ def get_order_service(
     return OrderService(session, settings, outbox)
 
 
+def get_inventory_service(session: SessionDep, outbox: OutboxDep) -> InventoryService:
+    return InventoryService(session, outbox)
+
+
+def get_estimate_service(
+    session: SessionDep,
+    settings: SettingsDep,
+    outbox: OutboxDep,
+) -> EstimateService:
+    return EstimateService(session, settings, outbox)
+
+
 def get_notification_service(session: SessionDep, outbox: OutboxDep) -> NotificationService:
     return NotificationService(session, outbox)
 
@@ -130,6 +144,8 @@ ServiceTypeServiceDep = Annotated[ServiceTypeService, Depends(get_service_type_s
 VehicleServiceDep = Annotated[VehicleService, Depends(get_vehicle_service)]
 AppointmentServiceDep = Annotated[AppointmentService, Depends(get_appointment_service)]
 OrderServiceDep = Annotated[OrderService, Depends(get_order_service)]
+InventoryServiceDep = Annotated[InventoryService, Depends(get_inventory_service)]
+EstimateServiceDep = Annotated[EstimateService, Depends(get_estimate_service)]
 NotificationServiceDep = Annotated[NotificationService, Depends(get_notification_service)]
 RealtimeServiceDep = Annotated[RealtimeService, Depends(get_realtime_service)]
 RealtimeGatewayDep = Annotated[RealtimeGateway, Depends(get_realtime_gateway)]

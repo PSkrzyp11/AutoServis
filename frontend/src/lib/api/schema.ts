@@ -591,6 +591,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workshops/{workshop_id}/orders/{order_id}/estimates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_estimates_api_v1_workshops__workshop_id__orders__order_id__estimates_get"];
+        put?: never;
+        post: operations["create_estimate_api_v1_workshops__workshop_id__orders__order_id__estimates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workshops/{workshop_id}/orders/{order_id}/estimates/{estimate_id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["replace_estimate_items_api_v1_workshops__workshop_id__orders__order_id__estimates__estimate_id__items_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workshops/{workshop_id}/orders/{order_id}/estimates/{estimate_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["send_estimate_api_v1_workshops__workshop_id__orders__order_id__estimates__estimate_id__send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workshops/{workshop_id}/orders/{order_id}/estimates/{estimate_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decide_on_behalf_api_v1_workshops__workshop_id__orders__order_id__estimates__estimate_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workshops/{workshop_id}/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_parts_api_v1_workshops__workshop_id__parts_get"];
+        put?: never;
+        post: operations["create_part_api_v1_workshops__workshop_id__parts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workshops/{workshop_id}/parts/{part_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_part_api_v1_workshops__workshop_id__parts__part_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update_part_api_v1_workshops__workshop_id__parts__part_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/workshops/{workshop_id}/parts/{part_id}/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_movements_api_v1_workshops__workshop_id__parts__part_id__movements_get"];
+        put?: never;
+        post: operations["record_movement_api_v1_workshops__workshop_id__parts__part_id__movements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/mine": {
         parameters: {
             query?: never;
@@ -617,6 +729,54 @@ export interface paths {
         get: operations["get_my_order_api_v1_orders__order_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/estimates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_my_estimates_api_v1_orders__order_id__estimates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/estimates/{estimate_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["accept_estimate_api_v1_orders__order_id__estimates__estimate_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/estimates/{estimate_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reject_estimate_api_v1_orders__order_id__estimates__estimate_id__reject_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -852,6 +1012,7 @@ export interface components {
             city?: string | null;
             phone?: string | null;
             email?: string | null;
+            labor_rate_net?: (number | string) | null;
             is_active?: boolean | null;
         };
         AppointmentBay: {
@@ -989,10 +1150,83 @@ export interface components {
                 [key: string]: components["schemas"]["JsonValue"];
             };
         };
-        ErrorCode: "VALIDATION_ERROR" | "UNAUTHORIZED" | "INVALID_CREDENTIALS" | "INVALID_TOKEN" | "TOKEN_EXPIRED" | "FORBIDDEN" | "USER_INACTIVE" | "EMAIL_ALREADY_REGISTERED" | "SELF_MODIFICATION_FORBIDDEN" | "WORKSHOP_ACCESS_DENIED" | "USER_NOT_STAFF" | "MEMBER_ALREADY_EXISTS" | "CLOSURE_ALREADY_EXISTS" | "BAY_NAME_TAKEN" | "SERVICE_NAME_TAKEN" | "VIN_ALREADY_REGISTERED" | "SERVICE_NOT_AVAILABLE" | "SLOT_NOT_AVAILABLE" | "APPOINTMENT_SLOT_TAKEN" | "VEHICLE_ALREADY_BOOKED" | "CANCELLATION_TOO_LATE" | "INVALID_STATUS_TRANSITION" | "ORDER_STATUS_CONFLICT" | "DIAGNOSIS_REQUIRED" | "ORDER_CLOSED" | "ORDER_NOT_ASSIGNED_TO_YOU" | "ORDER_ALREADY_ASSIGNED" | "ASSIGNEE_NOT_IN_WORKSHOP" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "RATE_LIMITED" | "HTTP_ERROR" | "INTERNAL_ERROR";
+        ErrorCode: "VALIDATION_ERROR" | "UNAUTHORIZED" | "INVALID_CREDENTIALS" | "INVALID_TOKEN" | "TOKEN_EXPIRED" | "FORBIDDEN" | "USER_INACTIVE" | "EMAIL_ALREADY_REGISTERED" | "SELF_MODIFICATION_FORBIDDEN" | "WORKSHOP_ACCESS_DENIED" | "USER_NOT_STAFF" | "MEMBER_ALREADY_EXISTS" | "CLOSURE_ALREADY_EXISTS" | "BAY_NAME_TAKEN" | "SERVICE_NAME_TAKEN" | "VIN_ALREADY_REGISTERED" | "SERVICE_NOT_AVAILABLE" | "SLOT_NOT_AVAILABLE" | "APPOINTMENT_SLOT_TAKEN" | "VEHICLE_ALREADY_BOOKED" | "CANCELLATION_TOO_LATE" | "INVALID_STATUS_TRANSITION" | "ORDER_STATUS_CONFLICT" | "DIAGNOSIS_REQUIRED" | "ORDER_CLOSED" | "ORDER_NOT_ASSIGNED_TO_YOU" | "ORDER_ALREADY_ASSIGNED" | "ASSIGNEE_NOT_IN_WORKSHOP" | "ESTIMATE_REQUIRED" | "ESTIMATE_ALREADY_OPEN" | "ESTIMATE_NOT_EDITABLE" | "ESTIMATE_EMPTY" | "ESTIMATE_NOT_PENDING" | "PART_SKU_TAKEN" | "PART_NOT_AVAILABLE" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "RATE_LIMITED" | "HTTP_ERROR" | "INTERNAL_ERROR";
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
         };
+        EstimateDecidedNotification: {
+            id: string;
+            read_at: string | null;
+            created_at: string;
+            type: "ESTIMATE_DECIDED";
+            payload: components["schemas"]["EstimateDecidedPayload"];
+        };
+        EstimateDecidedPayload: {
+            order_id: string;
+            order_number: number;
+            workshop_id: string;
+            vehicle: string;
+            estimate_version: number;
+            accepted: boolean;
+            decided_by: string;
+            on_behalf: boolean;
+        };
+        EstimateDecision: "ACCEPT" | "REJECT";
+        EstimateDecisionOnBehalf: {
+            decision: components["schemas"]["EstimateDecision"];
+            note: string;
+        };
+        EstimateItemRead: {
+            id: string;
+            position: number;
+            type: components["schemas"]["EstimateItemType"];
+            part_id: string | null;
+            name: string;
+            quantity: string;
+            unit: components["schemas"]["QuantityUnit"];
+            unit_price_net: string;
+            vat_rate: string;
+            net_amount: string;
+            vat_amount: string;
+            gross_amount: string;
+        };
+        EstimateItemType: "PART" | "LABOR";
+        EstimateItemsUpdate: {
+            items: (components["schemas"]["EstimatePartItemInput"] | components["schemas"]["EstimateLaborItemInput"])[];
+        };
+        EstimateLaborItemInput: {
+            type: "LABOR";
+            name: string;
+            quantity: number | string;
+            unit_price_net?: (number | string) | null;
+            vat_rate?: number | string | null;
+        };
+        EstimatePartItemInput: {
+            type: "PART";
+            part_id: string;
+            quantity: number | string;
+            unit_price_net?: (number | string) | null;
+        };
+        EstimateRead: {
+            labor_net: string;
+            parts_net: string;
+            total_net: string;
+            total_vat: string;
+            total_gross: string;
+            id: string;
+            version: number;
+            status: components["schemas"]["EstimateStatus"];
+            created_at: string;
+            sent_at: string | null;
+            decided_at: string | null;
+            decided_on_behalf: boolean;
+            decision_note: string | null;
+            items: components["schemas"]["EstimateItemRead"][];
+        };
+        EstimateRejection: {
+            reason?: string | null;
+        };
+        EstimateStatus: "DRAFT" | "SENT" | "ACCEPTED" | "REJECTED";
         HealthResponse: {
             status: components["schemas"]["ComponentStatus"];
             components?: {
@@ -1005,11 +1239,28 @@ export interface components {
             email: string;
             password: string;
         };
+        LowStockNotification: {
+            id: string;
+            read_at: string | null;
+            created_at: string;
+            type: "LOW_STOCK";
+            payload: components["schemas"]["LowStockPayload"];
+        };
+        LowStockPayload: {
+            workshop_id: string;
+            part_id: string;
+            part_name: string;
+            sku: string;
+            unit: components["schemas"]["QuantityUnit"];
+            quantity: string;
+            min_quantity: string;
+        };
+        ManualMovementReason: "DELIVERY" | "CORRECTION";
         MechanicAssignment: {
             mechanic_id: string | null;
         };
         NotificationPage: {
-            items: (components["schemas"]["OrderStatusChangedNotification"] | components["schemas"]["OrderAssignedNotification"])[];
+            items: (components["schemas"]["OrderStatusChangedNotification"] | components["schemas"]["OrderAssignedNotification"] | components["schemas"]["EstimateDecidedNotification"] | components["schemas"]["LowStockNotification"])[];
             total: number;
             limit: number;
             offset: number;
@@ -1106,8 +1357,20 @@ export interface components {
             limit: number;
             offset: number;
         };
+        Page_PartRead_: {
+            items: components["schemas"]["PartRead"][];
+            total: number;
+            limit: number;
+            offset: number;
+        };
         Page_StaffOrderSummary_: {
             items: components["schemas"]["StaffOrderSummary"][];
+            total: number;
+            limit: number;
+            offset: number;
+        };
+        Page_StockMovementRead_: {
+            items: components["schemas"]["StockMovementRead"][];
             total: number;
             limit: number;
             offset: number;
@@ -1136,6 +1399,38 @@ export interface components {
             limit: number;
             offset: number;
         };
+        PartCreate: {
+            sku: string;
+            name: string;
+            unit: components["schemas"]["QuantityUnit"];
+            unit_price_net: number | string;
+            vat_rate: number | string;
+            min_quantity: number | string;
+            initial_quantity: number | string;
+        };
+        PartRead: {
+            id: string;
+            sku: string;
+            name: string;
+            unit: components["schemas"]["QuantityUnit"];
+            unit_price_net: string;
+            vat_rate: string;
+            quantity: string;
+            min_quantity: string;
+            is_active: boolean;
+            readonly unit_price_gross: string;
+            readonly is_below_minimum: boolean;
+        };
+        PartSortField: "name" | "sku" | "quantity";
+        PartUpdate: {
+            sku?: string | null;
+            name?: string | null;
+            unit?: components["schemas"]["QuantityUnit"] | null;
+            unit_price_net?: (number | string) | null;
+            vat_rate?: number | string | null;
+            min_quantity?: number | string | null;
+            is_active?: boolean | null;
+        };
         PasswordResetConfirmRequest: {
             token: string;
             new_password: string;
@@ -1143,6 +1438,7 @@ export interface components {
         PasswordResetRequest: {
             email: string;
         };
+        QuantityUnit: "PIECE" | "SET" | "LITER" | "HOUR";
         RealtimeTicketRead: {
             ticket: string;
             expires_in_seconds: number;
@@ -1194,6 +1490,39 @@ export interface components {
             order: components["schemas"]["AppointmentOrder"] | null;
             client: components["schemas"]["AppointmentClient"];
         };
+        StaffEstimateItemRead: {
+            id: string;
+            position: number;
+            type: components["schemas"]["EstimateItemType"];
+            part_id: string | null;
+            name: string;
+            quantity: string;
+            unit: components["schemas"]["QuantityUnit"];
+            unit_price_net: string;
+            vat_rate: string;
+            net_amount: string;
+            vat_amount: string;
+            gross_amount: string;
+            stock_quantity: string | null;
+        };
+        StaffEstimateRead: {
+            labor_net: string;
+            parts_net: string;
+            total_net: string;
+            total_vat: string;
+            total_gross: string;
+            id: string;
+            version: number;
+            status: components["schemas"]["EstimateStatus"];
+            created_at: string;
+            sent_at: string | null;
+            decided_at: string | null;
+            decided_on_behalf: boolean;
+            decision_note: string | null;
+            items: components["schemas"]["StaffEstimateItemRead"][];
+            created_by: components["schemas"]["OrderPerson"] | null;
+            decided_by: components["schemas"]["OrderPerson"] | null;
+        };
         StaffOrderDetail: {
             id: string;
             number: number;
@@ -1226,6 +1555,23 @@ export interface components {
             appointment: components["schemas"]["OrderAppointment"];
             allowed_transitions: components["schemas"]["OrderStatus"][];
         };
+        StockMovementCreate: {
+            reason: components["schemas"]["ManualMovementReason"];
+            delta: number | string;
+            note?: string | null;
+        };
+        StockMovementRead: {
+            id: string;
+            reason: components["schemas"]["StockMovementReason"];
+            delta: string;
+            quantity_after: string;
+            note: string | null;
+            order_id: string | null;
+            estimate_id: string | null;
+            created_by: components["schemas"]["OrderPerson"] | null;
+            created_at: string;
+        };
+        StockMovementReason: "DELIVERY" | "CORRECTION" | "ESTIMATE_ACCEPTED";
         UnreadNotificationCount: {
             unread_count: number;
         };
@@ -1318,6 +1664,7 @@ export interface components {
             email: string;
             timezone: string;
             is_active: boolean;
+            labor_rate_net: string;
             created_at: string;
         };
         WorkshopStaffDetail: {
@@ -1332,6 +1679,7 @@ export interface components {
             email: string;
             timezone: string;
             is_active: boolean;
+            labor_rate_net: string;
             created_at: string;
             opening_hours: components["schemas"]["OpeningHoursEntry"][];
             bays: components["schemas"]["BayRead"][];
@@ -1353,6 +1701,7 @@ export interface components {
             city?: string | null;
             phone?: string | null;
             email?: string | null;
+            labor_rate_net?: (number | string) | null;
         };
     };
     responses: never;
@@ -3531,6 +3880,680 @@ export interface operations {
             };
         };
     };
+    list_estimates_api_v1_workshops__workshop_id__orders__order_id__estimates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+                workshop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffEstimateRead"][];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_estimate_api_v1_workshops__workshop_id__orders__order_id__estimates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+                workshop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffEstimateRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    replace_estimate_items_api_v1_workshops__workshop_id__orders__order_id__estimates__estimate_id__items_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+                estimate_id: string;
+                workshop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstimateItemsUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffEstimateRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    send_estimate_api_v1_workshops__workshop_id__orders__order_id__estimates__estimate_id__send_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+                estimate_id: string;
+                workshop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffEstimateRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    decide_on_behalf_api_v1_workshops__workshop_id__orders__order_id__estimates__estimate_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+                estimate_id: string;
+                workshop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstimateDecisionOnBehalf"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffEstimateRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_parts_api_v1_workshops__workshop_id__parts_get: {
+        parameters: {
+            query?: {
+                search?: string | null;
+                below_minimum?: boolean;
+                include_inactive?: boolean;
+                sort_by?: components["schemas"]["PartSortField"];
+                sort_order?: components["schemas"]["SortOrder"];
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                workshop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_PartRead_"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_part_api_v1_workshops__workshop_id__parts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workshop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_part_api_v1_workshops__workshop_id__parts__part_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part_id: string;
+                workshop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_part_api_v1_workshops__workshop_id__parts__part_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part_id: string;
+                workshop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_movements_api_v1_workshops__workshop_id__parts__part_id__movements_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                part_id: string;
+                workshop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_StockMovementRead_"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    record_movement_api_v1_workshops__workshop_id__parts__part_id__movements_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part_id: string;
+                workshop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockMovementCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_my_orders_api_v1_orders_mine_get: {
         parameters: {
             query?: {
@@ -3614,6 +4637,187 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_my_estimates_api_v1_orders__order_id__estimates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateRead"][];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    accept_estimate_api_v1_orders__order_id__estimates__estimate_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+                estimate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reject_estimate_api_v1_orders__order_id__estimates__estimate_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+                estimate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstimateRejection"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3737,7 +4941,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OrderStatusChangedNotification"] | components["schemas"]["OrderAssignedNotification"];
+                    "application/json": components["schemas"]["OrderStatusChangedNotification"] | components["schemas"]["OrderAssignedNotification"] | components["schemas"]["EstimateDecidedNotification"] | components["schemas"]["LowStockNotification"];
                 };
             };
             401: {

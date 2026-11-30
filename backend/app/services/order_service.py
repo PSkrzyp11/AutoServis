@@ -22,9 +22,9 @@ from app.schemas.order import OrderScope, OrderStatusChange
 from app.schemas.pagination import PageParams
 from app.services.notification_service import NotificationService
 from app.services.order_workflow import (
-    STATUSES_REQUIRING_DIAGNOSIS,
     can_operate,
     is_closed,
+    is_estimate_driven,
     is_transition_allowed,
 )
 from app.services.outbox import Outbox
@@ -41,6 +41,15 @@ class OrderBoardResult:
 
 def order_not_found() -> NotFoundError:
     return NotFoundError("Order not found")
+
+
+def invalid_transition_error(current: OrderStatus, target: OrderStatus) -> AppError:
+    return AppError(
+        ErrorCode.INVALID_STATUS_TRANSITION,
+        f"Order cannot change status from {current.value} to {target.value}",
+        status_code=status.HTTP_409_CONFLICT,
+        details={"from": current.value, "to": target.value},
+    )
 
 
 class OrderService:
@@ -115,48 +124,76 @@ class OrderService:
                 details={"current_status": order.status.value},
             )
         self._ensure_can_operate(order, actor)
-        if not is_transition_allowed(order.status, change.status):
+        if is_estimate_driven(order.status, change.status):
             raise AppError(
-                ErrorCode.INVALID_STATUS_TRANSITION,
-                f"Order cannot change status from {order.status.value} to {change.status.value}",
+                ErrorCode.ESTIMATE_REQUIRED,
+                "This status change happens through the estimate",
                 status_code=status.HTTP_409_CONFLICT,
                 details={"from": order.status.value, "to": change.status.value},
             )
-        if change.status in STATUSES_REQUIRING_DIAGNOSIS and not order.diagnosis:
-            raise ConflictError(
-                ErrorCode.DIAGNOSIS_REQUIRED,
-                "Describe the diagnosis before asking the client for approval",
-            )
+        if not is_transition_allowed(order.status, change.status):
+            raise invalid_transition_error(order.status, change.status)
 
-        now = utc_now()
-        previous = order.status
         if order.mechanic_id is None and actor.role is UserRole.MECHANIC:
             order.mechanic_id = actor.id
-        order.status = change.status
+        detailed = await self.stage_transition(order, change.status, actor, change.note)
+        await self._commit_and_announce(detailed)
+        return await self._get_detailed(order.id)
+
+    async def stage_transition(
+        self,
+        order: ServiceOrder,
+        target: OrderStatus,
+        actor: User,
+        note: str | None = None,
+    ) -> ServiceOrder:
+        if not is_transition_allowed(order.status, target):
+            raise invalid_transition_error(order.status, target)
+        now = utc_now()
+        previous = order.status
+        order.status = target
         order.status_changed_at = now
-        if is_closed(change.status):
+        if is_closed(target):
             order.closed_at = now
         self._orders.add_history(
             OrderStatusHistory(
                 order_id=order.id,
                 from_status=previous,
-                to_status=change.status,
+                to_status=target,
                 changed_by_id=actor.id,
-                note=change.note,
+                note=note,
                 changed_at=now,
             )
         )
         await self._session.flush()
         detailed = await self._get_detailed(order.id)
-        self._notifications.stage_order_status_changed(detailed, previous, change.status)
-        await self._commit_and_announce(detailed)
+        self._notifications.stage_order_status_changed(detailed, previous, target)
         logger.info(
             "order_status_changed",
             order_id=str(order.id),
             from_status=previous.value,
-            to_status=change.status.value,
+            to_status=target.value,
         )
-        return await self._get_detailed(order.id)
+        return detailed
+
+    async def lock_for_staff(self, workshop: Workshop, order_id: uuid.UUID) -> ServiceOrder:
+        return await self._lock(workshop, order_id)
+
+    async def lock_for_client(self, client: User, order_id: uuid.UUID) -> ServiceOrder:
+        order = await self._orders.get_for_update(order_id)
+        if order is None or not await self._orders.belongs_to_client(order.id, client.id):
+            raise order_not_found()
+        return order
+
+    def ensure_can_operate(self, order: ServiceOrder, actor: User) -> None:
+        self._ensure_open(order)
+        self._ensure_can_operate(order, actor)
+
+    async def commit_and_announce(self, order: ServiceOrder) -> None:
+        await self._commit_and_announce(order)
+
+    async def get_detailed(self, order_id: uuid.UUID) -> ServiceOrder:
+        return await self._get_detailed(order_id)
 
     async def update_diagnosis(
         self,

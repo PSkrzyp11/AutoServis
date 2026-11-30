@@ -196,6 +196,15 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 - Mechanics see all orders of their workshop but change only orders assigned to them or unassigned ones; moving an unassigned order assigns it to them. Managers can change any order and assign mechanics. Each order in the API lists the transitions the signed in user may perform, so the frontend does not duplicate the rules.
 - Clients receive an in-app notification for every status change and an email (Polish template) when the order waits for their approval, is ready for pickup or is cancelled. Mechanics are notified when a manager assigns them an order.
 
+### Estimates and inventory
+
+- Every workshop keeps its parts in stock with a SKU, net price, VAT rate, quantity and minimum level (`/api/v1/workshops/{id}/parts`). Managers add parts, record deliveries and corrections, and every change is stored as a stock movement with its author and reason.
+- Mechanics prepare an estimate from inventory parts and labor hours. Part prices default to the inventory price and labor to the workshop hourly rate. Amounts are calculated on the server with `Decimal`, rounded per line to grosze and stored as net, VAT and gross.
+- Sending the estimate moves the order to `WAITING_FOR_APPROVAL`. Only the estimate can move the order into or out of that status: staff cannot do it by hand (`ESTIMATE_REQUIRED`).
+- The client accepts or rejects the estimate with one click. A manager can record the decision on the client's behalf after a phone call, with a required note kept in the order history.
+- Acceptance takes the parts from stock and starts the repair. When a part is missing, the stock goes below zero, the order waits for parts and managers see the shortage in the low stock list. Managers get an in-app notification and an email when a part drops below its minimum.
+- Part rows are locked in the same order (by id) during acceptance, so two acceptances sharing parts never deadlock. A test accepts two estimates with the same parts in reverse order at the same time.
+- A rejected estimate sends the order back to diagnosis; the next version starts as a copy of the rejected one, and all versions stay in the history. Only one estimate per order can be in progress, enforced by a partial unique index.
 ### Realtime updates
 
 - The browser asks `POST /api/v1/realtime/tickets` for a one-time ticket (stored hashed in Redis for 30 seconds) and opens `ws://.../api/v1/realtime/socket?ticket=...`. The access token never appears in a URL, and the `Origin` header is checked against an allow list.
@@ -227,7 +236,7 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 2. ✅ Workshops, vehicles, service bays and demo seed data
 3. ✅ Bookings and calendar with database-level double booking protection
 4. ✅ Repair orders, state machine, Kanban board, WebSockets, notifications
-5. Cost estimates, inventory, chat with photo attachments
+5. 🚧 Cost estimates, inventory, chat with photo attachments (estimates and inventory backend done)
 6. PDF invoices, Stripe payments, background emails
 7. AI diagnostic assistant and workshop manager dashboard
 8. End-to-end tests, UI polish, monitoring and deployment

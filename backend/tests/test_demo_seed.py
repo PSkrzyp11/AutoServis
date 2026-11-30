@@ -8,7 +8,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.cli import resolve_demo_password
 from app.core.config import Environment, Settings
-from app.models.enums import OrderStatus
+from app.models.enums import EstimateStatus, OrderStatus, StockMovementReason
+from app.models.estimate import Estimate
+from app.models.inventory import Part, StockMovement
 from app.models.service_order import OrderStatusHistory, ServiceOrder
 from app.models.service_type import ServiceType
 from app.models.workshop import Workshop
@@ -29,6 +31,8 @@ async def test_demo_seed_is_idempotent(db_session: AsyncSession) -> None:
     assert first_run.vehicles_created == sum(len(client.vehicles) for client in data.clients)
     assert first_run.memberships_created == sum(len(item.staff) for item in data.workshops)
     assert first_run.orders_created == len(data.orders)
+    assert first_run.parts_created == sum(len(item.stock) for item in data.workshops)
+    assert first_run.estimates_created == sum(1 for order in data.orders if order.estimate)
     assert all(count == 0 for count in asdict(second_run).values())
 
 
@@ -98,3 +102,32 @@ async def test_demo_orders_cover_every_status_with_history(db_session: AsyncSess
     assert counts[OrderStatus.RECEIVED] == 1
     assert counts[OrderStatus.COMPLETED] == 6
     assert closed_without_date == 0
+
+
+async def test_demo_estimates_match_order_statuses_and_stock(db_session: AsyncSession) -> None:
+    await DemoSeeder(db_session, DEMO_PASSWORD).run(load_seed_data())
+
+    statuses = dict(
+        (
+            await db_session.execute(
+                select(ServiceOrder.status, Estimate.status).join(
+                    Estimate, Estimate.order_id == ServiceOrder.id
+                )
+            )
+        ).all()
+    )
+    missing_egr = await db_session.scalar(
+        select(Part.quantity)
+        .join(Workshop, Workshop.id == Part.workshop_id)
+        .where(Part.sku == "ZAWOR-EGR", Workshop.city == "Warszawa")
+    )
+    taken = await db_session.scalar(
+        select(func.count())
+        .select_from(StockMovement)
+        .where(StockMovement.reason == StockMovementReason.ESTIMATE_ACCEPTED)
+    )
+
+    assert statuses[OrderStatus.WAITING_FOR_APPROVAL] is EstimateStatus.SENT
+    assert statuses[OrderStatus.COMPLETED] is EstimateStatus.ACCEPTED
+    assert missing_egr == -1
+    assert taken == 10

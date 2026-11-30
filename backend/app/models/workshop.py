@@ -1,10 +1,12 @@
 import uuid
 from datetime import date, time
+from decimal import Decimal
 
 from sqlalchemy import (
     CheckConstraint,
     Date,
     ForeignKey,
+    Numeric,
     SmallInteger,
     String,
     Time,
@@ -21,6 +23,9 @@ WORKSHOP_SLUG_MAX_LENGTH = 220
 TAX_ID_LENGTH = 10
 POSTAL_CODE_LENGTH = 6
 CLOSURE_REASON_MAX_LENGTH = 200
+DEFAULT_LABOR_RATE_NET = Decimal(150)
+LABOR_RATE_PRECISION = 12
+LABOR_RATE_SCALE = 2
 
 
 class Workshop(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -36,6 +41,11 @@ class Workshop(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     email: Mapped[str] = mapped_column(String(320))
     timezone: Mapped[str] = mapped_column(String(64), default=DEFAULT_WORKSHOP_TIMEZONE)
     is_active: Mapped[bool] = mapped_column(default=True, server_default=true())
+    labor_rate_net: Mapped[Decimal] = mapped_column(
+        Numeric(LABOR_RATE_PRECISION, LABOR_RATE_SCALE),
+        default=DEFAULT_LABOR_RATE_NET,
+        server_default="150.00",
+    )
 
 
 class WorkshopMember(CreatedAtMixin, Base):

@@ -13,12 +13,23 @@ from app.core.text import slugify
 from app.core.time import utc_now
 from app.models.appointment import Appointment
 from app.models.bay import Bay
-from app.models.enums import AppointmentStatus, UserRole
+from app.models.enums import (
+    AppointmentStatus,
+    EstimateItemType,
+    EstimateStatus,
+    OrderStatus,
+    QuantityUnit,
+    StockMovementReason,
+    UserRole,
+)
+from app.models.estimate import Estimate, EstimateItem
+from app.models.inventory import Part, StockMovement
 from app.models.service_order import OrderStatusHistory, ServiceOrder
 from app.models.service_type import ServiceType
 from app.models.user import User
 from app.models.vehicle import Vehicle
 from app.models.workshop import Workshop, WorkshopClosure, WorkshopMember
+from app.repositories.inventory_repository import PartRepository
 from app.repositories.order_repository import OrderRepository
 from app.repositories.user_repository import UserRepository
 from app.repositories.vehicle_repository import VehicleRepository
@@ -28,12 +39,14 @@ from app.repositories.workshop_schedule_repository import WorkshopScheduleReposi
 from app.schemas.service_type import ServiceTypeCreate
 from app.schemas.vehicle import VehicleCreate
 from app.schemas.workshop import OpeningHoursUpdate, WorkshopCreate
-from app.seed.schemas import SeedData, SeedOrder, SeedPerson, SeedWorkshop
+from app.seed.schemas import SeedData, SeedOrder, SeedPart, SeedPerson, SeedWorkshop
+from app.services.estimate_pricing import PricedLine, estimate_totals, line_amounts
 from app.services.order_workflow import is_closed, path_to
 from app.services.workshop_schedule_service import WorkshopScheduleService
 from app.services.workshop_service import WorkshopService
 
 MAX_HISTORY_STEP = timedelta(hours=3)
+LABOR_VAT_RATE = Decimal(23)
 
 logger = get_logger()
 
@@ -48,6 +61,8 @@ class SeedSummary:
     closures_created: int = 0
     vehicles_created: int = 0
     orders_created: int = 0
+    parts_created: int = 0
+    estimates_created: int = 0
 
 
 def adjusted_price(price: Decimal, adjustment_percent: int) -> Decimal:
@@ -65,13 +80,14 @@ class DemoSeeder:
         self._service_types = ServiceTypeRepository(session)
         self._vehicles = VehicleRepository(session)
         self._orders = OrderRepository(session)
+        self._parts = PartRepository(session)
         self._workshop_service = WorkshopService(session)
         self._schedule_service = WorkshopScheduleService(session)
         self._summary = SeedSummary()
 
     async def run(self, data: SeedData) -> SeedSummary:
         for workshop_data in data.workshops:
-            await self._seed_workshop(workshop_data, data.service_catalog)
+            await self._seed_workshop(workshop_data, data.service_catalog, data.parts_catalog)
         for client_data in data.clients:
             client = await self._ensure_user(client_data, UserRole.CLIENT)
             for vehicle_data in client_data.vehicles:
@@ -85,6 +101,7 @@ class DemoSeeder:
         self,
         data: SeedWorkshop,
         service_catalog: list[ServiceTypeCreate],
+        parts_catalog: list[SeedPart],
     ) -> None:
         workshop = await self._ensure_workshop(data)
         if not await self._schedule.list_opening_hours(workshop.id):
@@ -95,6 +112,7 @@ class DemoSeeder:
         await self._ensure_closures(workshop, data)
         await self._ensure_bays(workshop, data)
         await self._ensure_service_types(workshop, service_catalog, data.price_adjustment_percent)
+        await self._ensure_parts(workshop, data, parts_catalog)
         for staff_data in data.staff:
             staff_member = await self._ensure_user(staff_data, staff_data.role)
             await self._ensure_membership(workshop, staff_member)
@@ -269,3 +287,133 @@ class DemoSeeder:
             )
         await self._session.flush()
         self._summary.orders_created += 1
+        if data.estimate:
+            await self._create_estimate(
+                workshop,
+                order,
+                data,
+                path=path,
+                changed_at=changed_at,
+                client_id=client.id,
+            )
+
+    async def _ensure_parts(
+        self,
+        workshop: Workshop,
+        data: SeedWorkshop,
+        parts_catalog: list[SeedPart],
+    ) -> None:
+        catalog = {part.sku: part for part in parts_catalog}
+        for sku, quantity in data.stock.items():
+            part_data = catalog.get(sku)
+            if part_data is None:
+                message = f"Unknown SKU in demo stock: {sku}"
+                raise ValueError(message)
+            if await self._parts.get_by_sku(workshop.id, part_data.sku) is not None:
+                continue
+            part = Part(
+                id=uuid.uuid4(),
+                workshop_id=workshop.id,
+                sku=part_data.sku,
+                name=part_data.name,
+                unit=part_data.unit,
+                unit_price_net=adjusted_price(
+                    part_data.unit_price_net,
+                    data.price_adjustment_percent,
+                ),
+                vat_rate=part_data.vat_rate,
+                min_quantity=part_data.min_quantity,
+                quantity=quantity,
+                is_active=True,
+            )
+            self._parts.add(part)
+            if quantity > 0:
+                self._parts.add_movement(
+                    StockMovement(
+                        part_id=part.id,
+                        reason=StockMovementReason.DELIVERY,
+                        delta=quantity,
+                        quantity_after=quantity,
+                    )
+                )
+            self._summary.parts_created += 1
+        await self._session.flush()
+
+    async def _create_estimate(
+        self,
+        workshop: Workshop,
+        order: ServiceOrder,
+        data: SeedOrder,
+        *,
+        path: list[OrderStatus],
+        changed_at: list[datetime],
+        client_id: uuid.UUID,
+    ) -> None:
+        approval_index = path.index(OrderStatus.WAITING_FOR_APPROVAL)
+        accepted = data.status is not OrderStatus.WAITING_FOR_APPROVAL
+        decided_at = changed_at[approval_index + 1] if accepted else None
+        estimate = Estimate(
+            id=uuid.uuid4(),
+            order_id=order.id,
+            version=1,
+            status=EstimateStatus.ACCEPTED if accepted else EstimateStatus.SENT,
+            created_by_id=order.mechanic_id,
+            sent_at=changed_at[approval_index],
+            decided_at=decided_at,
+            decided_by_id=client_id if accepted else None,
+        )
+        self._session.add(estimate)
+        priced: list[PricedLine] = []
+        used_parts: list[tuple[Part, Decimal]] = []
+        for position, item in enumerate(data.estimate, start=1):
+            part = await self._parts.get_by_sku(workshop.id, item.part) if item.part else None
+            if item.part and part is None:
+                message = f"Unknown SKU in demo estimate: {item.part}"
+                raise ValueError(message)
+            item_type = EstimateItemType.PART if part else EstimateItemType.LABOR
+            unit_price = part.unit_price_net if part else workshop.labor_rate_net
+            vat_rate = part.vat_rate if part else LABOR_VAT_RATE
+            amounts = line_amounts(item.quantity, unit_price, vat_rate)
+            priced.append(PricedLine(type=item_type, amounts=amounts))
+            self._session.add(
+                EstimateItem(
+                    estimate_id=estimate.id,
+                    position=position,
+                    type=item_type,
+                    part_id=part.id if part else None,
+                    name=part.name if part else item.labor or "",
+                    quantity=item.quantity,
+                    unit=part.unit if part else QuantityUnit.HOUR,
+                    unit_price_net=unit_price,
+                    vat_rate=vat_rate,
+                    net_amount=amounts.net,
+                    vat_amount=amounts.vat,
+                    gross_amount=amounts.gross,
+                )
+            )
+            if part:
+                used_parts.append((part, item.quantity))
+        totals = estimate_totals(priced)
+        estimate.labor_net = totals.labor_net
+        estimate.parts_net = totals.parts_net
+        estimate.total_net = totals.total_net
+        estimate.total_vat = totals.total_vat
+        estimate.total_gross = totals.total_gross
+        await self._session.flush()
+        if decided_at is not None:
+            for part, quantity in used_parts:
+                part.quantity -= quantity
+                self._parts.add_movement(
+                    StockMovement(
+                        part_id=part.id,
+                        order_id=order.id,
+                        estimate_id=estimate.id,
+                        reason=StockMovementReason.ESTIMATE_ACCEPTED,
+                        delta=-quantity,
+                        quantity_after=part.quantity,
+                        created_by_id=client_id,
+                        created_at=decided_at,
+                    )
+                )
+        await self._session.flush()
+        self._summary.estimates_created += 1

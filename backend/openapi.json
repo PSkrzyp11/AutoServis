@@ -3511,6 +3511,1219 @@
         }
       }
     },
+    "/api/v1/workshops/{workshop_id}/orders/{order_id}/estimates": {
+      "get": {
+        "tags": [
+          "estimates"
+        ],
+        "summary": "List estimates of an order",
+        "description": "All versions including drafts, newest first, with the current stock of parts.",
+        "operationId": "list_estimates_api_v1_workshops__workshop_id__orders__order_id__estimates_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workshop Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StaffEstimateRead"
+                  },
+                  "title": "Response List Estimates Api V1 Workshops  Workshop Id  Orders  Order Id  Estimates Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "estimates"
+        ],
+        "summary": "Start a new estimate",
+        "description": "Creates a draft for an order that was received or is being diagnosed. Items of the last rejected version are copied.",
+        "operationId": "create_estimate_api_v1_workshops__workshop_id__orders__order_id__estimates_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workshop Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffEstimateRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workshops/{workshop_id}/orders/{order_id}/estimates/{estimate_id}/items": {
+      "put": {
+        "tags": [
+          "estimates"
+        ],
+        "summary": "Replace the items of a draft estimate",
+        "description": "Part prices default to the inventory price, labor to the workshop rate. Totals are calculated by the server.",
+        "operationId": "replace_estimate_items_api_v1_workshops__workshop_id__orders__order_id__estimates__estimate_id__items_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "estimate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Estimate Id"
+            }
+          },
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workshop Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateItemsUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffEstimateRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workshops/{workshop_id}/orders/{order_id}/estimates/{estimate_id}/send": {
+      "post": {
+        "tags": [
+          "estimates"
+        ],
+        "summary": "Send the estimate to the client",
+        "description": "Requires a diagnosis and at least one item. The order moves to WAITING_FOR_APPROVAL and the client is notified.",
+        "operationId": "send_estimate_api_v1_workshops__workshop_id__orders__order_id__estimates__estimate_id__send_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "estimate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Estimate Id"
+            }
+          },
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workshop Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffEstimateRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workshops/{workshop_id}/orders/{order_id}/estimates/{estimate_id}/decision": {
+      "post": {
+        "tags": [
+          "estimates"
+        ],
+        "summary": "Record the client decision on their behalf",
+        "description": "Available to managers, for example after a phone call. The note is required.",
+        "operationId": "decide_on_behalf_api_v1_workshops__workshop_id__orders__order_id__estimates__estimate_id__decision_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "estimate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Estimate Id"
+            }
+          },
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workshop Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateDecisionOnBehalf"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffEstimateRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workshops/{workshop_id}/parts": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "List parts in stock",
+        "description": "Searches by name or SKU. Staff of the workshop can read the inventory.",
+        "operationId": "list_parts_api_v1_workshops__workshop_id__parts_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workshop Id"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive name or SKU match",
+              "title": "Search"
+            },
+            "description": "Case-insensitive name or SKU match"
+          },
+          {
+            "name": "below_minimum",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only parts with stock below the minimum level",
+              "default": false,
+              "title": "Below Minimum"
+            },
+            "description": "Only parts with stock below the minimum level"
+          },
+          {
+            "name": "include_inactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Include deactivated parts",
+              "default": false,
+              "title": "Include Inactive"
+            },
+            "description": "Include deactivated parts"
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PartSortField",
+              "description": "Field used for sorting",
+              "default": "name"
+            },
+            "description": "Field used for sorting"
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortOrder",
+              "description": "Sorting direction",
+              "default": "asc"
+            },
+            "description": "Sorting direction"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Maximum number of items to return",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Maximum number of items to return"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Number of items to skip",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Number of items to skip"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_PartRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Add a part",
+        "description": "Available to managers. An initial quantity is recorded as a delivery.",
+        "operationId": "create_part_api_v1_workshops__workshop_id__parts_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workshop Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workshops/{workshop_id}/parts/{part_id}": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Get a part",
+        "operationId": "get_part_api_v1_workshops__workshop_id__parts__part_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "part_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Part Id"
+            }
+          },
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workshop Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Update a part",
+        "description": "Stock levels change only through movements.",
+        "operationId": "update_part_api_v1_workshops__workshop_id__parts__part_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "part_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Part Id"
+            }
+          },
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workshop Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workshops/{workshop_id}/parts/{part_id}/movements": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "List stock movements of a part",
+        "description": "Newest first.",
+        "operationId": "list_movements_api_v1_workshops__workshop_id__parts__part_id__movements_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "part_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Part Id"
+            }
+          },
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workshop Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Maximum number of items to return",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Maximum number of items to return"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Number of items to skip",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Number of items to skip"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_StockMovementRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Record a delivery or a correction",
+        "description": "Available to managers. Managers are notified when the stock falls below the minimum.",
+        "operationId": "record_movement_api_v1_workshops__workshop_id__parts__part_id__movements_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "part_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Part Id"
+            }
+          },
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workshop Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockMovementCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orders/mine": {
       "get": {
         "tags": [
@@ -3666,6 +4879,297 @@
           },
           "404": {
             "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{order_id}/estimates": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "List estimates of my order",
+        "description": "Sent and decided estimates, newest first. Drafts stay hidden.",
+        "operationId": "list_my_estimates_api_v1_orders__order_id__estimates_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EstimateRead"
+                  },
+                  "title": "Response List My Estimates Api V1 Orders  Order Id  Estimates Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{order_id}/estimates/{estimate_id}/accept": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Accept the estimate",
+        "description": "Parts are taken from stock and the workshop starts the repair.",
+        "operationId": "accept_estimate_api_v1_orders__order_id__estimates__estimate_id__accept_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "estimate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Estimate Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{order_id}/estimates/{estimate_id}/reject": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Reject the estimate",
+        "description": "The order goes back to diagnosis and the workshop prepares a new version.",
+        "operationId": "reject_estimate_api_v1_orders__order_id__estimates__estimate_id__reject_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "estimate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Estimate Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateRejection"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource",
             "content": {
               "application/json": {
                 "schema": {
@@ -3877,13 +5381,21 @@
                     },
                     {
                       "$ref": "#/components/schemas/OrderAssignedNotification"
+                    },
+                    {
+                      "$ref": "#/components/schemas/EstimateDecidedNotification"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LowStockNotification"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "type",
                     "mapping": {
                       "ORDER_STATUS_CHANGED": "#/components/schemas/OrderStatusChangedNotification",
-                      "ORDER_ASSIGNED": "#/components/schemas/OrderAssignedNotification"
+                      "ORDER_ASSIGNED": "#/components/schemas/OrderAssignedNotification",
+                      "ESTIMATE_DECIDED": "#/components/schemas/EstimateDecidedNotification",
+                      "LOW_STOCK": "#/components/schemas/LowStockNotification"
                     }
                   },
                   "title": "Response Mark Notification Read Api V1 Notifications  Notification Id  Read Post"
@@ -5400,6 +6912,27 @@
             ],
             "title": "Email"
           },
+          "labor_rate_net": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0.0
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Base price net of VAT in PLN"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labor Rate Net",
+            "description": "Default hourly labor rate net of VAT used in estimates"
+          },
           "is_active": {
             "anyOf": [
               {
@@ -6248,6 +7781,13 @@
           "ORDER_NOT_ASSIGNED_TO_YOU",
           "ORDER_ALREADY_ASSIGNED",
           "ASSIGNEE_NOT_IN_WORKSHOP",
+          "ESTIMATE_REQUIRED",
+          "ESTIMATE_ALREADY_OPEN",
+          "ESTIMATE_NOT_EDITABLE",
+          "ESTIMATE_EMPTY",
+          "ESTIMATE_NOT_PENDING",
+          "PART_SKU_TAKEN",
+          "PART_NOT_AVAILABLE",
           "NOT_FOUND",
           "METHOD_NOT_ALLOWED",
           "RATE_LIMITED",
@@ -6267,6 +7807,510 @@
           "error"
         ],
         "title": "ErrorResponse"
+      },
+      "EstimateDecidedNotification": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "type": {
+            "type": "string",
+            "const": "ESTIMATE_DECIDED",
+            "title": "Type"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/EstimateDecidedPayload"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "read_at",
+          "created_at",
+          "type",
+          "payload"
+        ],
+        "title": "EstimateDecidedNotification"
+      },
+      "EstimateDecidedPayload": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Id"
+          },
+          "order_number": {
+            "type": "integer",
+            "title": "Order Number"
+          },
+          "workshop_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workshop Id"
+          },
+          "vehicle": {
+            "type": "string",
+            "title": "Vehicle",
+            "description": "Make, model and plate number"
+          },
+          "estimate_version": {
+            "type": "integer",
+            "title": "Estimate Version"
+          },
+          "accepted": {
+            "type": "boolean",
+            "title": "Accepted"
+          },
+          "decided_by": {
+            "type": "string",
+            "title": "Decided By",
+            "description": "Full name of the person who recorded the decision"
+          },
+          "on_behalf": {
+            "type": "boolean",
+            "title": "On Behalf",
+            "description": "Recorded by staff on behalf of the client"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "order_number",
+          "workshop_id",
+          "vehicle",
+          "estimate_version",
+          "accepted",
+          "decided_by",
+          "on_behalf"
+        ],
+        "title": "EstimateDecidedPayload"
+      },
+      "EstimateDecision": {
+        "type": "string",
+        "enum": [
+          "ACCEPT",
+          "REJECT"
+        ],
+        "title": "EstimateDecision"
+      },
+      "EstimateDecisionOnBehalf": {
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/EstimateDecision"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Note",
+            "description": "How the client gave the decision, kept in history"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision",
+          "note"
+        ],
+        "title": "EstimateDecisionOnBehalf"
+      },
+      "EstimateItemRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EstimateItemType"
+          },
+          "part_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/QuantityUnit"
+          },
+          "unit_price_net": {
+            "type": "string",
+            "title": "Unit Price Net"
+          },
+          "vat_rate": {
+            "type": "string",
+            "title": "Vat Rate"
+          },
+          "net_amount": {
+            "type": "string",
+            "title": "Net Amount"
+          },
+          "vat_amount": {
+            "type": "string",
+            "title": "Vat Amount"
+          },
+          "gross_amount": {
+            "type": "string",
+            "title": "Gross Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "position",
+          "type",
+          "part_id",
+          "name",
+          "quantity",
+          "unit",
+          "unit_price_net",
+          "vat_rate",
+          "net_amount",
+          "vat_amount",
+          "gross_amount"
+        ],
+        "title": "EstimateItemRead"
+      },
+      "EstimateItemType": {
+        "type": "string",
+        "enum": [
+          "PART",
+          "LABOR"
+        ],
+        "title": "EstimateItemType"
+      },
+      "EstimateItemsUpdate": {
+        "properties": {
+          "items": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/EstimatePartItemInput"
+                },
+                {
+                  "$ref": "#/components/schemas/EstimateLaborItemInput"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "LABOR": "#/components/schemas/EstimateLaborItemInput",
+                  "PART": "#/components/schemas/EstimatePartItemInput"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "EstimateItemsUpdate"
+      },
+      "EstimateLaborItemInput": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "LABOR",
+            "title": "Type"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity",
+            "description": "Hours of work"
+          },
+          "unit_price_net": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0.0
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Base price net of VAT in PLN"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price Net",
+            "description": "Hourly rate net of VAT, the workshop labor rate when empty"
+          },
+          "vat_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vat Rate",
+            "description": "23 percent when empty"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "name",
+          "quantity"
+        ],
+        "title": "EstimateLaborItemInput"
+      },
+      "EstimatePartItemInput": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "PART",
+            "title": "Type"
+          },
+          "part_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Part Id",
+            "description": "Active part from the workshop inventory"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit_price_net": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0.0
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Base price net of VAT in PLN"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price Net",
+            "description": "Overrides the inventory price when given"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "part_id",
+          "quantity"
+        ],
+        "title": "EstimatePartItemInput"
+      },
+      "EstimateRead": {
+        "properties": {
+          "labor_net": {
+            "type": "string",
+            "title": "Labor Net"
+          },
+          "parts_net": {
+            "type": "string",
+            "title": "Parts Net"
+          },
+          "total_net": {
+            "type": "string",
+            "title": "Total Net"
+          },
+          "total_vat": {
+            "type": "string",
+            "title": "Total Vat"
+          },
+          "total_gross": {
+            "type": "string",
+            "title": "Total Gross"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EstimateStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_on_behalf": {
+            "type": "boolean",
+            "title": "Decided On Behalf"
+          },
+          "decision_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Note"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EstimateItemRead"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "labor_net",
+          "parts_net",
+          "total_net",
+          "total_vat",
+          "total_gross",
+          "id",
+          "version",
+          "status",
+          "created_at",
+          "sent_at",
+          "decided_at",
+          "decided_on_behalf",
+          "decision_note",
+          "items"
+        ],
+        "title": "EstimateRead"
+      },
+      "EstimateRejection": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Shown to the workshop"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "EstimateRejection"
+      },
+      "EstimateStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "SENT",
+          "ACCEPTED",
+          "REJECTED"
+        ],
+        "title": "EstimateStatus"
       },
       "HealthResponse": {
         "properties": {
@@ -6326,6 +8370,103 @@
         ],
         "title": "LoginRequest"
       },
+      "LowStockNotification": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "type": {
+            "type": "string",
+            "const": "LOW_STOCK",
+            "title": "Type"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/LowStockPayload"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "read_at",
+          "created_at",
+          "type",
+          "payload"
+        ],
+        "title": "LowStockNotification"
+      },
+      "LowStockPayload": {
+        "properties": {
+          "workshop_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workshop Id"
+          },
+          "part_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Part Id"
+          },
+          "part_name": {
+            "type": "string",
+            "title": "Part Name"
+          },
+          "sku": {
+            "type": "string",
+            "title": "Sku"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/QuantityUnit"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity",
+            "description": "Stock on hand as a decimal string"
+          },
+          "min_quantity": {
+            "type": "string",
+            "title": "Min Quantity",
+            "description": "Minimum stock as a decimal string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "workshop_id",
+          "part_id",
+          "part_name",
+          "sku",
+          "unit",
+          "quantity",
+          "min_quantity"
+        ],
+        "title": "LowStockPayload"
+      },
+      "ManualMovementReason": {
+        "type": "string",
+        "enum": [
+          "DELIVERY",
+          "CORRECTION"
+        ],
+        "title": "ManualMovementReason"
+      },
       "MechanicAssignment": {
         "properties": {
           "mechanic_id": {
@@ -6359,11 +8500,19 @@
                 },
                 {
                   "$ref": "#/components/schemas/OrderAssignedNotification"
+                },
+                {
+                  "$ref": "#/components/schemas/EstimateDecidedNotification"
+                },
+                {
+                  "$ref": "#/components/schemas/LowStockNotification"
                 }
               ],
               "discriminator": {
                 "propertyName": "type",
                 "mapping": {
+                  "ESTIMATE_DECIDED": "#/components/schemas/EstimateDecidedNotification",
+                  "LOW_STOCK": "#/components/schemas/LowStockNotification",
                   "ORDER_ASSIGNED": "#/components/schemas/OrderAssignedNotification",
                   "ORDER_STATUS_CHANGED": "#/components/schemas/OrderStatusChangedNotification"
                 }
@@ -6952,6 +9101,40 @@
         ],
         "title": "Page[ClientOrderRead]"
       },
+      "Page_PartRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PartRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Total number of items matching the filters"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "description": "Maximum number of items returned in this page"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset",
+            "description": "Number of items skipped before this page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[PartRead]"
+      },
       "Page_StaffOrderSummary_": {
         "properties": {
           "items": {
@@ -6985,6 +9168,40 @@
           "offset"
         ],
         "title": "Page[StaffOrderSummary]"
+      },
+      "Page_StockMovementRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StockMovementRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Total number of items matching the filters"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "description": "Maximum number of items returned in this page"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset",
+            "description": "Number of items skipped before this page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[StockMovementRead]"
       },
       "Page_UserRead_": {
         "properties": {
@@ -7122,6 +9339,271 @@
         ],
         "title": "Page[WorkshopSummary]"
       },
+      "PartCreate": {
+        "properties": {
+          "sku": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*$",
+            "title": "Sku",
+            "description": "Workshop specific stock keeping unit, stored in upper case"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/QuantityUnit",
+            "default": "PIECE"
+          },
+          "unit_price_net": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Unit Price Net",
+            "description": "Base price net of VAT in PLN"
+          },
+          "vat_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Vat Rate",
+            "description": "VAT rate in percent",
+            "default": "23"
+          },
+          "min_quantity": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Min Quantity",
+            "description": "Managers are notified when stock falls below this level",
+            "default": "0"
+          },
+          "initial_quantity": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Initial Quantity",
+            "description": "Stock on hand, recorded as the first delivery",
+            "default": "0"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sku",
+          "name",
+          "unit_price_net"
+        ],
+        "title": "PartCreate"
+      },
+      "PartRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "sku": {
+            "type": "string",
+            "title": "Sku"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/QuantityUnit"
+          },
+          "unit_price_net": {
+            "type": "string",
+            "title": "Unit Price Net"
+          },
+          "vat_rate": {
+            "type": "string",
+            "title": "Vat Rate"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity",
+            "description": "Stock on hand, negative when parts are missing"
+          },
+          "min_quantity": {
+            "type": "string",
+            "title": "Min Quantity"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "unit_price_gross": {
+            "type": "string",
+            "title": "Unit Price Gross",
+            "description": "Unit price including VAT in PLN",
+            "readOnly": true
+          },
+          "is_below_minimum": {
+            "type": "boolean",
+            "title": "Is Below Minimum",
+            "description": "Whether the stock is below the minimum level",
+            "readOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "sku",
+          "name",
+          "unit",
+          "unit_price_net",
+          "vat_rate",
+          "quantity",
+          "min_quantity",
+          "is_active",
+          "unit_price_gross",
+          "is_below_minimum"
+        ],
+        "title": "PartRead"
+      },
+      "PartSortField": {
+        "type": "string",
+        "enum": [
+          "name",
+          "sku",
+          "quantity"
+        ],
+        "title": "PartSortField"
+      },
+      "PartUpdate": {
+        "properties": {
+          "sku": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sku"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 150,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuantityUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit_price_net": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0.0
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Base price net of VAT in PLN"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price Net"
+          },
+          "vat_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vat Rate"
+          },
+          "min_quantity": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Quantity"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PartUpdate"
+      },
       "PasswordResetConfirmRequest": {
         "properties": {
           "token": {
@@ -7162,6 +9644,16 @@
           "email"
         ],
         "title": "PasswordResetRequest"
+      },
+      "QuantityUnit": {
+        "type": "string",
+        "enum": [
+          "PIECE",
+          "SET",
+          "LITER",
+          "HOUR"
+        ],
+        "title": "QuantityUnit"
       },
       "RealtimeTicketRead": {
         "properties": {
@@ -7539,6 +10031,221 @@
         ],
         "title": "StaffAppointmentRead"
       },
+      "StaffEstimateItemRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EstimateItemType"
+          },
+          "part_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/QuantityUnit"
+          },
+          "unit_price_net": {
+            "type": "string",
+            "title": "Unit Price Net"
+          },
+          "vat_rate": {
+            "type": "string",
+            "title": "Vat Rate"
+          },
+          "net_amount": {
+            "type": "string",
+            "title": "Net Amount"
+          },
+          "vat_amount": {
+            "type": "string",
+            "title": "Vat Amount"
+          },
+          "gross_amount": {
+            "type": "string",
+            "title": "Gross Amount"
+          },
+          "stock_quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock Quantity",
+            "description": "Current stock of the part, empty for labor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "position",
+          "type",
+          "part_id",
+          "name",
+          "quantity",
+          "unit",
+          "unit_price_net",
+          "vat_rate",
+          "net_amount",
+          "vat_amount",
+          "gross_amount",
+          "stock_quantity"
+        ],
+        "title": "StaffEstimateItemRead"
+      },
+      "StaffEstimateRead": {
+        "properties": {
+          "labor_net": {
+            "type": "string",
+            "title": "Labor Net"
+          },
+          "parts_net": {
+            "type": "string",
+            "title": "Parts Net"
+          },
+          "total_net": {
+            "type": "string",
+            "title": "Total Net"
+          },
+          "total_vat": {
+            "type": "string",
+            "title": "Total Vat"
+          },
+          "total_gross": {
+            "type": "string",
+            "title": "Total Gross"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EstimateStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_on_behalf": {
+            "type": "boolean",
+            "title": "Decided On Behalf"
+          },
+          "decision_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Note"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StaffEstimateItemRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrderPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrderPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "labor_net",
+          "parts_net",
+          "total_net",
+          "total_vat",
+          "total_gross",
+          "id",
+          "version",
+          "status",
+          "created_at",
+          "sent_at",
+          "decided_at",
+          "decided_on_behalf",
+          "decision_note",
+          "items",
+          "created_by",
+          "decided_by"
+        ],
+        "title": "StaffEstimateRead"
+      },
       "StaffOrderDetail": {
         "properties": {
           "id": {
@@ -7738,6 +10445,138 @@
           "allowed_transitions"
         ],
         "title": "StaffOrderSummary"
+      },
+      "StockMovementCreate": {
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/ManualMovementReason"
+          },
+          "delta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Delta",
+            "description": "Change of stock, positive for deliveries, either sign for corrections"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Required for corrections"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason",
+          "delta"
+        ],
+        "title": "StockMovementCreate"
+      },
+      "StockMovementRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/StockMovementReason"
+          },
+          "delta": {
+            "type": "string",
+            "title": "Delta"
+          },
+          "quantity_after": {
+            "type": "string",
+            "title": "Quantity After"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "order_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Id"
+          },
+          "estimate_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate Id"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrderPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "reason",
+          "delta",
+          "quantity_after",
+          "note",
+          "order_id",
+          "estimate_id",
+          "created_by",
+          "created_at"
+        ],
+        "title": "StockMovementRead"
+      },
+      "StockMovementReason": {
+        "type": "string",
+        "enum": [
+          "DELIVERY",
+          "CORRECTION",
+          "ESTIMATE_ACCEPTED"
+        ],
+        "title": "StockMovementReason"
       },
       "UnreadNotificationCount": {
         "properties": {
@@ -8340,6 +11179,11 @@
             "type": "boolean",
             "title": "Is Active"
           },
+          "labor_rate_net": {
+            "type": "string",
+            "title": "Labor Rate Net",
+            "description": "Default hourly labor rate net of VAT"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -8359,6 +11203,7 @@
           "email",
           "timezone",
           "is_active",
+          "labor_rate_net",
           "created_at"
         ],
         "title": "WorkshopRead"
@@ -8410,6 +11255,11 @@
             "type": "boolean",
             "title": "Is Active"
           },
+          "labor_rate_net": {
+            "type": "string",
+            "title": "Labor Rate Net",
+            "description": "Default hourly labor rate net of VAT"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -8443,6 +11293,7 @@
           "email",
           "timezone",
           "is_active",
+          "labor_rate_net",
           "created_at",
           "opening_hours",
           "bays"
@@ -8580,6 +11431,27 @@
               }
             ],
             "title": "Email"
+          },
+          "labor_rate_net": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0.0
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Base price net of VAT in PLN"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labor Rate Net",
+            "description": "Default hourly labor rate net of VAT used in estimates"
           }
         },
         "additionalProperties": false,
@@ -8619,6 +11491,14 @@
     {
       "name": "orders",
       "description": "Service orders with their status workflow for staff and clients"
+    },
+    {
+      "name": "estimates",
+      "description": "Repair estimates prepared by staff and decided by clients"
+    },
+    {
+      "name": "inventory",
+      "description": "Parts in stock and stock movements of a workshop"
     },
     {
       "name": "notifications",

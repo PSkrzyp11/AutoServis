@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import "units.txt" as units %}
+{% block title %}Niski stan magazynu{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">Cześć {{ full_name }},</p>
+<p style="margin:0 0 16px;">stan części w magazynie warsztatu <strong>{{ workshop_name }}</strong> spadł poniżej minimum.</p>
+<table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px;border-collapse:collapse;font-size:15px;">
+  <tr>
+    <td style="padding:4px 16px 4px 0;color:#71717a;">Część</td>
+    <td style="padding:4px 0;"><strong>{{ part_name }}</strong> ({{ sku }})</td>
+  </tr>
+  <tr>
+    <td style="padding:4px 16px 4px 0;color:#71717a;">Stan</td>
+    <td style="padding:4px 0;">{{ quantity }} {{ units.unit_label(unit) }}</td>
+  </tr>
+  <tr>
+    <td style="padding:4px 16px 4px 0;color:#71717a;">Minimum</td>
+    <td style="padding:4px 0;">{{ min_quantity }} {{ units.unit_label(unit) }}</td>
+  </tr>
+</table>
+<p style="margin:0;">Uzupełnij zapas w zakładce Magazyn w panelu warsztatu.</p>
+{% endblock %}

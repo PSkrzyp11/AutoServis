@@ -19,6 +19,7 @@ class EmailTemplate(StrEnum):
     APPOINTMENT_CONFIRMATION = "appointment_confirmation"
     APPOINTMENT_REMINDER = "appointment_reminder"
     ORDER_STATUS_CHANGED = "order_status_changed"
+    LOW_STOCK = "low_stock"
 
 
 @dataclass(frozen=True)

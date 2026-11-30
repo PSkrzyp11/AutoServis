@@ -45,6 +45,44 @@ CLOSED_ORDER_STATUSES = frozenset({OrderStatus.COMPLETED, OrderStatus.CANCELLED}
 class NotificationType(StrEnum):
     ORDER_STATUS_CHANGED = "ORDER_STATUS_CHANGED"
     ORDER_ASSIGNED = "ORDER_ASSIGNED"
+    ESTIMATE_DECIDED = "ESTIMATE_DECIDED"
+    LOW_STOCK = "LOW_STOCK"
+
+
+class QuantityUnit(StrEnum):
+    PIECE = "PIECE"
+    SET = "SET"
+    LITER = "LITER"
+    HOUR = "HOUR"
+
+
+PART_UNITS = frozenset({QuantityUnit.PIECE, QuantityUnit.SET, QuantityUnit.LITER})
+
+
+class StockMovementReason(StrEnum):
+    DELIVERY = "DELIVERY"
+    CORRECTION = "CORRECTION"
+    ESTIMATE_ACCEPTED = "ESTIMATE_ACCEPTED"
+
+
+class EstimateStatus(StrEnum):
+    DRAFT = "DRAFT"
+    SENT = "SENT"
+    ACCEPTED = "ACCEPTED"
+    REJECTED = "REJECTED"
+
+
+OPEN_ESTIMATE_STATUSES = frozenset({EstimateStatus.DRAFT, EstimateStatus.SENT})
+
+
+class EstimateItemType(StrEnum):
+    PART = "PART"
+    LABOR = "LABOR"
+
+
+class EstimateDecision(StrEnum):
+    ACCEPT = "ACCEPT"
+    REJECT = "REJECT"
 
 
 class IsoWeekday(IntEnum):

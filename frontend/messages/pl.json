@@ -281,7 +281,10 @@
     "unread": "Nowe:",
     "orderOpened": "Auto {vehicle} zostało przyjęte w warsztacie {workshop}. Zlecenie nr {number}.",
     "orderStatusChanged": "Zlecenie nr {number} ({vehicle}): {status}.",
-    "orderAssigned": "Masz nowe zlecenie nr {number} ({vehicle}). Przypisał(a): {assignedBy}."
+    "orderAssigned": "Masz nowe zlecenie nr {number} ({vehicle}). Przypisał(a): {assignedBy}.",
+    "estimateAccepted": "{decidedBy} zaakceptował(a) kosztorys zlecenia nr {number} ({vehicle}).",
+    "estimateRejected": "{decidedBy} odrzucił(a) kosztorys zlecenia nr {number} ({vehicle}).",
+    "lowStock": "Niski stan magazynu: {part} ({sku}), zostało {quantity}, minimum {minimum}."
   },
   "realtime": {
     "connecting": "Łączenie z aktualizacjami na żywo…",
@@ -576,6 +579,13 @@
     "ORDER_NOT_ASSIGNED_TO_YOU": "To zlecenie jest przypisane do innego mechanika.",
     "ORDER_ALREADY_ASSIGNED": "To zlecenie przejął już ktoś inny.",
     "ASSIGNEE_NOT_IN_WORKSHOP": "Zlecenie można przypisać tylko do pracownika tego warsztatu.",
+    "ESTIMATE_REQUIRED": "Ten etap zmienia się przez kosztorys. Wyślij kosztorys klientowi albo zapisz jego decyzję.",
+    "ESTIMATE_ALREADY_OPEN": "To zlecenie ma już kosztorys w przygotowaniu albo czekający na decyzję klienta.",
+    "ESTIMATE_NOT_EDITABLE": "Tego kosztorysu nie można już zmieniać.",
+    "ESTIMATE_EMPTY": "Dodaj do kosztorysu co najmniej jedną pozycję.",
+    "ESTIMATE_NOT_PENDING": "Ten kosztorys nie czeka już na decyzję. Odśwież stronę.",
+    "PART_SKU_TAKEN": "Część o takim kodzie SKU już istnieje w magazynie.",
+    "PART_NOT_AVAILABLE": "Ta część nie jest dostępna w magazynie tego warsztatu.",
     "NOT_FOUND": "Nie znaleziono szukanego zasobu.",
     "METHOD_NOT_ALLOWED": "Ta operacja nie jest obsługiwana.",
     "RATE_LIMITED": "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.",

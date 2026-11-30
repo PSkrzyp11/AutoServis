@@ -146,6 +146,18 @@ class OrderRepository:
             page,
         )
 
+    async def belongs_to_client(self, order_id: uuid.UUID, client_id: uuid.UUID) -> bool:
+        result = await self._session.scalar(
+            select(
+                exists().where(
+                    ServiceOrder.id == order_id,
+                    ServiceOrder.appointment_id == Appointment.id,
+                    Appointment.client_id == client_id,
+                )
+            )
+        )
+        return bool(result)
+
     async def workshop_has_orders(self, workshop_id: uuid.UUID) -> bool:
         result = await self._session.scalar(
             select(exists().where(ServiceOrder.workshop_id == workshop_id))

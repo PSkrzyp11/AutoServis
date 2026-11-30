@@ -12,7 +12,7 @@
 {%- endmacro %}
 {% macro message(status) -%}
 {% if status == "WAITING_FOR_APPROVAL" -%}
-Diagnoza Twojego auta jest gotowa i czeka na Twoją akceptację. Szczegóły znajdziesz w zakładce Moje zlecenia.
+Przygotowaliśmy kosztorys naprawy Twojego auta. Sprawdź go w zakładce Moje zlecenia i zaakceptuj lub odrzuć jednym kliknięciem.
 {%- elif status == "READY" -%}
 Twoje auto jest gotowe do odbioru. Zapraszamy do warsztatu w godzinach otwarcia.
 {%- elif status == "CANCELLED" -%}
