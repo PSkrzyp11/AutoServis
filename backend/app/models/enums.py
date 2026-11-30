@@ -48,6 +48,7 @@ class NotificationType(StrEnum):
     ESTIMATE_DECIDED = "ESTIMATE_DECIDED"
     LOW_STOCK = "LOW_STOCK"
     ORDER_MESSAGE = "ORDER_MESSAGE"
+    MAINTENANCE_DUE = "MAINTENANCE_DUE"
 
 
 class QuantityUnit(StrEnum):
@@ -126,3 +127,18 @@ class InvoiceUnit(StrEnum):
     SET = "SET"
     LITER = "LITER"
     HOUR = "HOUR"
+
+
+class MaintenanceKind(StrEnum):
+    OIL_CHANGE = "OIL_CHANGE"
+    TECHNICAL_INSPECTION = "TECHNICAL_INSPECTION"
+    BRAKE_FLUID = "BRAKE_FLUID"
+    AIR_CONDITIONING = "AIR_CONDITIONING"
+    TIMING_BELT = "TIMING_BELT"
+
+
+class MaintenanceState(StrEnum):
+    OK = "OK"
+    DUE_SOON = "DUE_SOON"
+    OVERDUE = "OVERDUE"
+    UNKNOWN = "UNKNOWN"

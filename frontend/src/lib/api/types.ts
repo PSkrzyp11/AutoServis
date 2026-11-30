@@ -34,6 +34,7 @@ export type DayAvailability = Schemas["DayAvailability"];
 export type AvailableSlot = Schemas["AvailableSlotRead"];
 export type AppointmentOrder = Schemas["AppointmentOrder"];
 export type OrderStatus = Schemas["OrderStatus"];
+export type MaintenanceKind = Schemas["MaintenanceKind"];
 export type OrderScope = Schemas["OrderScope"];
 export type StaffOrderSummary = Schemas["StaffOrderSummary"];
 export type StaffOrderDetail = Schemas["StaffOrderDetail"];

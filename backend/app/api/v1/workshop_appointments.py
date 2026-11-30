@@ -8,6 +8,7 @@ from app.api.dependencies import AppointmentServiceDep, CurrentUserDep, StaffWor
 from app.models.enums import AppointmentStatus
 from app.schemas.appointment import StaffAppointmentRead
 from app.schemas.errors import error_responses
+from app.schemas.service_book import CheckInRequest
 
 router = APIRouter(prefix="/workshops/{workshop_id}/appointments", tags=["appointments"])
 
@@ -38,20 +39,24 @@ async def list_workshop_appointments(
 @router.post(
     "/{appointment_id}/check-in",
     summary="Mark that the vehicle arrived",
-    description="Opens a service order in status RECEIVED and notifies the client.",
+    description=(
+        "Records the odometer reading, opens a service order in status RECEIVED and notifies "
+        "the client. The reading cannot be lower than the last known one."
+    ),
     responses=TRANSITION_ERRORS,
 )
 async def check_in_appointment(
     appointment_id: uuid.UUID,
+    payload: CheckInRequest,
     workshop: StaffWorkshopDep,
     user: CurrentUserDep,
     appointment_service: AppointmentServiceDep,
 ) -> StaffAppointmentRead:
-    appointment = await appointment_service.change_status_by_staff(
+    appointment = await appointment_service.check_in(
         workshop,
         user,
         appointment_id,
-        AppointmentStatus.CHECKED_IN,
+        payload.mileage_km,
     )
     return StaffAppointmentRead.model_validate(appointment)
 

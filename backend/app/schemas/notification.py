@@ -1,10 +1,16 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, TypeAdapter
 
-from app.models.enums import NotificationType, OrderStatus, QuantityUnit
+from app.models.enums import (
+    MaintenanceKind,
+    MaintenanceState,
+    NotificationType,
+    OrderStatus,
+    QuantityUnit,
+)
 from app.models.notification import Notification
 
 
@@ -55,6 +61,15 @@ class OrderMessagePayload(BaseModel):
     for_staff: bool = Field(description="Recipient reads the chat in the workshop panel")
 
 
+class MaintenanceDuePayload(BaseModel):
+    vehicle_id: uuid.UUID
+    vehicle: str = Field(description="Make, model and plate number")
+    kind: MaintenanceKind
+    state: MaintenanceState
+    due_on: date | None
+    due_mileage_km: int | None
+
+
 class NotificationBase(BaseModel):
     id: uuid.UUID
     read_at: datetime | None
@@ -86,12 +101,18 @@ class OrderMessageNotification(NotificationBase):
     payload: OrderMessagePayload
 
 
+class MaintenanceDueNotification(NotificationBase):
+    type: Literal[NotificationType.MAINTENANCE_DUE]
+    payload: MaintenanceDuePayload
+
+
 NotificationRead = Annotated[
     OrderStatusChangedNotification
     | OrderAssignedNotification
     | EstimateDecidedNotification
     | LowStockNotification
-    | OrderMessageNotification,
+    | OrderMessageNotification
+    | MaintenanceDueNotification,
     Field(discriminator="type"),
 ]
 

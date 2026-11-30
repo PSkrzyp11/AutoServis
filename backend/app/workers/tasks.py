@@ -9,6 +9,7 @@ from app.core.logging import get_logger
 from app.services.appointment_service import AppointmentReminderService
 from app.services.attachment_processing import AttachmentProcessor
 from app.services.invoice_delivery import InvoiceDelivery
+from app.services.maintenance_reminders import MaintenanceReminders
 
 logger = get_logger()
 
@@ -88,3 +89,8 @@ async def render_invoice(ctx: WorkerContext, *, invoice_id: str) -> bool:
 async def send_invoice_reminders(ctx: WorkerContext) -> int:
     delivery: InvoiceDelivery = ctx["invoice_delivery"]
     return await delivery.send_reminders()
+
+
+async def send_maintenance_reminders(ctx: WorkerContext) -> int:
+    reminders: MaintenanceReminders = ctx["maintenance_reminders"]
+    return await reminders.send_due()

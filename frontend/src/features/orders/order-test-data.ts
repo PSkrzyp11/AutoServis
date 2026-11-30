@@ -16,6 +16,7 @@ export function buildOrder(overrides: Partial<StaffOrderSummary> = {}): StaffOrd
       model: "Corolla",
       production_year: 2019,
       plate_number: "WA58213",
+      mileage_km: 87400,
     },
     client: {
       id: "client-1",

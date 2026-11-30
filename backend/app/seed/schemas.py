@@ -5,21 +5,23 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from app.models.enums import STAFF_ROLES, OrderStatus, PaymentMethod, UserRole
+from app.models.enums import STAFF_ROLES, MaintenanceKind, OrderStatus, PaymentMethod, UserRole
 from app.schemas.bay import BayCreate
 from app.schemas.common import FullName, NormalizedEmail, PhoneNumber
 from app.schemas.estimate import LaborName
 from app.schemas.inventory import NonNegativeQuantity, PartCreate, PositiveQuantity, Sku
 from app.schemas.invoice import BillingProfileUpdate
 from app.schemas.order import DiagnosisText
+from app.schemas.service_book import EntryDescription, EntryWorkshopName
 from app.schemas.service_type import ServiceTypeCreate
-from app.schemas.vehicle import PlateNumber, VehicleCreate
+from app.schemas.vehicle import MileageKm, PlateNumber, VehicleCreate
 from app.schemas.workshop import ClosureCreate, OpeningHoursEntry, WorkshopCreate
 from app.services.order_workflow import path_to
 
 DEMO_DATA_FILE = Path(__file__).resolve().parent / "data" / "pl" / "demo.json"
 MAX_PRICE_ADJUSTMENT_PERCENT = 50
 MAX_ORDER_AGE_DAYS = 30
+MAX_SERVICE_ENTRY_AGE_DAYS = 3650
 INVOICED_STATUSES = frozenset({OrderStatus.READY, OrderStatus.COMPLETED})
 
 
@@ -43,9 +45,32 @@ class SeedStaffMember(SeedPerson):
         return role
 
 
+class SeedServiceEntry(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    plate_number: PlateNumber
+    days_ago: int = Field(ge=1, le=MAX_SERVICE_ENTRY_AGE_DAYS)
+    mileage_km: MileageKm | None = None
+    maintenance_kind: MaintenanceKind | None = None
+    description: EntryDescription
+    workshop_name: EntryWorkshopName | None = None
+
+
 class SeedClient(SeedPerson):
     vehicles: list[VehicleCreate]
     billing: BillingProfileUpdate | None = None
+    service_entries: list[SeedServiceEntry] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_service_entries(self) -> Self:
+        plates = {vehicle.plate_number for vehicle in self.vehicles}
+        unknown = [
+            entry.plate_number for entry in self.service_entries if entry.plate_number not in plates
+        ]
+        if unknown:
+            message = f"Service entries reference unknown vehicles: {', '.join(unknown)}"
+            raise ValueError(message)
+        return self
 
 
 class SeedPart(PartCreate):

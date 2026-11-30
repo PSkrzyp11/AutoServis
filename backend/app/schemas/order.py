@@ -92,6 +92,7 @@ class StaffOrderSummary(BaseModel):
 
 class StaffOrderDetail(StaffOrderSummary):
     diagnosis: str | None
+    intake_mileage_km: int | None = Field(description="Odometer reading at check-in")
     history: list[OrderHistoryEntry]
     invoice: InvoiceSummary | None
 
@@ -127,6 +128,7 @@ class ClientOrderRead(BaseModel):
 
 class ClientOrderDetail(ClientOrderRead):
     diagnosis: str | None
+    intake_mileage_km: int | None = Field(description="Odometer reading at check-in")
     problem_description: str | None
     history: list[ClientOrderHistoryEntry]
     invoice: InvoiceSummary | None

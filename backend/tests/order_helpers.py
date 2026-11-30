@@ -24,6 +24,7 @@ from tests.factories import (
 )
 from tests.fakes import FakeTaskQueue
 
+INTAKE_MILEAGE_KM = 84250
 DIAGNOSIS = "Zużyte klocki hamulcowe osi przedniej, tarcze w dobrym stanie."
 
 
@@ -118,10 +119,17 @@ async def build_order_setup(client: AsyncClient, db_session: AsyncSession) -> Or
     )
 
 
-async def check_in(client: AsyncClient, setup: OrderSetup, appointment: Appointment) -> str:
+async def check_in(
+    client: AsyncClient,
+    setup: OrderSetup,
+    appointment: Appointment,
+    *,
+    mileage_km: int = INTAKE_MILEAGE_KM,
+) -> str:
     response = await client.post(
         f"/api/v1/workshops/{setup.workshop.id}/appointments/{appointment.id}/check-in",
         headers=bearer(setup.manager_token),
+        json={"mileage_km": mileage_km},
     )
     assert response.status_code == status.HTTP_200_OK, response.text
     order_id: str = response.json()["order"]["id"]

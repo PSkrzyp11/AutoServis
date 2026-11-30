@@ -1,0 +1,126 @@
+{%- set kind_labels = {
+  "OIL_CHANGE": "Wymiana oleju",
+  "TECHNICAL_INSPECTION": "Przegląd techniczny",
+  "BRAKE_FLUID": "Wymiana płynu hamulcowego",
+  "AIR_CONDITIONING": "Serwis klimatyzacji",
+  "TIMING_BELT": "Wymiana rozrządu"
+} -%}
+{%- set state_labels = {
+  "OK": "W porządku",
+  "DUE_SOON": "Wkrótce",
+  "OVERDUE": "Po terminie",
+  "UNKNOWN": "Brak danych"
+} -%}
+{%- set unit_labels = {"SERVICE": "usł.", "PIECE": "szt.", "SET": "kpl.", "LITER": "l", "HOUR": "godz."} -%}
+{%- set vehicle = book.vehicle -%}
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <title>Książka serwisowa {{ vehicle.plate_number }}</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 18mm 16mm 20mm;
+        @bottom-right {
+          content: "Strona " counter(page) " z " counter(pages);
+          font-family: "DejaVu Sans", sans-serif;
+          font-size: 8pt;
+          color: #71717a;
+        }
+      }
+      body { font-family: "DejaVu Sans", sans-serif; font-size: 9pt; color: #18181b; }
+      h1 { font-size: 15pt; margin: 0 0 2mm; }
+      h2 { font-size: 11pt; margin: 8mm 0 3mm; }
+      p { margin: 0 0 1mm; }
+      .muted { color: #71717a; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border: 0.2mm solid #d4d4d8; padding: 1.5mm; text-align: left; vertical-align: top; }
+      th { background: #f4f4f5; }
+      .vehicle td:first-child { color: #71717a; width: 40mm; }
+      .state { white-space: nowrap; }
+      .state-OVERDUE { color: #b91c1c; font-weight: bold; }
+      .state-DUE_SOON { color: #b45309; font-weight: bold; }
+      .entry { border-top: 0.4mm solid #18181b; padding-top: 2mm; margin-top: 4mm; page-break-inside: avoid; }
+      .entry-head { display: flex; justify-content: space-between; gap: 6mm; font-weight: bold; }
+      ul { margin: 1mm 0 0 4mm; padding: 0; }
+    </style>
+  </head>
+  <body>
+    <h1>Książka serwisowa</h1>
+    <p class="muted">Właściciel: {{ owner_name }} · stan na {{ generated_on | date }}</p>
+
+    <h2>Pojazd</h2>
+    <table class="vehicle">
+      <tr><td>Marka i model</td><td>{{ vehicle.make }} {{ vehicle.model }}</td></tr>
+      <tr><td>Rok produkcji</td><td>{{ vehicle.production_year }}</td></tr>
+      <tr><td>Numer rejestracyjny</td><td>{{ vehicle.plate_number }}</td></tr>
+      <tr><td>VIN</td><td>{{ vehicle.vin or "nie podano" }}</td></tr>
+      <tr><td>Silnik</td><td>{{ vehicle.engine or "nie podano" }}</td></tr>
+      <tr><td>Przebieg</td><td>{{ (vehicle.mileage_km | km) ~ " km" if vehicle.mileage_km is not none else "nie podano" }}</td></tr>
+    </table>
+
+    <h2>Plan obsługi</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Czynność</th>
+          <th>Interwał</th>
+          <th>Ostatnio</th>
+          <th>Następny termin</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in book.plan %}
+        <tr>
+          <td>{{ kind_labels[item.kind.value] }}</td>
+          <td>co {{ item.interval_months }} mies.{% if item.interval_km %} lub {{ item.interval_km | km }} km{% endif %}</td>
+          <td>
+            {% if item.last_performed_on %}
+            {{ item.last_performed_on | date }}{% if item.last_mileage_km is not none %}, {{ item.last_mileage_km | km }} km{% endif %}
+            {% else %}–{% endif %}
+          </td>
+          <td>
+            {% if item.due_on %}
+            {{ item.due_on | date }}{% if item.due_mileage_km is not none %} lub {{ item.due_mileage_km | km }} km{% endif %}
+            {% else %}–{% endif %}
+          </td>
+          <td class="state state-{{ item.state.value }}">{{ state_labels[item.state.value] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Historia serwisowa</h2>
+    {% if not book.history %}
+    <p class="muted">Brak wpisów w historii serwisowej.</p>
+    {% endif %}
+    {% for record in book.history %}
+    <div class="entry">
+      {% if record.source.value == "WORKSHOP_ORDER" %}
+      <div class="entry-head">
+        <span>{{ record.completed_on | date }} · {{ record.service_name }}</span>
+        <span>{% if record.intake_mileage_km is not none %}{{ record.intake_mileage_km | km }} km{% endif %}</span>
+      </div>
+      <p>{{ record.workshop_name }} · zlecenie nr {{ record.order_number }}{% if record.maintenance_kind %} · {{ kind_labels[record.maintenance_kind.value] }}{% endif %}</p>
+      {% if record.diagnosis %}<p class="muted">{{ record.diagnosis }}</p>{% endif %}
+      {% if record.invoice %}
+      <p>Faktura {{ record.invoice.number }}, razem {{ record.invoice.total_gross | money }}&nbsp;zł</p>
+      <ul>
+        {% for item in record.invoice.items %}
+        <li>{{ item.name }} – {{ item.quantity | quantity }} {{ unit_labels[item.unit.value] }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% else %}
+      <div class="entry-head">
+        <span>{{ record.performed_on | date }} · {{ record.description }}</span>
+        <span>{% if record.mileage_km is not none %}{{ record.mileage_km | km }} km{% endif %}</span>
+      </div>
+      <p>{{ record.workshop_name or "Wpis własny właściciela" }}{% if record.maintenance_kind %} · {{ kind_labels[record.maintenance_kind.value] }}{% endif %}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </body>
+</html>

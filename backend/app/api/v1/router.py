@@ -9,6 +9,7 @@ from app.api.v1 import (
     order_chat,
     orders,
     realtime,
+    service_book,
     users,
     vehicles,
     workshop_appointments,
@@ -38,5 +39,6 @@ api_router.include_router(order_chat.router)
 api_router.include_router(notifications.router)
 api_router.include_router(realtime.router)
 api_router.include_router(vehicles.router)
+api_router.include_router(service_book.router)
 api_router.include_router(admin_users.router)
 api_router.include_router(admin_workshops.router)

@@ -64,10 +64,16 @@ class OrderService:
         self._notifications = NotificationService(session, outbox)
         self._invoices = InvoiceIssuer(session, settings.invoice_payment_days)
 
-    async def stage_opening(self, appointment: Appointment, actor: User) -> ServiceOrder:
+    async def stage_opening(
+        self,
+        appointment: Appointment,
+        actor: User,
+        intake_mileage_km: int | None,
+    ) -> ServiceOrder:
         now = utc_now()
         order = ServiceOrder(
             id=uuid.uuid4(),
+            intake_mileage_km=intake_mileage_km,
             workshop_id=appointment.workshop_id,
             appointment_id=appointment.id,
             status=OrderStatus.RECEIVED,

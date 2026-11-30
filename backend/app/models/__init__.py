@@ -8,6 +8,7 @@ from app.models.invoice import BillingProfile, Invoice, InvoiceCounter, InvoiceI
 from app.models.notification import Notification
 from app.models.password_reset_token import PasswordResetToken
 from app.models.refresh_token import RefreshToken
+from app.models.service_book import MaintenanceReminder, VehicleServiceEntry
 from app.models.service_order import OrderStatusHistory, ServiceOrder
 from app.models.service_type import ServiceType
 from app.models.user import User
@@ -29,6 +30,7 @@ __all__ = [
     "Invoice",
     "InvoiceCounter",
     "InvoiceItem",
+    "MaintenanceReminder",
     "MessageAttachment",
     "Notification",
     "OrderChatRead",
@@ -42,6 +44,7 @@ __all__ = [
     "StockMovement",
     "User",
     "Vehicle",
+    "VehicleServiceEntry",
     "Workshop",
     "WorkshopClosure",
     "WorkshopMember",

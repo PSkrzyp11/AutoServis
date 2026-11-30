@@ -71,6 +71,7 @@ class AppointmentVehicle(BaseModel):
     model: str
     production_year: int
     plate_number: str
+    mileage_km: int | None = Field(description="Last known odometer reading")
 
 
 class AppointmentBay(BaseModel):

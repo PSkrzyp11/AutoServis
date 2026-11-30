@@ -32,6 +32,10 @@ OPENAPI_TAGS = [
     },
     {"name": "vehicles", "description": "Vehicles owned by the signed in user"},
     {
+        "name": "service-book",
+        "description": "Service history, maintenance plan and reminders of vehicles",
+    },
+    {
         "name": "appointments",
         "description": "Availability, bookings for clients and the workshop calendar for staff",
     },

@@ -478,12 +478,19 @@ async def test_staff_status_transitions(
     started = await insert_appointment(db_session, setup, utc_now() - timedelta(hours=3))
 
     early_no_show = await client.post(f"{base_url}/{future.id}/no-show", headers=bearer(token))
-    checked_in = await client.post(f"{base_url}/{future.id}/check-in", headers=bearer(token))
+    odometer = {"mileage_km": 120500}
+    checked_in = await client.post(
+        f"{base_url}/{future.id}/check-in", headers=bearer(token), json=odometer
+    )
     cancel_checked_in = await client.post(f"{base_url}/{future.id}/cancel", headers=bearer(token))
     cancelled = await client.post(f"{base_url}/{later.id}/cancel", headers=bearer(token))
-    after_cancel = await client.post(f"{base_url}/{later.id}/check-in", headers=bearer(token))
+    after_cancel = await client.post(
+        f"{base_url}/{later.id}/check-in", headers=bearer(token), json=odometer
+    )
     no_show = await client.post(f"{base_url}/{started.id}/no-show", headers=bearer(token))
-    unknown = await client.post(f"{base_url}/{uuid.uuid4()}/check-in", headers=bearer(token))
+    unknown = await client.post(
+        f"{base_url}/{uuid.uuid4()}/check-in", headers=bearer(token), json=odometer
+    )
 
     assert early_no_show.json()["error"]["details"]["reason"] == "appointment_not_started"
     assert checked_in.json()["status"] == "CHECKED_IN"

@@ -142,4 +142,27 @@ describe("describeNotification", () => {
       params: { orderId: "order-5" },
     });
   });
+
+  it("links maintenance reminders to the vehicles page", () => {
+    const notification = {
+      ...BASE,
+      type: "MAINTENANCE_DUE",
+      payload: {
+        vehicle_id: "vehicle-1",
+        vehicle: "Toyota Corolla, WA58213",
+        kind: "OIL_CHANGE",
+        state: "OVERDUE",
+        due_on: "2026-10-15",
+        due_mileage_km: 86800,
+      },
+    } satisfies AppNotification;
+
+    expect(describeNotification(notification)).toEqual({
+      kind: "maintenanceDue",
+      maintenanceKind: "OIL_CHANGE",
+      overdue: true,
+      vehicle: "Toyota Corolla, WA58213",
+      href: { pathname: "/vehicles" },
+    });
+  });
 });

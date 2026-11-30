@@ -5,7 +5,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, computed_field
 
 from app.core.money import gross_from_net
-from app.models.enums import BayType
+from app.models.enums import BayType, MaintenanceKind
 from app.schemas.common import DecimalAmount, VatRate
 
 SLOT_MINUTES = 15
@@ -39,6 +39,10 @@ class ServiceTypeCreate(BaseModel):
         default=None,
         description="Bay type needed for this service, any active bay when empty",
     )
+    maintenance_kind: MaintenanceKind | None = Field(
+        default=None,
+        description="Maintenance item a completed order with this service counts as",
+    )
 
 
 class ServiceTypeUpdate(BaseModel):
@@ -52,6 +56,10 @@ class ServiceTypeUpdate(BaseModel):
         default=None,
         description="Send null to allow any bay type",
     )
+    maintenance_kind: MaintenanceKind | None = Field(
+        default=None,
+        description="Send null when the service is not a maintenance item",
+    )
     is_active: bool | None = None
 
 
@@ -64,6 +72,7 @@ class ServiceTypeRead(BaseModel):
     base_price_net: DecimalAmount
     vat_rate: DecimalAmount
     required_bay_type: BayType | None
+    maintenance_kind: MaintenanceKind | None
     is_active: bool
 
     @computed_field(description="Base price including VAT in PLN")
