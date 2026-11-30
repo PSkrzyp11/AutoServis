@@ -26,6 +26,7 @@ from app.models.enums import (
 from app.models.estimate import Estimate, EstimateItem
 from app.models.inventory import Part, StockMovement
 from app.models.invoice import BillingProfile
+from app.models.service_book import VehicleServiceEntry
 from app.models.service_order import OrderStatusHistory, ServiceOrder
 from app.models.service_type import ServiceType
 from app.models.user import User
@@ -34,6 +35,7 @@ from app.models.workshop import Workshop, WorkshopClosure, WorkshopMember
 from app.repositories.inventory_repository import PartRepository
 from app.repositories.invoice_repository import InvoiceRepository
 from app.repositories.order_repository import OrderRepository
+from app.repositories.service_book_repository import ServiceBookRepository
 from app.repositories.user_repository import UserRepository
 from app.repositories.vehicle_repository import VehicleRepository
 from app.repositories.workshop_repository import WorkshopRepository
@@ -54,6 +56,7 @@ from app.seed.schemas import (
 from app.services.estimate_pricing import PricedLine, estimate_totals, line_amounts
 from app.services.invoice_issuer import InvoiceIssuer
 from app.services.order_workflow import is_closed, path_to
+from app.services.service_book_service import local_today
 from app.services.workshop_schedule_service import WorkshopScheduleService
 from app.services.workshop_service import WorkshopService
 
@@ -78,6 +81,7 @@ class SeedSummary:
     estimates_created: int = 0
     invoices_created: int = 0
     billing_profiles_created: int = 0
+    service_entries_created: int = 0
 
 
 def adjusted_price(price: Decimal, adjustment_percent: int) -> Decimal:
@@ -97,6 +101,7 @@ class DemoSeeder:
         self._orders = OrderRepository(session)
         self._invoices = InvoiceRepository(session)
         self._parts = PartRepository(session)
+        self._service_book = ServiceBookRepository(session)
         self._workshop_service = WorkshopService(session)
         self._schedule_service = WorkshopScheduleService(session)
         self._summary = SeedSummary()
@@ -109,6 +114,7 @@ class DemoSeeder:
             for vehicle_data in client_data.vehicles:
                 await self._ensure_vehicle(client, vehicle_data)
             await self._ensure_billing_profile(client, client_data)
+            await self._ensure_service_entries(client, client_data)
         await self._seed_orders(data.orders)
         await self._session.commit()
         logger.info("demo_data_seeded", **asdict(self._summary))
@@ -182,6 +188,7 @@ class DemoSeeder:
                     ),
                     vat_rate=service.vat_rate,
                     required_bay_type=service.required_bay_type,
+                    maintenance_kind=service.maintenance_kind,
                 )
             )
             self._summary.service_types_created += 1
@@ -211,6 +218,31 @@ class DemoSeeder:
         )
         await self._session.flush()
         self._summary.billing_profiles_created += 1
+
+    async def _ensure_service_entries(self, owner: User, data: SeedClient) -> None:
+        today = local_today()
+        seeded_vehicles: set[uuid.UUID] = set()
+        for entry in data.service_entries:
+            vehicle = await self._vehicles.find_active_by_owner_and_plate(
+                owner.id, entry.plate_number
+            )
+            if vehicle is None:
+                continue
+            if vehicle.id not in seeded_vehicles and await self._service_book.entries([vehicle.id]):
+                continue
+            seeded_vehicles.add(vehicle.id)
+            self._service_book.add_entry(
+                VehicleServiceEntry(
+                    vehicle_id=vehicle.id,
+                    performed_on=today - timedelta(days=entry.days_ago),
+                    mileage_km=entry.mileage_km,
+                    maintenance_kind=entry.maintenance_kind,
+                    description=entry.description,
+                    workshop_name=entry.workshop_name,
+                )
+            )
+            self._summary.service_entries_created += 1
+        await self._session.flush()
 
     async def _ensure_membership(self, workshop: Workshop, user: User) -> None:
         if await self._workshops.is_member(user.id, workshop.id):
@@ -296,6 +328,7 @@ class DemoSeeder:
             mechanic_id=mechanic.id if mechanic else None,
             status=data.status,
             diagnosis=data.diagnosis,
+            intake_mileage_km=vehicle.mileage_km,
             status_changed_at=changed_at[-1],
             closed_at=changed_at[-1] if is_closed(data.status) else None,
             created_at=start_at,

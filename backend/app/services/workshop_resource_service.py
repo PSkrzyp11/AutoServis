@@ -13,7 +13,7 @@ from app.schemas.bay import BayCreate, BayUpdate
 from app.schemas.service_type import ServiceTypeCreate, ServiceTypeUpdate
 from app.services.updates import apply_changes
 
-NULLABLE_SERVICE_TYPE_FIELDS = frozenset({"required_bay_type"})
+NULLABLE_SERVICE_TYPE_FIELDS = frozenset({"required_bay_type", "maintenance_kind"})
 
 logger = get_logger()
 
@@ -84,6 +84,7 @@ class ServiceTypeService:
             base_price_net=data.base_price_net,
             vat_rate=data.vat_rate,
             required_bay_type=data.required_bay_type,
+            maintenance_kind=data.maintenance_kind,
             is_active=True,
         )
         self._service_types.add(service_type)

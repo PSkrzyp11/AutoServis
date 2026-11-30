@@ -1,0 +1,19 @@
+{%- set kind_labels = {
+  "OIL_CHANGE": "wymiana oleju",
+  "TECHNICAL_INSPECTION": "przegląd techniczny",
+  "BRAKE_FLUID": "wymiana płynu hamulcowego",
+  "AIR_CONDITIONING": "serwis klimatyzacji",
+  "TIMING_BELT": "wymiana rozrządu"
+} -%}
+Cześć {{ full_name }},
+
+{% if state == "OVERDUE" %}minął termin: {{ kind_labels[kind] }} w aucie {{ vehicle }}.{% else %}zbliża się termin: {{ kind_labels[kind] }} w aucie {{ vehicle }}.{% endif %}
+{% if due_on %}
+Termin: {{ due_on }}{% endif %}{% if due_mileage %}
+Przy przebiegu: {{ due_mileage }} km{% endif %}
+
+Umów wizytę w wybranym warsztacie w aplikacji AutoServis. Szczegóły znajdziesz w książce serwisowej auta.
+
+Przypomnienia możesz wyłączyć w książce serwisowej pojazdu.
+
+Zespół AutoServis

@@ -1,12 +1,12 @@
 {
   "service_catalog": [
-    { "name": "Wymiana oleju i filtrów", "duration_minutes": 60, "base_price_net": "199.00", "vat_rate": "23" },
-    { "name": "Przegląd okresowy", "duration_minutes": 120, "base_price_net": "349.00", "vat_rate": "23" },
+    { "name": "Wymiana oleju i filtrów", "duration_minutes": 60, "base_price_net": "199.00", "vat_rate": "23", "maintenance_kind": "OIL_CHANGE" },
+    { "name": "Przegląd okresowy", "duration_minutes": 120, "base_price_net": "349.00", "vat_rate": "23", "maintenance_kind": "TECHNICAL_INSPECTION" },
     { "name": "Diagnostyka komputerowa", "duration_minutes": 45, "base_price_net": "149.00", "vat_rate": "23" },
     { "name": "Wymiana klocków hamulcowych (jedna oś)", "duration_minutes": 90, "base_price_net": "249.00", "vat_rate": "23" },
     { "name": "Ustawienie geometrii kół", "duration_minutes": 60, "base_price_net": "179.00", "vat_rate": "23" },
     { "name": "Wymiana opon (komplet)", "duration_minutes": 45, "base_price_net": "129.00", "vat_rate": "23", "required_bay_type": "TIRES" },
-    { "name": "Serwis klimatyzacji", "duration_minutes": 60, "base_price_net": "219.00", "vat_rate": "23" }
+    { "name": "Serwis klimatyzacji", "duration_minutes": 60, "base_price_net": "219.00", "vat_rate": "23", "maintenance_kind": "AIR_CONDITIONING" }
   ],
   "parts_catalog": [
     { "sku": "OLEJ-5W30", "name": "Olej silnikowy 5W-30", "unit": "LITER", "unit_price_net": "45.00", "vat_rate": 23, "min_quantity": 20 },
@@ -112,6 +112,12 @@
       "vehicles": [
         { "make": "Toyota", "model": "Corolla", "production_year": 2019, "plate_number": "WA 58213", "vin": "SB1K93BE10E412873", "mileage_km": 87400, "engine": "1.8 Hybrid" }
       ],
+      "service_entries": [
+        { "plate_number": "WA 58213", "days_ago": 400, "mileage_km": 71800, "maintenance_kind": "OIL_CHANGE", "description": "Wymiana oleju 0W-20 i filtra oleju", "workshop_name": "Toyota Serwis Wola" },
+        { "plate_number": "WA 58213", "days_ago": 350, "mileage_km": 74100, "maintenance_kind": "TECHNICAL_INSPECTION", "description": "Okresowe badanie techniczne, wynik pozytywny", "workshop_name": "Stacja Kontroli Pojazdów Ochota" },
+        { "plate_number": "WA 58213", "days_ago": 600, "mileage_km": 64900, "maintenance_kind": "BRAKE_FLUID", "description": "Wymiana płynu hamulcowego DOT 4" },
+        { "plate_number": "WA 58213", "days_ago": 220, "mileage_km": 78300, "description": "Wymiana wycieraczek i żarówki świateł mijania" }
+      ],
       "billing": { "street": "ul. Puławska 145/12", "postal_code": "02-715", "city": "Warszawa" }
     },
     {
@@ -121,6 +127,9 @@
       "vehicles": [
         { "make": "Skoda", "model": "Octavia", "production_year": 2017, "plate_number": "WE 3K721", "vin": "TMBJJ7NE8H0218734", "mileage_km": 164200, "engine": "2.0 TDI" },
         { "make": "Volkswagen", "model": "Golf", "production_year": 2021, "plate_number": "WI 7742F", "vin": "WVWZZZCDZMW083215", "mileage_km": 38900, "engine": "1.5 TSI" }
+      ],
+      "service_entries": [
+        { "plate_number": "WE 3K721", "days_ago": 1500, "mileage_km": 118000, "maintenance_kind": "TIMING_BELT", "description": "Wymiana kompletnego rozrządu z pompą wody", "workshop_name": "Auto Naprawa Bemowo" }
       ]
     },
     {

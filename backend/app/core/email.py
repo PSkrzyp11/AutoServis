@@ -23,6 +23,7 @@ class EmailTemplate(StrEnum):
     INVOICE_ISSUED = "invoice_issued"
     INVOICE_PAID = "invoice_paid"
     INVOICE_REMINDER = "invoice_reminder"
+    MAINTENANCE_DUE = "maintenance_due"
 
 
 @dataclass(frozen=True)

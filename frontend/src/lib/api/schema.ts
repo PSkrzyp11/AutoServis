@@ -1151,6 +1151,102 @@ export interface paths {
         patch: operations["update_vehicle_api_v1_vehicles__vehicle_id__patch"];
         trace?: never;
     };
+    "/api/v1/vehicles/{vehicle_id}/service-book": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_service_book_api_v1_vehicles__vehicle_id__service_book_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vehicles/{vehicle_id}/service-book/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["add_service_entry_api_v1_vehicles__vehicle_id__service_book_entries_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vehicles/{vehicle_id}/service-book/entries/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_service_entry_api_v1_vehicles__vehicle_id__service_book_entries__entry_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vehicles/{vehicle_id}/service-book/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["set_reminders_api_v1_vehicles__vehicle_id__service_book_reminders_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vehicles/{vehicle_id}/service-book/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["download_service_book_api_v1_vehicles__vehicle_id__service_book_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workshops/{workshop_id}/orders/{order_id}/vehicle-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_vehicle_history_api_v1_workshops__workshop_id__orders__order_id__vehicle_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -1316,6 +1412,7 @@ export interface components {
             model: string;
             production_year: number;
             plate_number: string;
+            mileage_km: number | null;
         };
         AppointmentWorkshop: {
             id: string;
@@ -1390,6 +1487,9 @@ export interface components {
             last_read_at: string | null;
             can_write: boolean;
         };
+        CheckInRequest: {
+            mileage_km: number;
+        };
         ClientOrderDetail: {
             id: string;
             number: number;
@@ -1403,6 +1503,7 @@ export interface components {
             appointment_start_at: string;
             mechanic: components["schemas"]["OrderPerson"] | null;
             diagnosis: string | null;
+            intake_mileage_km: number | null;
             problem_description: string | null;
             history: components["schemas"]["ClientOrderHistoryEntry"][];
             invoice: components["schemas"]["InvoiceSummary"] | null;
@@ -1451,7 +1552,7 @@ export interface components {
                 [key: string]: components["schemas"]["JsonValue"];
             };
         };
-        ErrorCode: "VALIDATION_ERROR" | "UNAUTHORIZED" | "INVALID_CREDENTIALS" | "INVALID_TOKEN" | "TOKEN_EXPIRED" | "FORBIDDEN" | "USER_INACTIVE" | "EMAIL_ALREADY_REGISTERED" | "SELF_MODIFICATION_FORBIDDEN" | "WORKSHOP_ACCESS_DENIED" | "USER_NOT_STAFF" | "MEMBER_ALREADY_EXISTS" | "CLOSURE_ALREADY_EXISTS" | "BAY_NAME_TAKEN" | "SERVICE_NAME_TAKEN" | "VIN_ALREADY_REGISTERED" | "SERVICE_NOT_AVAILABLE" | "SLOT_NOT_AVAILABLE" | "APPOINTMENT_SLOT_TAKEN" | "VEHICLE_ALREADY_BOOKED" | "CANCELLATION_TOO_LATE" | "INVALID_STATUS_TRANSITION" | "ORDER_STATUS_CONFLICT" | "DIAGNOSIS_REQUIRED" | "ORDER_CLOSED" | "ORDER_NOT_ASSIGNED_TO_YOU" | "ORDER_ALREADY_ASSIGNED" | "ASSIGNEE_NOT_IN_WORKSHOP" | "ESTIMATE_REQUIRED" | "ESTIMATE_ALREADY_OPEN" | "ESTIMATE_NOT_EDITABLE" | "ESTIMATE_EMPTY" | "ESTIMATE_NOT_PENDING" | "PART_SKU_TAKEN" | "PART_NOT_AVAILABLE" | "ATTACHMENT_NOT_AVAILABLE" | "ATTACHMENT_NOT_UPLOADED" | "ATTACHMENT_LIMIT_REACHED" | "ATTACHMENT_TOO_LARGE" | "INVOICE_ALREADY_ISSUED" | "INVOICE_NOT_ALLOWED" | "INVOICE_ALREADY_PAID" | "INVOICE_PDF_NOT_READY" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "RATE_LIMITED" | "HTTP_ERROR" | "INTERNAL_ERROR";
+        ErrorCode: "VALIDATION_ERROR" | "UNAUTHORIZED" | "INVALID_CREDENTIALS" | "INVALID_TOKEN" | "TOKEN_EXPIRED" | "FORBIDDEN" | "USER_INACTIVE" | "EMAIL_ALREADY_REGISTERED" | "SELF_MODIFICATION_FORBIDDEN" | "WORKSHOP_ACCESS_DENIED" | "USER_NOT_STAFF" | "MEMBER_ALREADY_EXISTS" | "CLOSURE_ALREADY_EXISTS" | "BAY_NAME_TAKEN" | "SERVICE_NAME_TAKEN" | "VIN_ALREADY_REGISTERED" | "SERVICE_NOT_AVAILABLE" | "SLOT_NOT_AVAILABLE" | "APPOINTMENT_SLOT_TAKEN" | "VEHICLE_ALREADY_BOOKED" | "CANCELLATION_TOO_LATE" | "INVALID_STATUS_TRANSITION" | "ORDER_STATUS_CONFLICT" | "DIAGNOSIS_REQUIRED" | "ORDER_CLOSED" | "ORDER_NOT_ASSIGNED_TO_YOU" | "ORDER_ALREADY_ASSIGNED" | "ASSIGNEE_NOT_IN_WORKSHOP" | "ESTIMATE_REQUIRED" | "ESTIMATE_ALREADY_OPEN" | "ESTIMATE_NOT_EDITABLE" | "ESTIMATE_EMPTY" | "ESTIMATE_NOT_PENDING" | "PART_SKU_TAKEN" | "PART_NOT_AVAILABLE" | "ATTACHMENT_NOT_AVAILABLE" | "ATTACHMENT_NOT_UPLOADED" | "ATTACHMENT_LIMIT_REACHED" | "ATTACHMENT_TOO_LARGE" | "INVOICE_ALREADY_ISSUED" | "INVOICE_NOT_ALLOWED" | "INVOICE_ALREADY_PAID" | "INVOICE_PDF_NOT_READY" | "MILEAGE_LOWER_THAN_RECORDED" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "RATE_LIMITED" | "HTTP_ERROR" | "INTERNAL_ERROR";
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
         };
@@ -1624,6 +1725,33 @@ export interface components {
             quantity: string;
             min_quantity: string;
         };
+        MaintenanceDueNotification: {
+            id: string;
+            read_at: string | null;
+            created_at: string;
+            type: "MAINTENANCE_DUE";
+            payload: components["schemas"]["MaintenanceDuePayload"];
+        };
+        MaintenanceDuePayload: {
+            vehicle_id: string;
+            vehicle: string;
+            kind: components["schemas"]["MaintenanceKind"];
+            state: components["schemas"]["MaintenanceState"];
+            due_on: string | null;
+            due_mileage_km: number | null;
+        };
+        MaintenanceKind: "OIL_CHANGE" | "TECHNICAL_INSPECTION" | "BRAKE_FLUID" | "AIR_CONDITIONING" | "TIMING_BELT";
+        MaintenanceState: "OK" | "DUE_SOON" | "OVERDUE" | "UNKNOWN";
+        MaintenanceStatusRead: {
+            kind: components["schemas"]["MaintenanceKind"];
+            state: components["schemas"]["MaintenanceState"];
+            interval_months: number;
+            interval_km: number | null;
+            last_performed_on: string | null;
+            last_mileage_km: number | null;
+            due_on: string | null;
+            due_mileage_km: number | null;
+        };
         ManualMovementReason: "DELIVERY" | "CORRECTION";
         MechanicAssignment: {
             mechanic_id: string | null;
@@ -1642,7 +1770,7 @@ export interface components {
             attachments: components["schemas"]["AttachmentRead"][];
         };
         NotificationPage: {
-            items: (components["schemas"]["OrderStatusChangedNotification"] | components["schemas"]["OrderAssignedNotification"] | components["schemas"]["EstimateDecidedNotification"] | components["schemas"]["LowStockNotification"] | components["schemas"]["OrderMessageNotification"])[];
+            items: (components["schemas"]["OrderStatusChangedNotification"] | components["schemas"]["OrderAssignedNotification"] | components["schemas"]["EstimateDecidedNotification"] | components["schemas"]["LowStockNotification"] | components["schemas"]["OrderMessageNotification"] | components["schemas"]["MaintenanceDueNotification"])[];
             total: number;
             limit: number;
             offset: number;
@@ -1741,6 +1869,16 @@ export interface components {
             vehicle: string;
             from_status: components["schemas"]["OrderStatus"] | null;
             to_status: components["schemas"]["OrderStatus"];
+        };
+        OwnEntryRecord: {
+            source: "OWN_ENTRY";
+            id: string;
+            performed_on: string;
+            mileage_km: number | null;
+            maintenance_kind: components["schemas"]["MaintenanceKind"] | null;
+            description: string;
+            workshop_name: string | null;
+            created_at: string;
         };
         Page_AppointmentRead_: {
             items: components["schemas"]["AppointmentRead"][];
@@ -1863,12 +2001,41 @@ export interface components {
             full_name: string;
             phone?: string | null;
         };
+        RemindersUpdate: {
+            enabled: boolean;
+        };
+        ServiceBookRead: {
+            vehicle: components["schemas"]["VehicleRead"];
+            reminders_enabled: boolean;
+            plan: components["schemas"]["MaintenanceStatusRead"][];
+            history: (components["schemas"]["WorkshopOrderRecord"] | components["schemas"]["OwnEntryRecord"])[];
+        };
+        ServiceEntryCreate: {
+            performed_on: string;
+            mileage_km?: number | null;
+            maintenance_kind?: components["schemas"]["MaintenanceKind"] | null;
+            description: string;
+            workshop_name?: string | null;
+        };
+        ServiceInvoice: {
+            id: string;
+            number: string;
+            status: components["schemas"]["InvoiceStatus"];
+            total_gross: string;
+            items: components["schemas"]["ServiceInvoiceItem"][];
+        };
+        ServiceInvoiceItem: {
+            name: string;
+            quantity: string;
+            unit: components["schemas"]["InvoiceUnit"];
+        };
         ServiceTypeCreate: {
             name: string;
             duration_minutes: number;
             base_price_net: number | string;
             vat_rate: number | string;
             required_bay_type?: components["schemas"]["BayType"] | null;
+            maintenance_kind?: components["schemas"]["MaintenanceKind"] | null;
         };
         ServiceTypeRead: {
             id: string;
@@ -1877,6 +2044,7 @@ export interface components {
             base_price_net: string;
             vat_rate: string;
             required_bay_type: components["schemas"]["BayType"] | null;
+            maintenance_kind: components["schemas"]["MaintenanceKind"] | null;
             is_active: boolean;
             readonly base_price_gross: string;
         };
@@ -1886,6 +2054,7 @@ export interface components {
             base_price_net?: (number | string) | null;
             vat_rate?: number | string | null;
             required_bay_type?: components["schemas"]["BayType"] | null;
+            maintenance_kind?: components["schemas"]["MaintenanceKind"] | null;
             is_active?: boolean | null;
         };
         SortOrder: "asc" | "desc";
@@ -1978,6 +2147,7 @@ export interface components {
             appointment: components["schemas"]["OrderAppointment"];
             allowed_transitions: components["schemas"]["OrderStatus"][];
             diagnosis: string | null;
+            intake_mileage_km: number | null;
             history: components["schemas"]["OrderHistoryEntry"][];
             invoice: components["schemas"]["InvoiceSummary"] | null;
         };
@@ -1995,6 +2165,11 @@ export interface components {
             mechanic: components["schemas"]["OrderPerson"] | null;
             appointment: components["schemas"]["OrderAppointment"];
             allowed_transitions: components["schemas"]["OrderStatus"][];
+        };
+        StaffVehicleHistory: {
+            vehicle_id: string;
+            mileage_km: number | null;
+            orders: components["schemas"]["WorkshopOrderRecord"][];
         };
         StockMovementCreate: {
             reason: components["schemas"]["ManualMovementReason"];
@@ -2085,6 +2260,18 @@ export interface components {
             phone: string | null;
             role: components["schemas"]["UserRole"];
             joined_at: string;
+        };
+        WorkshopOrderRecord: {
+            source: "WORKSHOP_ORDER";
+            order_id: string;
+            order_number: number;
+            completed_on: string;
+            workshop_name: string;
+            service_name: string;
+            maintenance_kind: components["schemas"]["MaintenanceKind"] | null;
+            intake_mileage_km: number | null;
+            diagnosis: string | null;
+            invoice: components["schemas"]["ServiceInvoice"] | null;
         };
         WorkshopPublicDetail: {
             id: string;
@@ -3627,7 +3814,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckInRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -6389,7 +6580,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OrderStatusChangedNotification"] | components["schemas"]["OrderAssignedNotification"] | components["schemas"]["EstimateDecidedNotification"] | components["schemas"]["LowStockNotification"] | components["schemas"]["OrderMessageNotification"];
+                    "application/json": components["schemas"]["OrderStatusChangedNotification"] | components["schemas"]["OrderAssignedNotification"] | components["schemas"]["EstimateDecidedNotification"] | components["schemas"]["LowStockNotification"] | components["schemas"]["OrderMessageNotification"] | components["schemas"]["MaintenanceDueNotification"];
                 };
             };
             401: {
@@ -6763,6 +6954,292 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_service_book_api_v1_vehicles__vehicle_id__service_book_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceBookRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    add_service_entry_api_v1_vehicles__vehicle_id__service_book_entries_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceEntryCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnEntryRecord"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_service_entry_api_v1_vehicles__vehicle_id__service_book_entries__entry_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicle_id: string;
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_reminders_api_v1_vehicles__vehicle_id__service_book_reminders_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemindersUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceBookRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    download_service_book_api_v1_vehicles__vehicle_id__service_book_pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_vehicle_history_api_v1_workshops__workshop_id__orders__order_id__vehicle_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+                workshop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffVehicleHistory"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

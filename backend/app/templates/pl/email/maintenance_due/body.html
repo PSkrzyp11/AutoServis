@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{%- set kind_labels = {
+  "OIL_CHANGE": "wymiana oleju",
+  "TECHNICAL_INSPECTION": "przegląd techniczny",
+  "BRAKE_FLUID": "wymiana płynu hamulcowego",
+  "AIR_CONDITIONING": "serwis klimatyzacji",
+  "TIMING_BELT": "wymiana rozrządu"
+} -%}
+{% block title %}Przypomnienie serwisowe{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">Cześć {{ full_name }},</p>
+<p style="margin:0 0 16px;">{% if state == "OVERDUE" %}minął termin: <strong>{{ kind_labels[kind] }}</strong>{% else %}zbliża się termin: <strong>{{ kind_labels[kind] }}</strong>{% endif %} w aucie <strong>{{ vehicle }}</strong>.</p>
+<table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px;border-collapse:collapse;font-size:15px;">
+  {% if due_on %}
+  <tr>
+    <td style="padding:4px 16px 4px 0;color:#71717a;">Termin</td>
+    <td style="padding:4px 0;">{{ due_on }}</td>
+  </tr>
+  {% endif %}
+  {% if due_mileage %}
+  <tr>
+    <td style="padding:4px 16px 4px 0;color:#71717a;">Przy przebiegu</td>
+    <td style="padding:4px 0;">{{ due_mileage }}&nbsp;km</td>
+  </tr>
+  {% endif %}
+</table>
+<p style="margin:0 0 16px;">Umów wizytę w wybranym warsztacie w aplikacji AutoServis. Szczegóły znajdziesz w książce serwisowej auta.</p>
+<p style="margin:0;font-size:13px;color:#71717a;">Przypomnienia możesz wyłączyć w książce serwisowej pojazdu.</p>
+{% endblock %}

@@ -1,0 +1,8 @@
+{%- set kind_labels = {
+  "OIL_CHANGE": "wymiana oleju",
+  "TECHNICAL_INSPECTION": "przegląd techniczny",
+  "BRAKE_FLUID": "wymiana płynu hamulcowego",
+  "AIR_CONDITIONING": "serwis klimatyzacji",
+  "TIMING_BELT": "wymiana rozrządu"
+} -%}
+{% if state == "OVERDUE" %}Termin minął: {{ kind_labels[kind] }} – {{ vehicle }}{% else %}Zbliża się termin: {{ kind_labels[kind] }} – {{ vehicle }}{% endif %}

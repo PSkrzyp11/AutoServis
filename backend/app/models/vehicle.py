@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, SmallInteger, String, text
+from sqlalchemy import CheckConstraint, ForeignKey, Index, SmallInteger, String, text, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, SoftDeleteMixin, TimestampMixin, UUIDPrimaryKeyMixin
@@ -35,3 +35,4 @@ class Vehicle(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
     vin: Mapped[str | None] = mapped_column(String(VIN_LENGTH))
     mileage_km: Mapped[int | None]
     engine: Mapped[str | None] = mapped_column(String(ENGINE_MAX_LENGTH))
+    maintenance_reminders_enabled: Mapped[bool] = mapped_column(default=True, server_default=true())

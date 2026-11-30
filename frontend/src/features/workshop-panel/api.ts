@@ -36,7 +36,8 @@ export const workshopKeys = {
   appointments: (workshopId: string) => ["workshop", workshopId, "appointments"] as const,
 };
 
-export type AppointmentAction = "check-in" | "no-show" | "cancel";
+export type AppointmentAction =
+  { type: "check-in"; mileageKm: number } | { type: "no-show" } | { type: "cancel" };
 
 export function useWorkshopAppointments(workshopId: string, day: DayKey) {
   return useQuery({
@@ -59,13 +60,13 @@ function runAppointmentAction(
   action: AppointmentAction,
 ): Promise<StaffAppointment> {
   const params = { params: { path: { workshop_id: workshopId, appointment_id: appointmentId } } };
-  switch (action) {
+  switch (action.type) {
     case "check-in":
       return callApi(() =>
-        apiClient.POST(
-          "/api/v1/workshops/{workshop_id}/appointments/{appointment_id}/check-in",
-          params,
-        ),
+        apiClient.POST("/api/v1/workshops/{workshop_id}/appointments/{appointment_id}/check-in", {
+          ...params,
+          body: { mileage_km: action.mileageKm },
+        }),
       );
     case "no-show":
       return callApi(() =>

@@ -2,7 +2,18 @@ import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, DateTime, ForeignKey, Identity, Index, String, Text, func
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Identity,
+    Index,
+    Integer,
+    String,
+    Text,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.time import utc_now
@@ -24,6 +35,7 @@ class ServiceOrder(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __table_args__ = (
         Index("ix_service_orders_workshop_id_status", "workshop_id", "status"),
         Index("ix_service_orders_mechanic_id", "mechanic_id"),
+        CheckConstraint("intake_mileage_km >= 0", name="intake_mileage_not_negative"),
     )
 
     number: Mapped[int] = mapped_column(BigInteger, Identity(), unique=True)
@@ -46,6 +58,7 @@ class ServiceOrder(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         server_default=func.now(),
     )
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    intake_mileage_km: Mapped[int | None] = mapped_column(Integer())
 
     workshop: Mapped[Workshop] = relationship(lazy="raise")
     appointment: Mapped[Appointment] = relationship(back_populates="order", lazy="raise")

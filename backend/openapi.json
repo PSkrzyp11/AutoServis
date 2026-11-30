@@ -2247,7 +2247,7 @@
           "appointments"
         ],
         "summary": "Mark that the vehicle arrived",
-        "description": "Opens a service order in status RECEIVED and notifies the client.",
+        "description": "Records the odometer reading, opens a service order in status RECEIVED and notifies the client. The reading cannot be lower than the last known one.",
         "operationId": "check_in_appointment_api_v1_workshops__workshop_id__appointments__appointment_id__check_in_post",
         "security": [
           {
@@ -2276,6 +2276,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckInRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -7032,6 +7042,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/OrderMessageNotification"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MaintenanceDueNotification"
                     }
                   ],
                   "discriminator": {
@@ -7041,7 +7054,8 @@
                       "ORDER_ASSIGNED": "#/components/schemas/OrderAssignedNotification",
                       "ESTIMATE_DECIDED": "#/components/schemas/EstimateDecidedNotification",
                       "LOW_STOCK": "#/components/schemas/LowStockNotification",
-                      "ORDER_MESSAGE": "#/components/schemas/OrderMessageNotification"
+                      "ORDER_MESSAGE": "#/components/schemas/OrderMessageNotification",
+                      "MAINTENANCE_DUE": "#/components/schemas/MaintenanceDueNotification"
                     }
                   },
                   "title": "Response Mark Notification Read Api V1 Notifications  Notification Id  Read Post"
@@ -7559,6 +7573,455 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vehicles/{vehicle_id}/service-book": {
+      "get": {
+        "tags": [
+          "service-book"
+        ],
+        "summary": "Get the service book of my vehicle",
+        "description": "Completed workshop orders and own entries, newest first, with the maintenance plan computed from them.",
+        "operationId": "get_service_book_api_v1_vehicles__vehicle_id__service_book_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vehicle Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceBookRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vehicles/{vehicle_id}/service-book/entries": {
+      "post": {
+        "tags": [
+          "service-book"
+        ],
+        "summary": "Add a service done elsewhere",
+        "operationId": "add_service_entry_api_v1_vehicles__vehicle_id__service_book_entries_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vehicle Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiceEntryCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnEntryRecord"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vehicles/{vehicle_id}/service-book/entries/{entry_id}": {
+      "delete": {
+        "tags": [
+          "service-book"
+        ],
+        "summary": "Remove an own service entry",
+        "operationId": "delete_service_entry_api_v1_vehicles__vehicle_id__service_book_entries__entry_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vehicle Id"
+            }
+          },
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Entry Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vehicles/{vehicle_id}/service-book/reminders": {
+      "put": {
+        "tags": [
+          "service-book"
+        ],
+        "summary": "Turn maintenance reminders on or off for my vehicle",
+        "operationId": "set_reminders_api_v1_vehicles__vehicle_id__service_book_reminders_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vehicle Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemindersUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceBookRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vehicles/{vehicle_id}/service-book/pdf": {
+      "get": {
+        "tags": [
+          "service-book"
+        ],
+        "summary": "Download the service book as PDF",
+        "operationId": "download_service_book_api_v1_vehicles__vehicle_id__service_book_pdf_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vehicle Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF document",
+            "content": {
+              "application/pdf": {}
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workshops/{workshop_id}/orders/{order_id}/vehicle-history": {
+      "get": {
+        "tags": [
+          "service-book"
+        ],
+        "summary": "Get earlier visits of the order's vehicle in this workshop",
+        "description": "Only orders completed in this workshop are listed; own entries of the owner stay private.",
+        "operationId": "get_vehicle_history_api_v1_workshops__workshop_id__orders__order_id__vehicle_history_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workshop Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffVehicleHistory"
+                }
+              }
+            }
           },
           "401": {
             "description": "Authentication is missing, invalid or expired",
@@ -8856,6 +9319,18 @@
           "plate_number": {
             "type": "string",
             "title": "Plate Number"
+          },
+          "mileage_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mileage Km",
+            "description": "Last known odometer reading"
           }
         },
         "type": "object",
@@ -8864,7 +9339,8 @@
           "make",
           "model",
           "production_year",
-          "plate_number"
+          "plate_number",
+          "mileage_km"
         ],
         "title": "AppointmentVehicle"
       },
@@ -9339,6 +9815,22 @@
         ],
         "title": "ChatPage"
       },
+      "CheckInRequest": {
+        "properties": {
+          "mileage_km": {
+            "type": "integer",
+            "maximum": 5000000.0,
+            "minimum": 0.0,
+            "title": "Mileage Km",
+            "description": "Odometer reading when the vehicle arrived"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mileage_km"
+        ],
+        "title": "CheckInRequest"
+      },
       "ClientOrderDetail": {
         "properties": {
           "id": {
@@ -9410,6 +9902,18 @@
             ],
             "title": "Diagnosis"
           },
+          "intake_mileage_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intake Mileage Km",
+            "description": "Odometer reading at check-in"
+          },
           "problem_description": {
             "anyOf": [
               {
@@ -9453,6 +9957,7 @@
           "appointment_start_at",
           "mechanic",
           "diagnosis",
+          "intake_mileage_km",
           "problem_description",
           "history",
           "invoice"
@@ -9757,6 +10262,7 @@
           "INVOICE_NOT_ALLOWED",
           "INVOICE_ALREADY_PAID",
           "INVOICE_PDF_NOT_READY",
+          "MILEAGE_LOWER_THAN_RECORDED",
           "NOT_FOUND",
           "METHOD_NOT_ALLOWED",
           "RATE_LIMITED",
@@ -10843,6 +11349,206 @@
         ],
         "title": "LowStockPayload"
       },
+      "MaintenanceDueNotification": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "type": {
+            "type": "string",
+            "const": "MAINTENANCE_DUE",
+            "title": "Type"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/MaintenanceDuePayload"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "read_at",
+          "created_at",
+          "type",
+          "payload"
+        ],
+        "title": "MaintenanceDueNotification"
+      },
+      "MaintenanceDuePayload": {
+        "properties": {
+          "vehicle_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Vehicle Id"
+          },
+          "vehicle": {
+            "type": "string",
+            "title": "Vehicle",
+            "description": "Make, model and plate number"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MaintenanceKind"
+          },
+          "state": {
+            "$ref": "#/components/schemas/MaintenanceState"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "due_mileage_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Mileage Km"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vehicle_id",
+          "vehicle",
+          "kind",
+          "state",
+          "due_on",
+          "due_mileage_km"
+        ],
+        "title": "MaintenanceDuePayload"
+      },
+      "MaintenanceKind": {
+        "type": "string",
+        "enum": [
+          "OIL_CHANGE",
+          "TECHNICAL_INSPECTION",
+          "BRAKE_FLUID",
+          "AIR_CONDITIONING",
+          "TIMING_BELT"
+        ],
+        "title": "MaintenanceKind"
+      },
+      "MaintenanceState": {
+        "type": "string",
+        "enum": [
+          "OK",
+          "DUE_SOON",
+          "OVERDUE",
+          "UNKNOWN"
+        ],
+        "title": "MaintenanceState"
+      },
+      "MaintenanceStatusRead": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/MaintenanceKind"
+          },
+          "state": {
+            "$ref": "#/components/schemas/MaintenanceState"
+          },
+          "interval_months": {
+            "type": "integer",
+            "title": "Interval Months"
+          },
+          "interval_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval Km"
+          },
+          "last_performed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Performed On"
+          },
+          "last_mileage_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Mileage Km"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "due_mileage_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Mileage Km"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "state",
+          "interval_months",
+          "interval_km",
+          "last_performed_on",
+          "last_mileage_km",
+          "due_on",
+          "due_mileage_km"
+        ],
+        "title": "MaintenanceStatusRead"
+      },
       "ManualMovementReason": {
         "type": "string",
         "enum": [
@@ -10984,6 +11690,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/OrderMessageNotification"
+                },
+                {
+                  "$ref": "#/components/schemas/MaintenanceDueNotification"
                 }
               ],
               "discriminator": {
@@ -10991,6 +11700,7 @@
                 "mapping": {
                   "ESTIMATE_DECIDED": "#/components/schemas/EstimateDecidedNotification",
                   "LOW_STOCK": "#/components/schemas/LowStockNotification",
+                  "MAINTENANCE_DUE": "#/components/schemas/MaintenanceDueNotification",
                   "ORDER_ASSIGNED": "#/components/schemas/OrderAssignedNotification",
                   "ORDER_MESSAGE": "#/components/schemas/OrderMessageNotification",
                   "ORDER_STATUS_CHANGED": "#/components/schemas/OrderStatusChangedNotification"
@@ -11597,6 +12307,78 @@
           "to_status"
         ],
         "title": "OrderStatusChangedPayload"
+      },
+      "OwnEntryRecord": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "const": "OWN_ENTRY",
+            "title": "Source",
+            "default": "OWN_ENTRY"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "performed_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Performed On"
+          },
+          "mileage_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mileage Km"
+          },
+          "maintenance_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaintenanceKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "workshop_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workshop Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "performed_on",
+          "mileage_km",
+          "maintenance_kind",
+          "description",
+          "workshop_name",
+          "created_at"
+        ],
+        "title": "OwnEntryRecord"
       },
       "Page_AppointmentRead_": {
         "properties": {
@@ -12375,6 +13157,185 @@
         ],
         "title": "RegisterRequest"
       },
+      "RemindersUpdate": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "RemindersUpdate"
+      },
+      "ServiceBookRead": {
+        "properties": {
+          "vehicle": {
+            "$ref": "#/components/schemas/VehicleRead"
+          },
+          "reminders_enabled": {
+            "type": "boolean",
+            "title": "Reminders Enabled"
+          },
+          "plan": {
+            "items": {
+              "$ref": "#/components/schemas/MaintenanceStatusRead"
+            },
+            "type": "array",
+            "title": "Plan"
+          },
+          "history": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/WorkshopOrderRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/OwnEntryRecord"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "source",
+                "mapping": {
+                  "OWN_ENTRY": "#/components/schemas/OwnEntryRecord",
+                  "WORKSHOP_ORDER": "#/components/schemas/WorkshopOrderRecord"
+                }
+              }
+            },
+            "type": "array",
+            "title": "History",
+            "description": "Workshop orders and own entries, newest first"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vehicle",
+          "reminders_enabled",
+          "plan",
+          "history"
+        ],
+        "title": "ServiceBookRead"
+      },
+      "ServiceEntryCreate": {
+        "properties": {
+          "performed_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Performed On",
+            "description": "Date of the service, not in the future"
+          },
+          "mileage_km": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5000000.0,
+                "minimum": 0.0,
+                "description": "Odometer reading in km"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mileage Km"
+          },
+          "maintenance_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaintenanceKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Maintenance item this service counts as, if any"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 2,
+            "title": "Description"
+          },
+          "workshop_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workshop Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "performed_on",
+          "description"
+        ],
+        "title": "ServiceEntryCreate"
+      },
+      "ServiceInvoice": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InvoiceStatus"
+          },
+          "total_gross": {
+            "type": "string",
+            "title": "Total Gross"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceInvoiceItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "status",
+          "total_gross",
+          "items"
+        ],
+        "title": "ServiceInvoice"
+      },
+      "ServiceInvoiceItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/InvoiceUnit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "quantity",
+          "unit"
+        ],
+        "title": "ServiceInvoiceItem"
+      },
       "ServiceTypeCreate": {
         "properties": {
           "name": {
@@ -12427,6 +13388,17 @@
               }
             ],
             "description": "Bay type needed for this service, any active bay when empty"
+          },
+          "maintenance_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaintenanceKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Maintenance item a completed order with this service counts as"
           }
         },
         "additionalProperties": false,
@@ -12471,6 +13443,16 @@
               }
             ]
           },
+          "maintenance_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaintenanceKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "is_active": {
             "type": "boolean",
             "title": "Is Active"
@@ -12490,6 +13472,7 @@
           "base_price_net",
           "vat_rate",
           "required_bay_type",
+          "maintenance_kind",
           "is_active",
           "base_price_gross"
         ],
@@ -12569,6 +13552,17 @@
               }
             ],
             "description": "Send null to allow any bay type"
+          },
+          "maintenance_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaintenanceKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Send null when the service is not a maintenance item"
           },
           "is_active": {
             "anyOf": [
@@ -13163,6 +14157,18 @@
             ],
             "title": "Diagnosis"
           },
+          "intake_mileage_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intake Mileage Km",
+            "description": "Odometer reading at check-in"
+          },
           "history": {
             "items": {
               "$ref": "#/components/schemas/OrderHistoryEntry"
@@ -13197,6 +14203,7 @@
           "appointment",
           "allowed_transitions",
           "diagnosis",
+          "intake_mileage_km",
           "history",
           "invoice"
         ],
@@ -13291,6 +14298,42 @@
           "allowed_transitions"
         ],
         "title": "StaffOrderSummary"
+      },
+      "StaffVehicleHistory": {
+        "properties": {
+          "vehicle_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Vehicle Id"
+          },
+          "mileage_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mileage Km",
+            "description": "Highest odometer reading known"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/WorkshopOrderRecord"
+            },
+            "type": "array",
+            "title": "Orders",
+            "description": "Completed orders of this vehicle in the workshop, newest first"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vehicle_id",
+          "mileage_km",
+          "orders"
+        ],
+        "title": "StaffVehicleHistory"
       },
       "StockMovementCreate": {
         "properties": {
@@ -13933,6 +14976,93 @@
         ],
         "title": "WorkshopMemberRead"
       },
+      "WorkshopOrderRecord": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "const": "WORKSHOP_ORDER",
+            "title": "Source",
+            "default": "WORKSHOP_ORDER"
+          },
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Id"
+          },
+          "order_number": {
+            "type": "integer",
+            "title": "Order Number"
+          },
+          "completed_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Completed On"
+          },
+          "workshop_name": {
+            "type": "string",
+            "title": "Workshop Name"
+          },
+          "service_name": {
+            "type": "string",
+            "title": "Service Name"
+          },
+          "maintenance_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaintenanceKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "intake_mileage_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intake Mileage Km"
+          },
+          "diagnosis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diagnosis"
+          },
+          "invoice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServiceInvoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "order_number",
+          "completed_on",
+          "workshop_name",
+          "service_name",
+          "maintenance_kind",
+          "intake_mileage_km",
+          "diagnosis",
+          "invoice"
+        ],
+        "title": "WorkshopOrderRecord"
+      },
       "WorkshopPublicDetail": {
         "properties": {
           "id": {
@@ -14357,6 +15487,10 @@
     {
       "name": "vehicles",
       "description": "Vehicles owned by the signed in user"
+    },
+    {
+      "name": "service-book",
+      "description": "Service history, maintenance plan and reminders of vehicles"
     },
     {
       "name": "appointments",

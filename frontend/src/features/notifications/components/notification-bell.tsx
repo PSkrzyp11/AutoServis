@@ -28,6 +28,7 @@ const MAX_BADGE_COUNT = 9;
 function useNotificationText(): (content: NotificationContent) => string {
   const t = useTranslations("notifications");
   const tStatus = useTranslations("orderStatus");
+  const tMaintenance = useTranslations("maintenanceKind");
   return (content) => {
     switch (content.kind) {
       case "orderOpened":
@@ -67,6 +68,11 @@ function useNotificationText(): (content: NotificationContent) => string {
           sku: content.sku,
           quantity: formatNumber(content.quantity),
           minimum: formatNumber(content.minQuantity),
+        });
+      case "maintenanceDue":
+        return t(content.overdue ? "maintenanceOverdue" : "maintenanceDueSoon", {
+          maintenance: tMaintenance(content.maintenanceKind),
+          vehicle: content.vehicle,
         });
     }
   };

@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.security import hash_password
 from app.core.text import slugify
 from app.models.bay import Bay
-from app.models.enums import BayType, IsoWeekday, QuantityUnit, UserRole
+from app.models.enums import BayType, IsoWeekday, MaintenanceKind, QuantityUnit, UserRole
 from app.models.inventory import Part
 from app.models.service_type import ServiceType
 from app.models.user import User
@@ -86,6 +86,7 @@ async def create_service_type(
     name: str = "Wymiana oleju",
     duration_minutes: int = 60,
     required_bay_type: BayType | None = None,
+    maintenance_kind: MaintenanceKind | None = None,
     is_active: bool = True,
 ) -> ServiceType:
     service_type = ServiceType(
@@ -95,6 +96,7 @@ async def create_service_type(
         base_price_net=Decimal("199.00"),
         vat_rate=Decimal(23),
         required_bay_type=required_bay_type,
+        maintenance_kind=maintenance_kind,
         is_active=is_active,
     )
     session.add(service_type)
@@ -134,6 +136,7 @@ async def create_vehicle(
     owner: User,
     *,
     plate_number: str = "WA58213",
+    mileage_km: int | None = None,
 ) -> Vehicle:
     vehicle = Vehicle(
         owner_id=owner.id,
@@ -141,6 +144,7 @@ async def create_vehicle(
         model="Corolla",
         production_year=2019,
         plate_number=plate_number,
+        mileage_km=mileage_km,
     )
     session.add(vehicle)
     await session.commit()

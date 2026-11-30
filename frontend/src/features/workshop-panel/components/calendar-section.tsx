@@ -2,7 +2,7 @@
 
 import { ChevronLeftIcon, ChevronRightIcon, MailIcon, PhoneIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, type FormEvent, useId, useState } from "react";
 
 import { ConfirmButton } from "@/components/confirm-button";
 import { SectionCard } from "@/components/section-card";
@@ -26,13 +26,14 @@ import {
   placeBlock,
   timeRowStarts,
 } from "@/features/workshop-panel/calendar-layout";
+import { type CheckInMileage, parseCheckInMileage } from "@/features/workshop-panel/check-in";
 import { usePanelWorkshop } from "@/features/workshop-panel/components/panel-shell";
 import { useApiErrorMessage } from "@/hooks/use-api-error-message";
 import { Link } from "@/i18n/navigation";
 import type { AppointmentStatus, StaffAppointment } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 import { addDays, type DayKey, isoWeekdayOf, todayKey, utcDateOf } from "@/lib/day-keys";
-import { formatLongDay, formatTimeOfDay } from "@/lib/format";
+import { formatLongDay, formatNumber, formatTimeOfDay } from "@/lib/format";
 
 type CalendarBay = {
   id: string;
@@ -224,6 +225,70 @@ function CalendarList({
   );
 }
 
+type MileageError = Extract<CheckInMileage, { ok: false }>["error"];
+
+function CheckInForm({
+  recordedMileageKm,
+  disabled,
+  onCheckIn,
+}: {
+  recordedMileageKm: number | null;
+  disabled: boolean;
+  onCheckIn: (mileageKm: number) => void;
+}) {
+  const t = useTranslations("calendar");
+  const inputId = useId();
+  const hintId = useId();
+  const errorId = useId();
+  const [mileage, setMileage] = useState("");
+  const [error, setError] = useState<MileageError | null>(null);
+  const recorded = recordedMileageKm === null ? null : formatNumber(recordedMileageKm);
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const parsed = parseCheckInMileage(mileage, recordedMileageKm);
+    if (!parsed.ok) {
+      setError(parsed.error);
+      return;
+    }
+    setError(null);
+    onCheckIn(parsed.mileageKm);
+  };
+
+  return (
+    <form method="post" noValidate onSubmit={submit} className="grid gap-2">
+      <Label htmlFor={inputId}>{t("mileageLabel")}</Label>
+      <div className="flex flex-wrap gap-2">
+        <Input
+          id={inputId}
+          inputMode="numeric"
+          autoComplete="off"
+          className="w-40"
+          value={mileage}
+          onChange={(event) => setMileage(event.target.value)}
+          aria-invalid={error !== null}
+          aria-describedby={[recorded ? hintId : null, error ? errorId : null]
+            .filter(Boolean)
+            .join(" ")}
+        />
+        <Button type="submit" size="sm" disabled={disabled}>
+          {t("checkIn")}
+        </Button>
+      </div>
+      {recorded ? (
+        <p id={hintId} className="text-xs text-muted-foreground">
+          {t("mileageRecorded", { mileage: recorded })}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={errorId} className="text-sm text-destructive">
+          {t(error, { mileage: recorded ?? "" })}
+        </p>
+      ) : null}
+    </form>
+  );
+}
+
 function AppointmentDetails({ appointment }: { appointment: StaffAppointment }) {
   const t = useTranslations();
   const errorMessage = useApiErrorMessage();
@@ -233,6 +298,7 @@ function AppointmentDetails({ appointment }: { appointment: StaffAppointment }) 
   const hasStarted = new Date(appointment.start_at).getTime() <= openedAt;
   const run = (action: AppointmentAction) =>
     appointmentAction.mutate({ appointmentId: appointment.id, action });
+  const isScheduled = appointment.status === "SCHEDULED";
 
   return (
     <SectionCard title={t("calendar.details")}>
@@ -297,25 +363,23 @@ function AppointmentDetails({ appointment }: { appointment: StaffAppointment }) 
       {appointmentAction.isSuccess ? (
         <StatusMessage tone="success" message={t("calendar.updated")} />
       ) : null}
+      {isScheduled ? (
+        <CheckInForm
+          recordedMileageKm={appointment.vehicle.mileage_km}
+          disabled={appointmentAction.isPending}
+          onCheckIn={(mileageKm) => run({ type: "check-in", mileageKm })}
+        />
+      ) : null}
       <div className="flex flex-wrap gap-2">
-        {appointment.status === "SCHEDULED" ? (
-          <>
-            <Button
-              size="sm"
-              disabled={appointmentAction.isPending}
-              onClick={() => run("check-in")}
-            >
-              {t("calendar.checkIn")}
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={appointmentAction.isPending || !hasStarted}
-              onClick={() => run("no-show")}
-            >
-              {t("calendar.noShow")}
-            </Button>
-          </>
+        {isScheduled ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={appointmentAction.isPending || !hasStarted}
+            onClick={() => run({ type: "no-show" })}
+          >
+            {t("calendar.noShow")}
+          </Button>
         ) : null}
         {appointment.order ? (
           <Link
@@ -328,14 +392,14 @@ function AppointmentDetails({ appointment }: { appointment: StaffAppointment }) 
             {t("calendar.openOrder", { number: appointment.order.number })}
           </Link>
         ) : null}
-        {appointment.status === "SCHEDULED" ? (
+        {isScheduled ? (
           <ConfirmButton
             label={t("calendar.cancel")}
             question={t("calendar.cancelQuestion", { name: appointment.client.full_name })}
             confirmLabel={t("common.confirmCancel")}
             dismissLabel={t("common.keep")}
             disabled={appointmentAction.isPending}
-            onConfirm={() => run("cancel")}
+            onConfirm={() => run({ type: "cancel" })}
           />
         ) : null}
       </div>

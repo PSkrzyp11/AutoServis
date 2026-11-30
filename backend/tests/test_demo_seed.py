@@ -38,6 +38,9 @@ async def test_demo_seed_is_idempotent(db_session: AsyncSession) -> None:
         1 for order in data.orders if order.status in INVOICED_STATUSES
     )
     assert first_run.billing_profiles_created == sum(1 for item in data.clients if item.billing)
+    assert first_run.service_entries_created == sum(
+        len(item.service_entries) for item in data.clients
+    )
     assert all(count == 0 for count in asdict(second_run).values())
 
 

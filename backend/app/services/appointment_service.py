@@ -20,6 +20,7 @@ from app.models.service_type import ServiceType
 from app.models.user import User
 from app.models.workshop import Workshop
 from app.repositories.appointment_repository import AppointmentRepository
+from app.repositories.service_book_repository import ServiceBookRepository
 from app.repositories.vehicle_repository import VehicleRepository
 from app.repositories.workshop_repository import WorkshopRepository
 from app.repositories.workshop_resource_repository import BayRepository, ServiceTypeRepository
@@ -111,6 +112,7 @@ class AppointmentService:
         self._task_queue = task_queue
         self._outbox = outbox
         self._orders = OrderService(session, settings, outbox)
+        self._service_book = ServiceBookRepository(session)
         self._appointments = AppointmentRepository(session)
         self._workshops = WorkshopRepository(session)
         self._schedule = WorkshopScheduleRepository(session)
@@ -223,11 +225,45 @@ class AppointmentService:
         appointment = await self._appointments.get_for_update(appointment_id)
         if appointment is None or appointment.workshop_id != workshop.id:
             raise NotFoundError("Appointment not found")
-        if target not in ALLOWED_STAFF_TRANSITIONS[appointment.status]:
+        if (
+            target is AppointmentStatus.CHECKED_IN
+            or target not in ALLOWED_STAFF_TRANSITIONS[appointment.status]
+        ):
             raise invalid_transition_error(appointment.status, target)
         if target is AppointmentStatus.NO_SHOW and appointment.start_at > now:
             raise invalid_transition_error(appointment.status, target, "appointment_not_started")
         return await self._apply_status(appointment, target, now, actor)
+
+    async def check_in(
+        self,
+        workshop: Workshop,
+        actor: User,
+        appointment_id: uuid.UUID,
+        mileage_km: int,
+    ) -> Appointment:
+        appointment = await self._appointments.get_for_update(appointment_id)
+        if appointment is None or appointment.workshop_id != workshop.id:
+            raise NotFoundError("Appointment not found")
+        if AppointmentStatus.CHECKED_IN not in ALLOWED_STAFF_TRANSITIONS[appointment.status]:
+            raise invalid_transition_error(appointment.status, AppointmentStatus.CHECKED_IN)
+        vehicle = await self._service_book.lock_vehicle(appointment.vehicle_id)
+        if vehicle is None:
+            raise NotFoundError("Vehicle not found")
+        if vehicle.mileage_km is not None and mileage_km < vehicle.mileage_km:
+            raise AppError(
+                ErrorCode.MILEAGE_LOWER_THAN_RECORDED,
+                "The odometer reading is lower than the last recorded one",
+                status_code=status.HTTP_409_CONFLICT,
+                details={"recorded_mileage_km": vehicle.mileage_km},
+            )
+        vehicle.mileage_km = mileage_km
+        return await self._apply_status(
+            appointment,
+            AppointmentStatus.CHECKED_IN,
+            utc_now(),
+            actor,
+            intake_mileage_km=mileage_km,
+        )
 
     async def _apply_status(
         self,
@@ -235,13 +271,15 @@ class AppointmentService:
         target: AppointmentStatus,
         now: datetime,
         actor: User,
+        *,
+        intake_mileage_km: int | None = None,
     ) -> Appointment:
         appointment.status = target
         if target is AppointmentStatus.CANCELLED:
             appointment.cancelled_at = now
         if target is AppointmentStatus.CHECKED_IN:
             await self._session.flush()
-            await self._orders.stage_opening(appointment, actor)
+            await self._orders.stage_opening(appointment, actor, intake_mileage_km)
         self._stage_appointment_event(appointment)
         await self._session.commit()
         await self._outbox.flush()

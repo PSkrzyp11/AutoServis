@@ -164,6 +164,10 @@
     "problem": "Opis problemu",
     "noProblem": "Klient nie opisał problemu.",
     "checkIn": "Przyjmij auto",
+    "mileageLabel": "Przebieg przy przyjęciu (km)",
+    "mileageRecorded": "Ostatnio zapisany przebieg: {mileage} km.",
+    "invalidMileage": "Podaj przebieg w kilometrach, np. 84 250.",
+    "mileageBelowRecorded": "Przebieg nie może być niższy niż ostatnio zapisany ({mileage} km).",
     "noShow": "Nie przyjechał",
     "cancel": "Anuluj wizytę",
     "cancelQuestion": "Anulować wizytę klienta {name}?",
@@ -292,7 +296,16 @@
     "estimateAccepted": "{decidedBy} zaakceptował(a) kosztorys zlecenia nr {number} ({vehicle}).",
     "estimateRejected": "{decidedBy} odrzucił(a) kosztorys zlecenia nr {number} ({vehicle}).",
     "lowStock": "Niski stan magazynu: {part} ({sku}), zostało {quantity}, minimum {minimum}.",
-    "orderMessage": "Nowa wiadomość od {author} w sprawie zlecenia nr {number} ({vehicle})."
+    "orderMessage": "Nowa wiadomość od {author} w sprawie zlecenia nr {number} ({vehicle}).",
+    "maintenanceDueSoon": "Zbliża się termin: {maintenance} w aucie {vehicle}.",
+    "maintenanceOverdue": "Minął termin: {maintenance} w aucie {vehicle}."
+  },
+  "maintenanceKind": {
+    "OIL_CHANGE": "wymiana oleju",
+    "TECHNICAL_INSPECTION": "przegląd techniczny",
+    "BRAKE_FLUID": "wymiana płynu hamulcowego",
+    "AIR_CONDITIONING": "serwis klimatyzacji",
+    "TIMING_BELT": "wymiana rozrządu"
   },
   "realtime": {
     "connecting": "Łączenie z aktualizacjami na żywo…",
@@ -611,6 +624,7 @@
     "INVOICE_NOT_ALLOWED": "Fakturę można wystawić dopiero po rozpoczęciu naprawy.",
     "INVOICE_ALREADY_PAID": "Ta faktura jest już opłacona.",
     "INVOICE_PDF_NOT_READY": "Przygotowujemy plik PDF faktury. Spróbuj ponownie za chwilę.",
+    "MILEAGE_LOWER_THAN_RECORDED": "Podany przebieg jest niższy niż ostatnio zapisany dla tego auta.",
     "NOT_FOUND": "Nie znaleziono szukanego zasobu.",
     "METHOD_NOT_ALLOWED": "Ta operacja nie jest obsługiwana.",
     "RATE_LIMITED": "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.",

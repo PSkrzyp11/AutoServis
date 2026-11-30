@@ -31,6 +31,7 @@ from app.services.notification_service import NotificationService
 from app.services.order_service import OrderService
 from app.services.password_reset_service import PasswordResetService
 from app.services.realtime_service import RealtimeService
+from app.services.service_book_service import ServiceBookService
 from app.services.user_service import UserService
 from app.services.vehicle_service import VehicleService
 from app.services.workshop_resource_service import BayService, ServiceTypeService
@@ -139,6 +140,10 @@ def get_billing_profile_service(session: SessionDep) -> BillingProfileService:
     return BillingProfileService(session)
 
 
+def get_service_book_service(session: SessionDep) -> ServiceBookService:
+    return ServiceBookService(session)
+
+
 def get_notification_service(session: SessionDep, outbox: OutboxDep) -> NotificationService:
     return NotificationService(session, outbox)
 
@@ -180,6 +185,7 @@ InventoryServiceDep = Annotated[InventoryService, Depends(get_inventory_service)
 EstimateServiceDep = Annotated[EstimateService, Depends(get_estimate_service)]
 ChatServiceDep = Annotated[ChatService, Depends(get_chat_service)]
 InvoiceServiceDep = Annotated[InvoiceService, Depends(get_invoice_service)]
+ServiceBookServiceDep = Annotated[ServiceBookService, Depends(get_service_book_service)]
 BillingProfileServiceDep = Annotated[BillingProfileService, Depends(get_billing_profile_service)]
 NotificationServiceDep = Annotated[NotificationService, Depends(get_notification_service)]
 RealtimeServiceDep = Annotated[RealtimeService, Depends(get_realtime_service)]

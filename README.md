@@ -14,7 +14,7 @@ The user interface is in Polish because the target users are Polish clients and 
 | Client | Register, sign in, manage profile and vehicles (`/pojazdy`) with VIN and plate validation |
 | Client | Follow repair orders (`/zlecenia`) with a progress bar, the diagnosis and the status history, accept or reject repair estimates, talk to the workshop with photos, see and download invoices and keep billing details for company invoices in the account; get live notifications under the bell icon and emails for key status changes |
 | Client | Book a visit (`/warsztaty/[slug]/rezerwacja`): pick a service, vehicle, day and free time slot; see upcoming and past visits and cancel them up to 12 hours ahead (`/wizyty`) |
-| Mechanic | Order board (`/panel/zlecenia`) with drag and drop, keyboard support and live updates, order details with diagnosis, estimates built from the inventory, a chat with the client and photos, status notes and history; inventory (`/panel/magazyn`); daily workshop calendar (`/panel/kalendarz`) with appointments per bay, vehicle check-in and no-show marking; read-only workshop data, opening hours, bays, services and team |
+| Mechanic | Order board (`/panel/zlecenia`) with drag and drop, keyboard support and live updates, order details with diagnosis, estimates built from the inventory, a chat with the client and photos, status notes and history; inventory (`/panel/magazyn`); daily workshop calendar (`/panel/kalendarz`) with appointments per bay, vehicle check-in with the odometer reading and no-show marking; read-only workshop data, opening hours, bays, services and team |
 | Manager | Everything a mechanic sees plus issuing invoices early, recording payments, the invoice list (`/panel/faktury`), moving any order, assigning mechanics, cancelling appointments and editing workshop data, opening hours, closures, bays and the price list with a required bay type per service |
 | Administrator | Manage users and roles (`/admin/uzytkownicy`), create and deactivate workshops and assign staff (`/admin/warsztaty`) |
 
@@ -235,6 +235,15 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 - In the app, clients see the invoice in their order with the items, the VAT summary and a PDF download, and keep billing details in their account. Staff see the invoice card in the order with the PDF, managers issue invoices early and record payments, and the workshop invoice list filters by status and searches by number or buyer. Completing an order with an unpaid invoice shows a warning and asks for confirmation.
 - Out of scope for this portfolio project: online payments, corrective invoices and the national e-invoicing system KSeF.
 
+### Vehicle service book
+
+- Every vehicle has a service book (`/api/v1/vehicles/{id}/service-book`): completed orders from all workshops with their invoice items, plus own entries the owner adds for service done elsewhere (date, mileage, optional maintenance item and workshop name). Dates in the future are rejected.
+- A fixed maintenance catalog drives the plan: oil change every 12 months or 15 000 km, technical inspection every 12 months, brake fluid every 24 months, air conditioning every 12 months, timing belt every 60 months or 120 000 km. Managers tag a service in the price list with the maintenance item it covers, so a completed order counts automatically. Each item is OK, due soon (30 days or 1000 km ahead), overdue or unknown without history; the plan is computed on read in pure, unit tested code.
+- Staff enter the odometer reading at check-in. It is stored on the order and becomes the vehicle mileage, and a reading lower than the last known one is rejected with `MILEAGE_LOWER_THAN_RECORDED`.
+- Staff see the earlier visits of the vehicle in their own workshop only (`/vehicle-history` on an order); orders from other workshops and the owner's own entries stay private.
+- A daily ARQ job sends an email and an in-app notification when an item becomes due soon or overdue. A row in `maintenance_reminders` with a unique key per vehicle, item, cycle and state guarantees one reminder per state and cycle, and owners can turn reminders off per vehicle.
+- The owner downloads the service book as a PDF rendered on request with WeasyPrint.
+
 ### Realtime updates
 
 - The browser asks `POST /api/v1/realtime/tickets` for a one-time ticket (stored hashed in Redis for 30 seconds) and opens `ws://.../api/v1/realtime/socket?ticket=...`. The access token never appears in a URL, and the `Origin` header is checked against an allow list.
@@ -268,5 +277,5 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 4. ✅ Repair orders, state machine, Kanban board, WebSockets, notifications
 5. ✅ Cost estimates, inventory, chat with photo attachments
 6. ✅ PDF invoices, payments recorded by the workshop, background emails
-7. AI diagnostic assistant and workshop manager dashboard
+7. Vehicle service book with maintenance reminders (backend done, frontend next)
 8. End-to-end tests, UI polish, monitoring and deployment

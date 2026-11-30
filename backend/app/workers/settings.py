@@ -15,6 +15,7 @@ from app.core.storage import open_s3_storage
 from app.services.attachment_processing import AttachmentProcessor
 from app.services.invoice_delivery import InvoiceDelivery
 from app.services.invoice_document import InvoiceDocumentRenderer
+from app.services.maintenance_reminders import MaintenanceReminders
 from app.workers.queue import TaskName
 from app.workers.tasks import (
     WorkerContext,
@@ -24,6 +25,7 @@ from app.workers.tasks import (
     send_due_appointment_reminders,
     send_email,
     send_invoice_reminders,
+    send_maintenance_reminders,
     send_password_reset_email,
 )
 from app.ws.events import RedisEventPublisher
@@ -33,6 +35,8 @@ REMINDER_MINUTES = frozenset({0, 15, 30, 45})
 STALE_UPLOAD_CLEANUP_MINUTE = 7
 INVOICE_REMINDER_HOUR_UTC = 8
 INVOICE_REMINDER_MINUTE = 0
+MAINTENANCE_REMINDER_HOUR_UTC = 7
+MAINTENANCE_REMINDER_MINUTE = 0
 
 logger = get_logger()
 
@@ -67,6 +71,12 @@ async def startup(ctx: WorkerContext) -> None:
         email_sender=email_sender,
         reminder_after=timedelta(days=settings.invoice_reminder_days),
     )
+    ctx["maintenance_reminders"] = MaintenanceReminders(
+        session_factory=session_factory,
+        email_renderer=email_renderer,
+        email_sender=email_sender,
+        publisher=RedisEventPublisher(ctx["redis"]),
+    )
     logger.info("worker_started", environment=settings.app_env.value)
 
 
@@ -92,6 +102,11 @@ class WorkerSettings:
             send_invoice_reminders,
             hour=INVOICE_REMINDER_HOUR_UTC,
             minute=INVOICE_REMINDER_MINUTE,
+        ),
+        cron(
+            send_maintenance_reminders,
+            hour=MAINTENANCE_REMINDER_HOUR_UTC,
+            minute=MAINTENANCE_REMINDER_MINUTE,
         ),
     )
     on_startup = startup

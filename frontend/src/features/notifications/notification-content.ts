@@ -1,10 +1,11 @@
 import { INVENTORY_SEARCH_PARAM } from "@/features/inventory/query-keys";
-import type { AppNotification, OrderStatus } from "@/lib/api/types";
+import type { AppNotification, MaintenanceKind, OrderStatus } from "@/lib/api/types";
 
 export type NotificationLink =
   | { pathname: "/orders/[orderId]"; params: { orderId: string } }
   | { pathname: "/panel/orders/[orderId]"; params: { orderId: string } }
-  | { pathname: "/panel/inventory"; query: Record<typeof INVENTORY_SEARCH_PARAM, string> };
+  | { pathname: "/panel/inventory"; query: Record<typeof INVENTORY_SEARCH_PARAM, string> }
+  | { pathname: "/vehicles" };
 
 export type NotificationContent =
   | {
@@ -48,6 +49,13 @@ export type NotificationContent =
       sku: string;
       quantity: string;
       minQuantity: string;
+      href: NotificationLink;
+    }
+  | {
+      kind: "maintenanceDue";
+      maintenanceKind: MaintenanceKind;
+      overdue: boolean;
+      vehicle: string;
       href: NotificationLink;
     };
 
@@ -96,6 +104,14 @@ export function describeNotification(notification: AppNotification): Notificatio
           pathname: "/panel/inventory",
           query: { [INVENTORY_SEARCH_PARAM]: notification.payload.sku },
         },
+      };
+    case "MAINTENANCE_DUE":
+      return {
+        kind: "maintenanceDue",
+        maintenanceKind: notification.payload.kind,
+        overdue: notification.payload.state === "OVERDUE",
+        vehicle: notification.payload.vehicle,
+        href: { pathname: "/vehicles" },
       };
     case "ORDER_STATUS_CHANGED": {
       const { payload } = notification;
