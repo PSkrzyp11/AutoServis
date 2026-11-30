@@ -8,14 +8,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.cli import resolve_demo_password
 from app.core.config import Environment, Settings
-from app.models.enums import EstimateStatus, OrderStatus, StockMovementReason
+from app.models.enums import EstimateStatus, InvoiceStatus, OrderStatus, StockMovementReason
 from app.models.estimate import Estimate
 from app.models.inventory import Part, StockMovement
+from app.models.invoice import Invoice
 from app.models.service_order import OrderStatusHistory, ServiceOrder
 from app.models.service_type import ServiceType
 from app.models.workshop import Workshop
 from app.seed.demo_seeder import DemoSeeder, adjusted_price
-from app.seed.schemas import load_seed_data
+from app.seed.schemas import INVOICED_STATUSES, load_seed_data
 from app.services.workshop_service import WorkshopPermission, WorkshopService
 
 DEMO_PASSWORD = "Demo-haslo-testowe-1"
@@ -33,7 +34,28 @@ async def test_demo_seed_is_idempotent(db_session: AsyncSession) -> None:
     assert first_run.orders_created == len(data.orders)
     assert first_run.parts_created == sum(len(item.stock) for item in data.workshops)
     assert first_run.estimates_created == sum(1 for order in data.orders if order.estimate)
+    assert first_run.invoices_created == sum(
+        1 for order in data.orders if order.status in INVOICED_STATUSES
+    )
+    assert first_run.billing_profiles_created == sum(1 for item in data.clients if item.billing)
     assert all(count == 0 for count in asdict(second_run).values())
+
+
+async def test_demo_invoices_follow_order_statuses(db_session: AsyncSession) -> None:
+    await DemoSeeder(db_session, DEMO_PASSWORD).run(load_seed_data())
+
+    invoices = (await db_session.execute(select(Invoice).order_by(Invoice.number))).scalars().all()
+
+    assert {invoice.status for invoice in invoices} == {InvoiceStatus.ISSUED, InvoiceStatus.PAID}
+    paid = [invoice for invoice in invoices if invoice.status is InvoiceStatus.PAID]
+    assert all(invoice.payment_method is not None for invoice in paid)
+    assert all(invoice.issued_email_sent_at is not None for invoice in invoices)
+    assert {invoice.buyer_tax_id for invoice in invoices} >= {"6772354913"}
+    numbers_by_workshop: dict[object, list[str]] = {}
+    for invoice in invoices:
+        numbers_by_workshop.setdefault(invoice.workshop_id, []).append(invoice.number)
+    for numbers in numbers_by_workshop.values():
+        assert len(numbers) == len(set(numbers))
 
 
 async def test_demo_staff_can_access_their_workshop(db_session: AsyncSession) -> None:

@@ -20,6 +20,7 @@ from app.repositories.user_repository import UserRepository
 from app.repositories.workshop_repository import WorkshopRepository
 from app.schemas.order import OrderScope, OrderStatusChange
 from app.schemas.pagination import PageParams
+from app.services.invoice_issuer import InvoiceIssuer
 from app.services.notification_service import NotificationService
 from app.services.order_workflow import (
     can_operate,
@@ -61,6 +62,7 @@ class OrderService:
         self._users = UserRepository(session)
         self._workshops = WorkshopRepository(session)
         self._notifications = NotificationService(session, outbox)
+        self._invoices = InvoiceIssuer(session, settings.invoice_payment_days)
 
     async def stage_opening(self, appointment: Appointment, actor: User) -> ServiceOrder:
         now = utc_now()
@@ -167,6 +169,10 @@ class OrderService:
         )
         await self._session.flush()
         detailed = await self._get_detailed(order.id)
+        if target is OrderStatus.READY and await self._invoices.existing_for(detailed) is None:
+            invoice = await self._invoices.create(detailed, None)
+            self._outbox.add_invoice_rendering(invoice.id)
+            detailed = await self._get_detailed(order.id)
         self._notifications.stage_order_status_changed(detailed, previous, target)
         logger.info(
             "order_status_changed",

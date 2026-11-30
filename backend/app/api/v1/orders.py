@@ -6,14 +6,17 @@ from fastapi import APIRouter, Query, status
 from app.api.dependencies import (
     CurrentUserDep,
     EstimateServiceDep,
+    InvoiceServiceDep,
     OrderServiceDep,
     PageParamsDep,
 )
 from app.api.v1.estimate_mappers import to_estimate_read
+from app.api.v1.invoice_mappers import to_invoice_read
 from app.api.v1.order_mappers import to_client_detail, to_client_read
 from app.models.enums import EstimateDecision
 from app.schemas.errors import error_responses
 from app.schemas.estimate import EstimateRead, EstimateRejection
+from app.schemas.invoice import InvoicePdfLink, InvoiceRead
 from app.schemas.order import ClientOrderDetail, ClientOrderRead, OrderScope
 from app.schemas.pagination import Page
 
@@ -114,3 +117,32 @@ async def reject_estimate(
         payload.reason,
     )
     return to_estimate_read(estimate)
+
+
+@router.get(
+    "/{order_id}/invoice",
+    summary="Get the invoice of my order",
+    responses=error_responses(*AUTH_ERRORS, status.HTTP_404_NOT_FOUND),
+)
+async def get_my_invoice(
+    order_id: uuid.UUID,
+    user: CurrentUserDep,
+    invoice_service: InvoiceServiceDep,
+) -> InvoiceRead:
+    invoice = await invoice_service.get_for_client(user, order_id)
+    return to_invoice_read(invoice)
+
+
+@router.get(
+    "/{order_id}/invoice/pdf",
+    summary="Get a link to the PDF of my invoice",
+    description="Returns a short lived download link or INVOICE_PDF_NOT_READY while generating.",
+    responses=error_responses(*AUTH_ERRORS, status.HTTP_404_NOT_FOUND, status.HTTP_409_CONFLICT),
+)
+async def get_my_invoice_pdf(
+    order_id: uuid.UUID,
+    user: CurrentUserDep,
+    invoice_service: InvoiceServiceDep,
+) -> InvoicePdfLink:
+    invoice = await invoice_service.get_for_client(user, order_id)
+    return await invoice_service.pdf_link(invoice)

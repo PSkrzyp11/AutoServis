@@ -1,0 +1,12 @@
+Cześć {{ full_name }},
+
+warsztat {{ workshop_name }} wystawił fakturę {{ invoice_number }} z dnia {{ issue_date }}.
+
+Do zapłaty: {{ total_gross }} zł
+Termin płatności: {{ due_date }}
+
+Fakturę w formacie PDF znajdziesz w załączniku oraz w szczegółach zlecenia w aplikacji. Zapłacić możesz przy odbiorze auta w warsztacie.
+
+W razie pytań zadzwoń do warsztatu: {{ workshop_phone }}.
+
+Zespół AutoServis

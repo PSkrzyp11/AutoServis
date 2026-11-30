@@ -17,6 +17,7 @@ from app.models.enums import (
     AppointmentStatus,
     EstimateItemType,
     EstimateStatus,
+    InvoiceStatus,
     OrderStatus,
     QuantityUnit,
     StockMovementReason,
@@ -24,12 +25,14 @@ from app.models.enums import (
 )
 from app.models.estimate import Estimate, EstimateItem
 from app.models.inventory import Part, StockMovement
+from app.models.invoice import BillingProfile
 from app.models.service_order import OrderStatusHistory, ServiceOrder
 from app.models.service_type import ServiceType
 from app.models.user import User
 from app.models.vehicle import Vehicle
 from app.models.workshop import Workshop, WorkshopClosure, WorkshopMember
 from app.repositories.inventory_repository import PartRepository
+from app.repositories.invoice_repository import InvoiceRepository
 from app.repositories.order_repository import OrderRepository
 from app.repositories.user_repository import UserRepository
 from app.repositories.vehicle_repository import VehicleRepository
@@ -39,14 +42,24 @@ from app.repositories.workshop_schedule_repository import WorkshopScheduleReposi
 from app.schemas.service_type import ServiceTypeCreate
 from app.schemas.vehicle import VehicleCreate
 from app.schemas.workshop import OpeningHoursUpdate, WorkshopCreate
-from app.seed.schemas import SeedData, SeedOrder, SeedPart, SeedPerson, SeedWorkshop
+from app.seed.schemas import (
+    INVOICED_STATUSES,
+    SeedClient,
+    SeedData,
+    SeedOrder,
+    SeedPart,
+    SeedPerson,
+    SeedWorkshop,
+)
 from app.services.estimate_pricing import PricedLine, estimate_totals, line_amounts
+from app.services.invoice_issuer import InvoiceIssuer
 from app.services.order_workflow import is_closed, path_to
 from app.services.workshop_schedule_service import WorkshopScheduleService
 from app.services.workshop_service import WorkshopService
 
 MAX_HISTORY_STEP = timedelta(hours=3)
 LABOR_VAT_RATE = Decimal(23)
+DEMO_PAYMENT_DAYS = 7
 
 logger = get_logger()
 
@@ -63,6 +76,8 @@ class SeedSummary:
     orders_created: int = 0
     parts_created: int = 0
     estimates_created: int = 0
+    invoices_created: int = 0
+    billing_profiles_created: int = 0
 
 
 def adjusted_price(price: Decimal, adjustment_percent: int) -> Decimal:
@@ -80,6 +95,7 @@ class DemoSeeder:
         self._service_types = ServiceTypeRepository(session)
         self._vehicles = VehicleRepository(session)
         self._orders = OrderRepository(session)
+        self._invoices = InvoiceRepository(session)
         self._parts = PartRepository(session)
         self._workshop_service = WorkshopService(session)
         self._schedule_service = WorkshopScheduleService(session)
@@ -92,6 +108,7 @@ class DemoSeeder:
             client = await self._ensure_user(client_data, UserRole.CLIENT)
             for vehicle_data in client_data.vehicles:
                 await self._ensure_vehicle(client, vehicle_data)
+            await self._ensure_billing_profile(client, client_data)
         await self._seed_orders(data.orders)
         await self._session.commit()
         logger.info("demo_data_seeded", **asdict(self._summary))
@@ -185,6 +202,15 @@ class DemoSeeder:
         await self._session.flush()
         self._summary.users_created += 1
         return user
+
+    async def _ensure_billing_profile(self, client: User, data: SeedClient) -> None:
+        if data.billing is None or await self._invoices.get_billing_profile(client.id):
+            return
+        self._invoices.add_billing_profile(
+            BillingProfile(user_id=client.id, **data.billing.model_dump())
+        )
+        await self._session.flush()
+        self._summary.billing_profiles_created += 1
 
     async def _ensure_membership(self, workshop: Workshop, user: User) -> None:
         if await self._workshops.is_member(user.id, workshop.id):
@@ -296,6 +322,37 @@ class DemoSeeder:
                 changed_at=changed_at,
                 client_id=client.id,
             )
+        if data.status in INVOICED_STATUSES:
+            ready_at = changed_at[path.index(OrderStatus.READY)]
+            await self._create_invoice(order, data, ready_at=ready_at, closed_at=changed_at[-1])
+
+    async def _create_invoice(
+        self,
+        order: ServiceOrder,
+        data: SeedOrder,
+        *,
+        ready_at: datetime,
+        closed_at: datetime,
+    ) -> None:
+        await self._session.flush()
+        detailed = await self._orders.get_detailed(order.id)
+        if detailed is None:
+            message = f"Demo order disappeared before invoicing: {data.plate_number}"
+            raise ValueError(message)
+        timezone = ZoneInfo(detailed.appointment.workshop.timezone)
+        invoice = await InvoiceIssuer(self._session, DEMO_PAYMENT_DAYS).create(
+            detailed,
+            None,
+            ready_at.astimezone(timezone).date(),
+        )
+        invoice.issued_email_sent_at = ready_at
+        if data.paid_with is not None:
+            invoice.status = InvoiceStatus.PAID
+            invoice.payment_method = data.paid_with
+            invoice.paid_at = closed_at
+            invoice.payment_recorded_by_id = order.mechanic_id
+        await self._session.flush()
+        self._summary.invoices_created += 1
 
     async def _ensure_parts(
         self,

@@ -3,6 +3,7 @@ from typing import Any
 from app.models.service_order import ServiceOrder
 from app.models.user import User
 from app.schemas.appointment import AppointmentVehicle, AppointmentWorkshop
+from app.schemas.invoice_summary import InvoiceSummary
 from app.schemas.order import (
     ClientOrderDetail,
     ClientOrderHistoryEntry,
@@ -57,6 +58,7 @@ def to_staff_detail(order: ServiceOrder, viewer: User) -> StaffOrderDetail:
         **summary_fields(order, viewer),
         diagnosis=order.diagnosis,
         history=[OrderHistoryEntry.model_validate(entry) for entry in order.history],
+        invoice=InvoiceSummary.model_validate(order.invoice) if order.invoice else None,
     )
 
 
@@ -87,4 +89,5 @@ def to_client_detail(order: ServiceOrder) -> ClientOrderDetail:
         diagnosis=order.diagnosis,
         problem_description=order.appointment.problem_description,
         history=[ClientOrderHistoryEntry.model_validate(entry) for entry in order.history],
+        invoice=InvoiceSummary.model_validate(order.invoice) if order.invoice else None,
     )

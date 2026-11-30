@@ -107,3 +107,22 @@ class AttachmentContentType(StrEnum):
     JPEG = "image/jpeg"
     PNG = "image/png"
     WEBP = "image/webp"
+
+
+class InvoiceStatus(StrEnum):
+    ISSUED = "ISSUED"
+    PAID = "PAID"
+
+
+class PaymentMethod(StrEnum):
+    CASH = "CASH"
+    CARD = "CARD"
+    TRANSFER = "TRANSFER"
+
+
+class InvoiceUnit(StrEnum):
+    SERVICE = "SERVICE"
+    PIECE = "PIECE"
+    SET = "SET"
+    LITER = "LITER"
+    HOUR = "HOUR"

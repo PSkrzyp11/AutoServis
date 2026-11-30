@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from app.models.enums import OrderStatus
 from app.models.service_order import DIAGNOSIS_MAX_LENGTH, STATUS_NOTE_MAX_LENGTH
 from app.schemas.appointment import AppointmentVehicle, AppointmentWorkshop
+from app.schemas.invoice_summary import InvoiceSummary
 
 DiagnosisText = Annotated[
     str,
@@ -92,6 +93,7 @@ class StaffOrderSummary(BaseModel):
 class StaffOrderDetail(StaffOrderSummary):
     diagnosis: str | None
     history: list[OrderHistoryEntry]
+    invoice: InvoiceSummary | None
 
 
 class OrderBoard(BaseModel):
@@ -127,6 +129,7 @@ class ClientOrderDetail(ClientOrderRead):
     diagnosis: str | None
     problem_description: str | None
     history: list[ClientOrderHistoryEntry]
+    invoice: InvoiceSummary | None
 
 
 class OrderStatusChange(BaseModel):

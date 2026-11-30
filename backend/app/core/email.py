@@ -1,4 +1,4 @@
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from email.message import EmailMessage
 from enum import StrEnum
@@ -20,6 +20,16 @@ class EmailTemplate(StrEnum):
     APPOINTMENT_REMINDER = "appointment_reminder"
     ORDER_STATUS_CHANGED = "order_status_changed"
     LOW_STOCK = "low_stock"
+    INVOICE_ISSUED = "invoice_issued"
+    INVOICE_PAID = "invoice_paid"
+    INVOICE_REMINDER = "invoice_reminder"
+
+
+@dataclass(frozen=True)
+class EmailAttachment:
+    file_name: str
+    content_type: str
+    data: bytes
 
 
 @dataclass(frozen=True)
@@ -50,20 +60,40 @@ class EmailRenderer:
 
 
 class EmailSender(Protocol):
-    async def send(self, *, recipient: str, email: RenderedEmail) -> None: ...
+    async def send(
+        self,
+        *,
+        recipient: str,
+        email: RenderedEmail,
+        attachments: Sequence[EmailAttachment] = (),
+    ) -> None: ...
 
 
 class SmtpEmailSender:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
 
-    async def send(self, *, recipient: str, email: RenderedEmail) -> None:
+    async def send(
+        self,
+        *,
+        recipient: str,
+        email: RenderedEmail,
+        attachments: Sequence[EmailAttachment] = (),
+    ) -> None:
         message = EmailMessage()
         message["From"] = self._settings.mail_from
         message["To"] = recipient
         message["Subject"] = email.subject
         message.set_content(email.text_body)
         message.add_alternative(email.html_body, subtype="html")
+        for attachment in attachments:
+            maintype, subtype = attachment.content_type.split("/", 1)
+            message.add_attachment(
+                attachment.data,
+                maintype=maintype,
+                subtype=subtype,
+                filename=attachment.file_name,
+            )
 
         password = self._settings.smtp_password
         await aiosmtplib.send(

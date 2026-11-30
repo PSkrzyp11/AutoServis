@@ -1,0 +1,7 @@
+Cześć {{ full_name }},
+
+warsztat {{ workshop_name }} potwierdził zapłatę faktury {{ invoice_number }} na kwotę {{ total_gross }} zł.
+
+Dziękujemy za skorzystanie z usług warsztatu.
+
+Zespół AutoServis

@@ -87,3 +87,13 @@ class EstimateRepository:
             .limit(1)
         )
         return result.scalar_one_or_none()
+
+    async def latest_accepted(self, order_id: uuid.UUID) -> Estimate | None:
+        result = await self._session.execute(
+            select(Estimate)
+            .options(selectinload(Estimate.items))
+            .where(Estimate.order_id == order_id, Estimate.status == EstimateStatus.ACCEPTED)
+            .order_by(Estimate.version.desc())
+            .limit(1)
+        )
+        return result.scalar_one_or_none()

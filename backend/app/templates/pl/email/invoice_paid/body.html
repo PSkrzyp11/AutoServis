@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Zapłata faktury {{ invoice_number }}{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">Cześć {{ full_name }},</p>
+<p style="margin:0 0 16px;">warsztat <strong>{{ workshop_name }}</strong> potwierdził zapłatę faktury <strong>{{ invoice_number }}</strong> na kwotę <strong>{{ total_gross }}&nbsp;zł</strong>.</p>
+<p style="margin:0;">Dziękujemy za skorzystanie z usług warsztatu.</p>
+{% endblock %}

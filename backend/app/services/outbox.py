@@ -26,6 +26,7 @@ class Outbox:
         self._events: list[OutgoingEvent] = []
         self._emails: list[OutgoingEmail] = []
         self._attachments: list[uuid.UUID] = []
+        self._invoices: list[uuid.UUID] = []
 
     def add_event(self, channel: str, event: RealtimeEvent) -> None:
         self._events.append(OutgoingEvent(channel=channel, event=event))
@@ -36,16 +37,21 @@ class Outbox:
     def add_attachment_processing(self, attachment_id: uuid.UUID) -> None:
         self._attachments.append(attachment_id)
 
+    def add_invoice_rendering(self, invoice_id: uuid.UUID) -> None:
+        self._invoices.append(invoice_id)
+
     def discard(self) -> None:
         self._events.clear()
         self._emails.clear()
         self._attachments.clear()
+        self._invoices.clear()
 
     async def flush(self) -> None:
-        events, emails, attachments = (
+        events, emails, attachments, invoices = (
             list(self._events),
             list(self._emails),
             list(self._attachments),
+            list(self._invoices),
         )
         self.discard()
         for item in events:
@@ -58,3 +64,5 @@ class Outbox:
             )
         for attachment_id in attachments:
             await self._task_queue.enqueue_attachment_processing(attachment_id)
+        for invoice_id in invoices:
+            await self._task_queue.enqueue_invoice_rendering(invoice_id)

@@ -11,10 +11,15 @@ class TaskName(StrEnum):
     SEND_PASSWORD_RESET_EMAIL = "send_password_reset_email"
     SEND_EMAIL = "send_email"
     PROCESS_ATTACHMENT = "process_attachment"
+    RENDER_INVOICE = "render_invoice"
 
 
 def attachment_job_id(attachment_id: uuid.UUID) -> str:
     return f"{TaskName.PROCESS_ATTACHMENT.value}:{attachment_id}"
+
+
+def invoice_job_id(invoice_id: uuid.UUID) -> str:
+    return f"{TaskName.RENDER_INVOICE.value}:{invoice_id}"
 
 
 class TaskQueue(Protocol):
@@ -35,6 +40,8 @@ class TaskQueue(Protocol):
     ) -> None: ...
 
     async def enqueue_attachment_processing(self, attachment_id: uuid.UUID) -> None: ...
+
+    async def enqueue_invoice_rendering(self, invoice_id: uuid.UUID) -> None: ...
 
 
 class ArqTaskQueue:
@@ -74,4 +81,11 @@ class ArqTaskQueue:
             TaskName.PROCESS_ATTACHMENT.value,
             attachment_id=str(attachment_id),
             _job_id=attachment_job_id(attachment_id),
+        )
+
+    async def enqueue_invoice_rendering(self, invoice_id: uuid.UUID) -> None:
+        await self._pool.enqueue_job(
+            TaskName.RENDER_INVOICE.value,
+            invoice_id=str(invoice_id),
+            _job_id=invoice_job_id(invoice_id),
         )

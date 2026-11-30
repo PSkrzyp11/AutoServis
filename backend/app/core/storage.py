@@ -49,7 +49,13 @@ class ObjectStorage(Protocol):
         expires_in: int,
     ) -> PresignedUpload: ...
 
-    async def presign_download(self, *, key: str, expires_in: int) -> str: ...
+    async def presign_download(
+        self,
+        *,
+        key: str,
+        expires_in: int,
+        download_name: str | None = None,
+    ) -> str: ...
 
     async def stat(self, key: str) -> StoredObject | None: ...
 
@@ -91,10 +97,26 @@ class S3ObjectStorage:
         fields = {name: str(value) for name, value in presigned["fields"].items()}
         return PresignedUpload(url=presigned["url"], fields=fields)
 
-    async def presign_download(self, *, key: str, expires_in: int) -> str:
+    async def presign_download(
+        self,
+        *,
+        key: str,
+        expires_in: int,
+        download_name: str | None = None,
+    ) -> str:
+        if download_name is None:
+            return await self._public_client.generate_presigned_url(
+                "get_object",
+                Params={"Bucket": self._bucket, "Key": key},
+                ExpiresIn=expires_in,
+            )
         return await self._public_client.generate_presigned_url(
             "get_object",
-            Params={"Bucket": self._bucket, "Key": key},
+            Params={
+                "Bucket": self._bucket,
+                "Key": key,
+                "ResponseContentDisposition": f'attachment; filename="{download_name}"',
+            },
             ExpiresIn=expires_in,
         )
 
