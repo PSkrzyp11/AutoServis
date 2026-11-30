@@ -73,6 +73,18 @@ export type ChatAttachment = Schemas["AttachmentRead"];
 export type AttachmentContentType = Schemas["AttachmentContentType"];
 export type AttachmentUpload = Schemas["AttachmentUploadRead"];
 export type MessageCreate = Schemas["MessageCreate"];
+export type InvoiceStatus = Schemas["InvoiceStatus"];
+export type InvoiceUnit = Schemas["InvoiceUnit"];
+export type PaymentMethod = Schemas["PaymentMethod"];
+export type InvoiceSummary = Schemas["InvoiceSummary"];
+export type Invoice = Schemas["InvoiceRead"];
+export type StaffInvoice = Schemas["StaffInvoiceRead"];
+export type InvoiceListItem = Schemas["InvoiceListItem"];
+export type InvoicePage = Schemas["Page_InvoiceListItem_"];
+export type InvoicePdfLink = Schemas["InvoicePdfLink"];
+export type PaymentRecord = Schemas["PaymentRecord"];
+export type BillingProfile = Schemas["BillingProfileRead"];
+export type BillingProfileUpdate = Schemas["BillingProfileUpdate"];
 
 export const USER_ROLES = [
   "CLIENT",
@@ -122,3 +134,11 @@ export const ATTACHMENT_CONTENT_TYPES = [
   "image/png",
   "image/webp",
 ] as const satisfies readonly AttachmentContentType[];
+
+export const PAYMENT_METHODS = [
+  "CASH",
+  "CARD",
+  "TRANSFER",
+] as const satisfies readonly PaymentMethod[];
+
+export const INVOICE_STATUSES = ["ISSUED", "PAID"] as const satisfies readonly InvoiceStatus[];

@@ -240,7 +240,11 @@
     "estimateDriven": {
       "DIAGNOSIS": "Do akceptacji klienta zlecenie przechodzi po wysłaniu kosztorysu.",
       "WAITING_FOR_APPROVAL": "Zlecenie czeka na decyzję klienta w sprawie kosztorysu. Po akceptacji ruszy naprawa albo oczekiwanie na części, po odrzuceniu zlecenie wróci do diagnozy."
-    }
+    },
+    "unpaidInvoice": "Faktura {number} nie jest jeszcze opłacona. Zapisz płatność w sekcji Faktura, zanim wydasz auto.",
+    "completeUnpaidQuestion": "Faktura {number} jest nieopłacona. Zakończyć zlecenie mimo to?",
+    "completeAnyway": "Tak, zakończ",
+    "notYet": "Jeszcze nie"
   },
   "orderHistory": {
     "title": "Historia statusów",
@@ -344,6 +348,7 @@
       "calendar": "Kalendarz",
       "orders": "Zlecenia",
       "inventory": "Magazyn",
+      "invoices": "Faktury",
       "workshop": "Dane i godziny",
       "bays": "Stanowiska",
       "services": "Usługi",
@@ -624,7 +629,8 @@
     "PIECE": "szt.",
     "SET": "kpl.",
     "LITER": "l",
-    "HOUR": "godz."
+    "HOUR": "godz.",
+    "SERVICE": "usł."
   },
   "estimates": {
     "title": "Kosztorys",
@@ -877,5 +883,98 @@
         "overLimit": "Do jednej wiadomości możesz dołączyć najwyżej {max} zdjęć. Pominięto: {count}."
       }
     }
+  },
+  "invoices": {
+    "title": "Faktura",
+    "number": "Faktura {number}",
+    "status": {
+      "ISSUED": "Do zapłaty",
+      "PAID": "Opłacona"
+    },
+    "download": "Pobierz PDF",
+    "downloadFor": "Pobierz PDF faktury {number}",
+    "preparing": "Przygotowywanie…",
+    "pdfNotReady": "Przygotowujemy plik PDF faktury. Spróbuj ponownie za chwilę.",
+    "showDetails": "Pokaż pozycje faktury",
+    "issueDate": "Data wystawienia",
+    "saleDate": "Data sprzedaży",
+    "dueDate": "Termin płatności",
+    "seller": "Sprzedawca",
+    "buyer": "Nabywca",
+    "taxId": "NIP: {taxId}",
+    "itemsCaption": "Pozycje faktury {number}",
+    "columns": {
+      "item": "Pozycja",
+      "quantity": "Ilość",
+      "unitPriceNet": "Cena jedn. netto",
+      "vat": "VAT",
+      "gross": "Wartość brutto"
+    },
+    "vatRate": "{rate}%",
+    "vatSummary": "Stawka {rate}%, netto {net}",
+    "totalNet": "Razem netto",
+    "totalVat": "VAT",
+    "totalGross": "Razem brutto",
+    "client": {
+      "payAtWorkshop": "Zapłacisz przy odbiorze auta w warsztacie. Termin płatności: {date}.",
+      "paidOn": "Faktura opłacona {date}. Dziękujemy!",
+      "billingHint": "Chcesz fakturę na firmę albo z adresem? Uzupełnij <link>dane do faktury</link> na koncie. Zmiana dotyczy kolejnych faktur."
+    },
+    "staff": {
+      "automatic": "Faktura wystawi się automatycznie, gdy zlecenie będzie gotowe do odbioru.",
+      "issueEarlyHint": "Faktura wystawi się sama przy statusie Gotowe do odbioru. Możesz ją wystawić już teraz, np. gdy klient prosi o fakturę z góry.",
+      "issueNow": "Wystaw fakturę teraz",
+      "issueQuestion": "Wystawić fakturę dla zlecenia nr {number}? Pozycje pochodzą z usługi i zaakceptowanego kosztorysu.",
+      "confirmIssue": "Tak, wystaw",
+      "issuedBy": "Wystawił(a): {name}",
+      "issuedAutomatically": "Wystawiona automatycznie przy statusie Gotowe do odbioru.",
+      "managerRecordsPayment": "Płatność zapisuje kierownik warsztatu.",
+      "allInvoices": "Wszystkie faktury warsztatu"
+    },
+    "payment": {
+      "title": "Zapisz płatność",
+      "method": "Sposób płatności",
+      "note": "Notatka (opcjonalnie)",
+      "submit": "Zapisz płatność {total}",
+      "methods": {
+        "CASH": "Gotówka",
+        "CARD": "Karta",
+        "TRANSFER": "Przelew"
+      },
+      "paidOn": "Opłacona {date}, {method}.",
+      "recordedBy": "Zapisał(a): {name}"
+    },
+    "list": {
+      "title": "Faktury",
+      "description": "Faktury wystawione w tym warsztacie. Kliknij numer, aby przejść do zlecenia.",
+      "search": "Szukaj",
+      "searchPlaceholder": "Numer faktury albo nabywca",
+      "statusFilter": "Status",
+      "allStatuses": "Wszystkie",
+      "empty": "Brak faktur spełniających kryteria.",
+      "columns": {
+        "number": "Numer",
+        "issueDate": "Data wystawienia",
+        "buyer": "Nabywca",
+        "gross": "Brutto",
+        "status": "Status",
+        "dueDate": "Termin płatności"
+      }
+    }
+  },
+  "billing": {
+    "title": "Dane do faktury",
+    "description": "Trafią na faktury wystawione od teraz. Bez nich faktura zawiera tylko imię, nazwisko i adres e-mail.",
+    "isCompany": "Faktura na firmę",
+    "companyName": "Nazwa firmy",
+    "taxId": "NIP",
+    "street": "Ulica i numer",
+    "postalCode": "Kod pocztowy",
+    "city": "Miejscowość",
+    "save": "Zapisz dane do faktury",
+    "saved": "Dane do faktury zostały zapisane.",
+    "delete": "Usuń dane",
+    "deleteQuestion": "Usunąć dane do faktury?",
+    "deleted": "Dane do faktury zostały usunięte."
   }
 }

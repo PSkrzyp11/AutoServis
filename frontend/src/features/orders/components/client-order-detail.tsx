@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
 import { ChatPanel } from "@/features/chat/components/chat-panel";
+import { ClientInvoiceSection } from "@/features/invoices/components/client-invoice-section";
 import { ClientEstimateSection } from "@/features/estimates/components/client-estimate-section";
 import { useClientOrder } from "@/features/orders/api";
 import { OrderHistory } from "@/features/orders/components/order-history";
@@ -112,6 +113,7 @@ export function ClientOrderDetailView() {
               {order.data.diagnosis ?? t("clientOrders.diagnosisPending")}
             </p>
           </SectionCard>
+          <ClientInvoiceSection order={order.data} />
           <ClientEstimateSection order={order.data} />
           <ChatPanel
             target={{ kind: "client", orderId: order.data.id }}
