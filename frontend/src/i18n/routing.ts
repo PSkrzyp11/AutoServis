@@ -21,6 +21,7 @@ export const routing = defineRouting({
     "/panel/calendar": { pl: "/panel/kalendarz" },
     "/panel/orders": { pl: "/panel/zlecenia" },
     "/panel/orders/[orderId]": { pl: "/panel/zlecenia/[orderId]" },
+    "/panel/inventory": { pl: "/panel/magazyn" },
     "/panel/workshop": { pl: "/panel/warsztat" },
     "/panel/bays": { pl: "/panel/stanowiska" },
     "/panel/services": { pl: "/panel/uslugi" },

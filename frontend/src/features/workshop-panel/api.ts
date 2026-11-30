@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { orderKeys } from "@/features/orders/query-keys";
-import type { WorkshopPayload } from "@/features/workshops/workshop-form-schema";
 import { callApi, callApiWithoutContent } from "@/lib/api/call";
 import { apiClient } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -25,6 +24,7 @@ export type ServiceTypeCreatePayload = Schemas["ServiceTypeCreate"];
 export type ServiceTypeUpdatePayload = Schemas["ServiceTypeUpdate"];
 export type ClosureCreatePayload = Schemas["ClosureCreate"];
 export type OpeningHoursPayload = Schemas["OpeningHoursUpdate"];
+export type WorkshopUpdatePayload = Schemas["WorkshopUpdate"];
 
 export const workshopKeys = {
   mine: ["my-workshops"] as const,
@@ -120,7 +120,7 @@ export function useStaffWorkshop(workshopId: string) {
 export function useUpdateWorkshop(workshopId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: WorkshopPayload): Promise<WorkshopRead> =>
+    mutationFn: (payload: WorkshopUpdatePayload): Promise<WorkshopRead> =>
       callApi(() =>
         apiClient.PATCH("/api/v1/workshops/{workshop_id}", {
           ...workshopPath(workshopId),

@@ -13,6 +13,7 @@ import { TextArea } from "@/components/text-area";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useCurrentUser } from "@/features/auth/api";
+import { StaffEstimateSection } from "@/features/estimates/components/staff-estimate-section";
 import {
   useAssignMechanic,
   useChangeOrderStatus,
@@ -22,7 +23,7 @@ import {
 } from "@/features/orders/api";
 import { OrderHistory } from "@/features/orders/components/order-history";
 import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
-import { STATUS_REQUIRING_DIAGNOSIS } from "@/features/orders/order-board";
+import { isEstimateDrivenStatus } from "@/features/orders/order-board";
 import { canClaimOrder, canOperateOrder } from "@/features/orders/order-permissions";
 import { isClosedStatus } from "@/features/orders/order-progress";
 import { useWorkshopMembers } from "@/features/workshop-panel/api";
@@ -217,18 +218,12 @@ function StatusActions({
               {t("orderDetail.noteHint")}
             </p>
           </div>
-          {forwardTargets.includes(STATUS_REQUIRING_DIAGNOSIS) && !order.has_diagnosis ? (
-            <StatusMessage tone="info" message={t("orderDetail.needsDiagnosis")} />
-          ) : null}
           <div className="flex flex-wrap gap-2">
             {forwardTargets.map((status) => (
               <Button
                 key={status}
                 size="sm"
-                disabled={
-                  changeStatus.isPending ||
-                  (status === STATUS_REQUIRING_DIAGNOSIS && !order.has_diagnosis)
-                }
+                disabled={changeStatus.isPending}
                 onClick={() => move(status)}
               >
                 {t("orderDetail.moveTo", { status: t(`orderStatus.${status}`) })}
@@ -246,6 +241,9 @@ function StatusActions({
             ) : null}
           </div>
         </>
+      ) : null}
+      {editable && isEstimateDrivenStatus(order.status) ? (
+        <StatusMessage tone="info" message={t(`orderDetail.estimateDriven.${order.status}`)} />
       ) : null}
       {changeStatus.isError ? (
         <StatusMessage tone="error" message={errorMessage(changeStatus.error)} />
@@ -356,6 +354,12 @@ export function StaffOrderDetailView() {
                 order={order.data}
                 workshopId={workshop.id}
                 editable={canOperateOrder(order.data, user)}
+              />
+              <StaffEstimateSection
+                order={order.data}
+                workshopId={workshop.id}
+                canOperate={canOperateOrder(order.data, user)}
+                canManage={canManage}
               />
               <SectionCard title={t("orderHistory.title")}>
                 <OrderHistory entries={order.data.history} />

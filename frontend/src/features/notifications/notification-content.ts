@@ -1,8 +1,10 @@
+import { INVENTORY_SEARCH_PARAM } from "@/features/inventory/query-keys";
 import type { AppNotification, OrderStatus } from "@/lib/api/types";
 
 export type NotificationLink =
   | { pathname: "/orders/[orderId]"; params: { orderId: string } }
-  | { pathname: "/panel/orders/[orderId]"; params: { orderId: string } };
+  | { pathname: "/panel/orders/[orderId]"; params: { orderId: string } }
+  | { pathname: "/panel/inventory"; query: Record<typeof INVENTORY_SEARCH_PARAM, string> };
 
 export type NotificationContent =
   | {
@@ -39,7 +41,7 @@ export type NotificationContent =
       sku: string;
       quantity: string;
       minQuantity: string;
-      href: null;
+      href: NotificationLink;
     };
 
 function staffOrderLink(orderId: string): NotificationLink {
@@ -71,7 +73,10 @@ export function describeNotification(notification: AppNotification): Notificatio
         sku: notification.payload.sku,
         quantity: notification.payload.quantity,
         minQuantity: notification.payload.min_quantity,
-        href: null,
+        href: {
+          pathname: "/panel/inventory",
+          query: { [INVENTORY_SEARCH_PARAM]: notification.payload.sku },
+        },
       };
     case "ORDER_STATUS_CHANGED": {
       const { payload } = notification;

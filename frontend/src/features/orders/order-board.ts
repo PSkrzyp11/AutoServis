@@ -39,11 +39,19 @@ export function cancelledOrders(orders: readonly StaffOrderSummary[]): StaffOrde
   return orders.filter((order) => order.status === "CANCELLED");
 }
 
-export const STATUS_REQUIRING_DIAGNOSIS = "WAITING_FOR_APPROVAL" satisfies BoardColumn;
+const ESTIMATE_DRIVEN_STATUSES = [
+  "DIAGNOSIS",
+  "WAITING_FOR_APPROVAL",
+] as const satisfies readonly BoardColumn[];
+
+export type EstimateDrivenStatus = (typeof ESTIMATE_DRIVEN_STATUSES)[number];
+
+export function isEstimateDrivenStatus(status: OrderStatus): status is EstimateDrivenStatus {
+  return (ESTIMATE_DRIVEN_STATUSES as readonly OrderStatus[]).includes(status);
+}
 
 function isReachable(order: StaffOrderSummary, column: BoardColumn): boolean {
-  const blockedByDiagnosis = column === STATUS_REQUIRING_DIAGNOSIS && !order.has_diagnosis;
-  return order.allowed_transitions.includes(column) && !blockedByDiagnosis;
+  return order.allowed_transitions.includes(column);
 }
 
 export function boardTargets(order: StaffOrderSummary): BoardColumn[] {

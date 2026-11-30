@@ -28,6 +28,7 @@ import { WorkshopForm } from "@/features/workshops/components/workshop-form";
 import { toWorkshopFormValues } from "@/features/workshops/workshop-form-schema";
 import { useApiErrorMessage } from "@/hooks/use-api-error-message";
 import type { OpeningHoursEntry } from "@/lib/api/types";
+import { isUnsignedDecimal, toApiDecimal, toInputDecimal } from "@/lib/decimal";
 import { formatDate, formatWeekday } from "@/lib/format";
 
 const TIME_STEP_SECONDS = 900;
@@ -226,6 +227,60 @@ function ClosuresManager() {
   );
 }
 
+function LaborRateForm({ initialRate }: { initialRate: string }) {
+  const t = useTranslations("panel.laborRate");
+  const tValidation = useTranslations("validation");
+  const errorMessage = useApiErrorMessage();
+  const { workshop, canManage } = usePanelWorkshop();
+  const updateWorkshop = useUpdateWorkshop(workshop.id);
+  const [rate, setRate] = useState(() => toInputDecimal(initialRate));
+  const [rateError, setRateError] = useState<string | undefined>(undefined);
+
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!isUnsignedDecimal(rate)) {
+      setRateError(tValidation("invalidPrice"));
+      return;
+    }
+    setRateError(undefined);
+    updateWorkshop.mutate({ labor_rate_net: toApiDecimal(rate) });
+  };
+
+  return (
+    <form
+      className="grid gap-4 sm:grid-cols-[14rem_auto] sm:items-end"
+      method="post"
+      noValidate
+      onSubmit={onSubmit}
+    >
+      <FormField
+        id="labor-rate"
+        inputMode="decimal"
+        label={t("label")}
+        value={rate}
+        disabled={!canManage}
+        error={rateError}
+        onChange={(event) => setRate(event.target.value)}
+      />
+      {canManage ? (
+        <Button type="submit" className="justify-self-start" disabled={updateWorkshop.isPending}>
+          {t("save")}
+        </Button>
+      ) : null}
+      {updateWorkshop.isError ? (
+        <div className="sm:col-span-2">
+          <StatusMessage tone="error" message={errorMessage(updateWorkshop.error)} />
+        </div>
+      ) : null}
+      {updateWorkshop.isSuccess ? (
+        <div className="sm:col-span-2">
+          <StatusMessage tone="success" message={t("saved")} />
+        </div>
+      ) : null}
+    </form>
+  );
+}
+
 export function WorkshopSection() {
   const t = useTranslations("panel");
   const tCommon = useTranslations("common");
@@ -261,6 +316,9 @@ export function WorkshopSection() {
           disabled={!canManage}
           onSubmit={(payload) => updateWorkshop.mutate(payload)}
         />
+      </SectionCard>
+      <SectionCard title={t("laborRate.title")} description={t("laborRate.description")}>
+        <LaborRateForm key={detail.data.id} initialRate={detail.data.labor_rate_net} />
       </SectionCard>
       <SectionCard title={t("hours.title")} description={t("hours.description")}>
         <OpeningHoursEditor key={detail.data.id} initialEntries={detail.data.opening_hours} />

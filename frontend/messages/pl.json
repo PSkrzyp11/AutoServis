@@ -184,7 +184,7 @@
   },
   "orderBoard": {
     "title": "Zlecenia",
-    "hint": "Przeciągnij kartę za uchwyt do innej kolumny albo wybierz nowy status z listy na karcie.",
+    "hint": "Przeciągnij kartę za uchwyt do innej kolumny albo wybierz nowy status z listy na karcie. Do akceptacji klienta i dalej zlecenie przechodzi przez kosztorys.",
     "boardLabel": "Tablica zleceń",
     "onlyMine": "Tylko moje",
     "empty": "Brak zleceń. Zlecenie powstaje, gdy w kalendarzu przyjmiesz auto.",
@@ -228,7 +228,6 @@
     "noTransitions": "Status zmienia mechanik przypisany do zlecenia albo kierownik.",
     "noteLabel": "Notatka do zmiany statusu (opcjonalnie)",
     "noteHint": "Notatkę widzą tylko pracownicy warsztatu.",
-    "needsDiagnosis": "Aby przekazać zlecenie do akceptacji klienta, najpierw zapisz diagnozę.",
     "moveTo": "Przenieś: {status}",
     "cancelOrder": "Anuluj zlecenie",
     "cancelQuestion": "Anulować zlecenie nr {number}?",
@@ -237,7 +236,11 @@
     "assignLabel": "Przypisany mechanik",
     "unassigned": "Nieprzypisane",
     "claim": "Przejmij zlecenie",
-    "assigned": "Przypisanie zostało zapisane."
+    "assigned": "Przypisanie zostało zapisane.",
+    "estimateDriven": {
+      "DIAGNOSIS": "Do akceptacji klienta zlecenie przechodzi po wysłaniu kosztorysu.",
+      "WAITING_FOR_APPROVAL": "Zlecenie czeka na decyzję klienta w sprawie kosztorysu. Po akceptacji ruszy naprawa albo oczekiwanie na części, po odrzuceniu zlecenie wróci do diagnozy."
+    }
   },
   "orderHistory": {
     "title": "Historia statusów",
@@ -339,6 +342,7 @@
     "tabs": {
       "calendar": "Kalendarz",
       "orders": "Zlecenia",
+      "inventory": "Magazyn",
       "workshop": "Dane i godziny",
       "bays": "Stanowiska",
       "services": "Usługi",
@@ -399,6 +403,13 @@
       "title": "Zespół",
       "description": "Pracownicy przypisani do warsztatu przez administratora.",
       "empty": "Brak przypisanych pracowników."
+    },
+    "laborRate": {
+      "title": "Stawka za roboczogodzinę",
+      "description": "Domyślna cena godziny pracy netto w nowych pozycjach robocizny w kosztorysach.",
+      "label": "Stawka netto za godzinę (zł)",
+      "save": "Zapisz stawkę",
+      "saved": "Stawka została zapisana."
     }
   },
   "adminWorkshops": {
@@ -598,5 +609,222 @@
     "title": "Nie znaleziono strony",
     "description": "Strona, której szukasz, nie istnieje lub została przeniesiona.",
     "backHome": "Wróć na stronę główną"
+  },
+  "units": {
+    "PIECE": "szt.",
+    "SET": "kpl.",
+    "LITER": "l",
+    "HOUR": "godz."
+  },
+  "estimates": {
+    "title": "Kosztorys",
+    "loading": "Ładowanie kosztorysów…",
+    "versionTitle": "Kosztorys, wersja {version}",
+    "vatRate": "{rate}%",
+    "status": {
+      "DRAFT": "Szkic",
+      "SENT": "Czeka na decyzję klienta",
+      "ACCEPTED": "Zaakceptowany",
+      "REJECTED": "Odrzucony"
+    },
+    "itemTypes": {
+      "PART": "Część",
+      "LABOR": "Robocizna"
+    },
+    "columns": {
+      "item": "Pozycja",
+      "quantity": "Ilość",
+      "unitPriceNet": "Cena jedn. netto",
+      "vat": "VAT",
+      "grossAmount": "Wartość brutto",
+      "stock": "Stan magazynu"
+    },
+    "totals": {
+      "laborNet": "Robocizna netto",
+      "partsNet": "Części netto",
+      "totalNet": "Razem netto",
+      "totalVat": "VAT",
+      "totalGross": "Razem brutto"
+    },
+    "validation": {
+      "laborNameLength": "Opis pracy musi mieć od 2 do 200 znaków.",
+      "invalidQuantity": "Podaj ilość większą od zera, np. 1,5.",
+      "invalidPrice": "Podaj cenę, np. 149,99."
+    },
+    "picker": {
+      "label": "Dodaj część z magazynu",
+      "placeholder": "Nazwa lub kod SKU",
+      "hint": "Wpisz co najmniej {min} znaki, aby wyszukać.",
+      "noResults": "Nie znaleziono aktywnych części.",
+      "resultsLabel": "Znalezione części",
+      "stockAndPrice": "Na stanie: {stock} · {price} netto",
+      "add": "Dodaj",
+      "addPart": "Dodaj część {name} do kosztorysu"
+    },
+    "editor": {
+      "laborName": "Opis pracy",
+      "inStock": "Na stanie: {stock}",
+      "hours": "Godziny pracy",
+      "quantityIn": "Ilość ({unit})",
+      "unitPriceNet": "Cena netto (zł)",
+      "lineAmounts": "Netto {net} · brutto {gross}",
+      "lineIncomplete": "Uzupełnij ilość i cenę, aby policzyć wartość.",
+      "shortage": "Brak w magazynie: {missing}, po akceptacji zlecenie poczeka na części.",
+      "removeLine": "Usuń pozycję {name}",
+      "empty": "Kosztorys nie ma jeszcze pozycji. Dodaj części z magazynu albo robociznę.",
+      "linesLabel": "Pozycje kosztorysu",
+      "addLabor": "Dodaj robociznę",
+      "limitReached": "Kosztorys może mieć najwyżej {max} pozycji.",
+      "saved": "Kosztorys został zapisany.",
+      "unsaved": "Masz niezapisane zmiany w kosztorysie.",
+      "save": "Zapisz szkic",
+      "saving": "Zapisywanie…",
+      "send": "Wyślij klientowi",
+      "sendQuestion": "Wysłać klientowi kosztorys na {total} brutto?",
+      "confirmSend": "Tak, wyślij",
+      "notYet": "Jeszcze nie",
+      "sendBlocked": {
+        "notInDiagnosis": "Aby wysłać kosztorys klientowi, przenieś zlecenie do etapu Diagnoza.",
+        "needsDiagnosis": "Zanim wyślesz kosztorys klientowi, zapisz diagnozę."
+      }
+    },
+    "staff": {
+      "description": "Klient akceptuje kosztorys w aplikacji. Wysłanego kosztorysu nie można już zmieniać.",
+      "waitingForClient": "Kosztorys wysłany {date}. Czekamy na decyzję klienta.",
+      "decidedOnBehalf": "Decyzja zapisana {date} przez {person} po rozmowie z klientem.",
+      "decidedByClient": "Decyzja klienta z {date}.",
+      "note": "Notatka: {note}",
+      "previousVersions": "Historia kosztorysów",
+      "draftReadOnly": "Kosztorys przygotowuje mechanik przypisany do zlecenia.",
+      "none": "To zlecenie nie ma kosztorysu.",
+      "rejectedHint": "Klient odrzucił ostatni kosztorys. Nowa wersja zacznie się od jego pozycji.",
+      "createHint": "Przygotuj kosztorys z części z magazynu i robocizny, a potem wyślij go klientowi do akceptacji.",
+      "createNextVersion": "Przygotuj nową wersję",
+      "create": "Przygotuj kosztorys"
+    },
+    "phoneDecision": {
+      "title": "Decyzja klienta przekazana telefonicznie",
+      "hint": "Zapisz decyzję tylko wtedy, gdy klient przekazał ją w rozmowie. Notatka jest wymagana.",
+      "options": {
+        "ACCEPT": "Klient akceptuje",
+        "REJECT": "Klient odrzuca"
+      },
+      "decisionRequired": "Wybierz decyzję klienta.",
+      "noteLabel": "Notatka z rozmowy",
+      "noteRequired": "Opisz krótko rozmowę z klientem.",
+      "submit": "Zapisz decyzję"
+    },
+    "client": {
+      "pendingIntro": "Warsztat przygotował kosztorys naprawy. Sprawdź pozycje i zdecyduj, czy zlecasz naprawę.",
+      "accept": "Akceptuję ({total})",
+      "acceptQuestion": "Zlecić naprawę za {total} brutto?",
+      "confirmAccept": "Tak, akceptuję",
+      "reject": "Odrzuć",
+      "reasonLabel": "Powód odrzucenia (opcjonalnie)",
+      "reasonHint": "Warsztat zobaczy powód i może przygotować nową wersję kosztorysu.",
+      "confirmReject": "Odrzuć kosztorys",
+      "back": "Wróć",
+      "acceptedOn": "Zaakceptowany {date}.",
+      "rejectedOn": "Odrzucony {date}.",
+      "byPhone": "Decyzja przekazana telefonicznie.",
+      "none": "Kosztorys pojawi się tutaj, gdy warsztat go przygotuje.",
+      "history": "Historia kosztorysów"
+    },
+    "clientStatus": {
+      "DRAFT": "W przygotowaniu",
+      "SENT": "Czeka na Twoją decyzję",
+      "ACCEPTED": "Zaakceptowany",
+      "REJECTED": "Odrzucony"
+    }
+  },
+  "inventory": {
+    "title": "Magazyn części",
+    "description": "Stany części w tym warsztacie. Akceptacja kosztorysu zdejmuje części ze stanu automatycznie.",
+    "search": "Szukaj",
+    "searchPlaceholder": "Nazwa lub kod SKU",
+    "sortLabel": "Sortowanie",
+    "sort": {
+      "name_asc": "Nazwa A–Z",
+      "name_desc": "Nazwa Z–A",
+      "sku_asc": "SKU rosnąco",
+      "sku_desc": "SKU malejąco",
+      "quantity_asc": "Stan od najmniejszego",
+      "quantity_desc": "Stan od największego"
+    },
+    "onlyBelowMinimum": "Tylko poniżej minimum",
+    "includeInactive": "Pokaż nieaktywne",
+    "empty": "Brak części spełniających kryteria.",
+    "fields": {
+      "sku": "Kod SKU",
+      "name": "Nazwa",
+      "unit": "Jednostka",
+      "priceNet": "Cena netto (zł)",
+      "vatRate": "Stawka VAT",
+      "minQuantity": "Stan minimalny",
+      "initialQuantity": "Stan początkowy"
+    },
+    "columns": {
+      "stock": "Stan",
+      "minimum": "Minimum",
+      "priceNet": "Cena netto",
+      "priceGross": "Cena brutto",
+      "actions": "Akcje"
+    },
+    "missingBadge": "Brakuje",
+    "lowBadge": "Poniżej minimum",
+    "showDetails": "Szczegóły",
+    "hideDetails": "Zwiń",
+    "showDetailsFor": "Pokaż szczegóły części {name}",
+    "hideDetailsFor": "Zwiń szczegóły części {name}",
+    "unitNames": {
+      "PIECE": "Sztuki",
+      "SET": "Komplety",
+      "LITER": "Litry"
+    },
+    "validation": {
+      "invalidSku": "Kod SKU może zawierać litery, cyfry oraz . _ / - i mieć najwyżej 64 znaki.",
+      "partNameLength": "Nazwa musi mieć od 2 do 150 znaków.",
+      "invalidPrice": "Podaj cenę, np. 149,99.",
+      "invalidQuantity": "Podaj ilość, np. 2 albo 1,5."
+    },
+    "reasons": {
+      "DELIVERY": "Dostawa",
+      "CORRECTION": "Korekta",
+      "ESTIMATE_ACCEPTED": "Wydanie do zlecenia"
+    },
+    "movementForm": {
+      "title": "Ruch magazynowy",
+      "reason": "Rodzaj",
+      "reasons": {
+        "DELIVERY": "Dostawa",
+        "CORRECTION": "Korekta"
+      },
+      "deliveredQuantity": "Dostarczona ilość",
+      "correction": "Zmiana stanu (+/−)",
+      "noteLabel": "Notatka (opcjonalnie)",
+      "noteRequiredLabel": "Powód korekty",
+      "errors": {
+        "invalidDelivery": "Podaj ilość większą od zera.",
+        "invalidCorrection": "Podaj zmianę różną od zera, np. -2 albo 1,5.",
+        "noteRequired": "Opisz powód korekty."
+      },
+      "saved": "Stan magazynu został zaktualizowany.",
+      "submit": "Zapisz ruch"
+    },
+    "history": {
+      "title": "Historia ruchów",
+      "empty": "Brak ruchów magazynowych.",
+      "after": "Stan po zmianie: {quantity}",
+      "by": "zapisał(a): {name}",
+      "order": "Zobacz zlecenie",
+      "newer": "Nowsze",
+      "older": "Starsze"
+    },
+    "editTitle": "Edycja części",
+    "edit": "Edytuj dane",
+    "addTitle": "Nowa część",
+    "addDescription": "Stan początkowy zostanie zapisany jako pierwsza dostawa.",
+    "add": "Dodaj część",
+    "added": "Dodano część {name}."
   }
 }

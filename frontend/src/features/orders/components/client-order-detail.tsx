@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
+import { ClientEstimateSection } from "@/features/estimates/components/client-estimate-section";
 import { useClientOrder } from "@/features/orders/api";
 import { OrderHistory } from "@/features/orders/components/order-history";
 import { OrderProgressSteps } from "@/features/orders/components/order-progress-steps";
@@ -110,6 +111,7 @@ export function ClientOrderDetailView() {
               {order.data.diagnosis ?? t("clientOrders.diagnosisPending")}
             </p>
           </SectionCard>
+          <ClientEstimateSection order={order.data} />
           <OrderSummary order={order.data} />
           <SectionCard title={t("orderHistory.title")}>
             <OrderHistory entries={order.data.history} />

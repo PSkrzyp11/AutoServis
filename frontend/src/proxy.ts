@@ -19,6 +19,7 @@ const PROTECTED_PATHNAMES: readonly AppPathname[] = [
   "/panel/calendar",
   "/panel/orders",
   "/panel/orders/[orderId]",
+  "/panel/inventory",
   "/panel/workshop",
   "/panel/bays",
   "/panel/services",

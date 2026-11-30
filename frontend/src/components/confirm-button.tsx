@@ -13,6 +13,8 @@ type ConfirmButtonProps = {
   accessibleLabel?: string;
   confirmLabel?: string;
   dismissLabel?: string;
+  triggerVariant?: "outline" | "default";
+  confirmVariant?: "destructive" | "default";
 };
 
 export function ConfirmButton({
@@ -23,6 +25,8 @@ export function ConfirmButton({
   accessibleLabel,
   confirmLabel,
   dismissLabel,
+  triggerVariant = "outline",
+  confirmVariant = "destructive",
 }: ConfirmButtonProps) {
   const t = useTranslations("common");
   const [isConfirming, setIsConfirming] = useState(false);
@@ -30,7 +34,7 @@ export function ConfirmButton({
   if (!isConfirming) {
     return (
       <Button
-        variant="outline"
+        variant={triggerVariant}
         size="sm"
         disabled={disabled}
         aria-label={accessibleLabel}
@@ -45,7 +49,7 @@ export function ConfirmButton({
     <div role="group" aria-label={question} className="flex flex-wrap items-center gap-2">
       <span className="text-sm">{question}</span>
       <Button
-        variant="destructive"
+        variant={confirmVariant}
         size="sm"
         disabled={disabled}
         onClick={() => {
