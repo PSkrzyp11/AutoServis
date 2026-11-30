@@ -114,6 +114,7 @@ services:
       target: development
     environment:
       BACKEND_INTERNAL_URL: http://backend:8000
+      NEXT_PUBLIC_WS_URL: ws://localhost:${BACKEND_PORT:-8000}
       NEXT_TELEMETRY_DISABLED: "1"
     ports:
       - "${FRONTEND_PORT:-3000}:3000"

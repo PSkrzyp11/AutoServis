@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { orderKeys } from "@/features/orders/query-keys";
 import type { WorkshopPayload } from "@/features/workshops/workshop-form-schema";
 import { callApi, callApiWithoutContent } from "@/lib/api/call";
 import { apiClient } from "@/lib/api/client";
@@ -89,7 +90,10 @@ export function useAppointmentAction(workshopId: string) {
     mutationFn: ({ appointmentId, action }: { appointmentId: string; action: AppointmentAction }) =>
       runAppointmentAction(workshopId, appointmentId, action),
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: workshopKeys.appointments(workshopId) }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: workshopKeys.appointments(workshopId) }),
+        queryClient.invalidateQueries({ queryKey: orderKeys.all }),
+      ]),
   });
 }
 

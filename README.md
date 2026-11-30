@@ -4,7 +4,7 @@ AutoServis is a web platform that connects car owners with car repair workshops.
 
 The user interface is in Polish because the target users are Polish clients and workshops. Everything aimed at developers (code, API, documentation, commits) is in English.
 
-> Status: **Stage 3 of 8 completed** — public workshop search, client vehicles, online booking with free slot search, a client appointment list, a daily workshop calendar and workshop administration.
+> Status: **Stage 4 of 8 completed** — public workshop search, client vehicles, online booking, a daily workshop calendar, service orders on a live Kanban board, client order tracking and in-app notifications.
 
 ## Features
 
@@ -12,9 +12,10 @@ The user interface is in Polish because the target users are Polish clients and 
 | --- | --- |
 | Everyone | Search workshops by city and name (`/warsztaty`), see opening hours, upcoming closures and the price list |
 | Client | Register, sign in, manage profile and vehicles (`/pojazdy`) with VIN and plate validation |
+| Client | Follow repair orders (`/zlecenia`) with a progress bar, the diagnosis and the status history; get live notifications under the bell icon and emails for key status changes |
 | Client | Book a visit (`/warsztaty/[slug]/rezerwacja`): pick a service, vehicle, day and free time slot; see upcoming and past visits and cancel them up to 12 hours ahead (`/wizyty`) |
-| Mechanic | Daily workshop calendar (`/panel/kalendarz`) with appointments per bay, vehicle check-in and no-show marking; read-only workshop data, opening hours, bays, services and team |
-| Manager | Everything a mechanic sees plus cancelling appointments and editing workshop data, opening hours, closures, bays and the price list with a required bay type per service |
+| Mechanic | Order board (`/panel/zlecenia`) with drag and drop, keyboard support and live updates, order details with diagnosis, status notes and history; daily workshop calendar (`/panel/kalendarz`) with appointments per bay, vehicle check-in and no-show marking; read-only workshop data, opening hours, bays, services and team |
+| Manager | Everything a mechanic sees plus moving any order, assigning mechanics, cancelling appointments and editing workshop data, opening hours, closures, bays and the price list with a required bay type per service |
 | Administrator | Manage users and roles (`/admin/uzytkownicy`), create and deactivate workshops and assign staff (`/admin/warsztaty`) |
 
 ## Tech stack
@@ -201,6 +202,8 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 - A ticket lists the channels the user may listen to: their own notification channel and the channels of workshops they work in.
 - Services publish small events (`order.changed`, `appointment.changed`, `notification.created`) to Redis only after the database transaction commits, through an outbox collected during the request. Clients react by reloading data through the REST API.
 - Every API process subscribes to `realtime:*` in Redis and forwards messages to its own WebSocket connections, so events reach users connected to any process.
+- The frontend keeps one connection per signed in user. Each event invalidates the matching TanStack Query caches, reconnects use exponential backoff (1 s up to 30 s) and every reconnect refreshes all data to catch up with missed events. The connection state lives in a small Zustand store shown on the order board.
+- On the order board a card can be moved by dragging its handle with a mouse or a finger, with the keyboard (space to pick up, arrows to jump between columns, space to drop) or with the status list on the card. Moves are applied optimistically and rolled back when the API returns an error such as `ORDER_STATUS_CONFLICT`. Columns the order cannot move to are dimmed, and screen readers get Polish announcements for every step.
 ### Internationalization
 
 - UI texts live only in `frontend/messages/pl.json` with English keys such as `auth.login.submit`. The structure is ready for additional locales.
@@ -223,7 +226,7 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 1. ✅ Monorepo foundation, Docker Compose, configuration, health checks, CI, i18n, authentication and RBAC
 2. ✅ Workshops, vehicles, service bays and demo seed data
 3. ✅ Bookings and calendar with database-level double booking protection
-4. 🚧 Repair orders, state machine, Kanban board, WebSockets, notifications (backend done)
+4. ✅ Repair orders, state machine, Kanban board, WebSockets, notifications
 5. Cost estimates, inventory, chat with photo attachments
 6. PDF invoices, Stripe payments, background emails
 7. AI diagnostic assistant and workshop manager dashboard

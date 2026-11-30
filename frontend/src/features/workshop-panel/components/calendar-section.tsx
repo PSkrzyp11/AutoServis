@@ -7,10 +7,11 @@ import { type CSSProperties, useState } from "react";
 import { ConfirmButton } from "@/components/confirm-button";
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AppointmentStatusBadge } from "@/features/appointments/components/appointment-status-badge";
+import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
 import {
   type AppointmentAction,
   useAppointmentAction,
@@ -27,6 +28,7 @@ import {
 } from "@/features/workshop-panel/calendar-layout";
 import { usePanelWorkshop } from "@/features/workshop-panel/components/panel-shell";
 import { useApiErrorMessage } from "@/hooks/use-api-error-message";
+import { Link } from "@/i18n/navigation";
 import type { AppointmentStatus, StaffAppointment } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 import { addDays, type DayKey, isoWeekdayOf, todayKey, utcDateOf } from "@/lib/day-keys";
@@ -239,6 +241,7 @@ function AppointmentDetails({ appointment }: { appointment: StaffAppointment }) 
           {formatTimeOfDay(appointment.start_at)}–{formatTimeOfDay(appointment.end_at)}
         </span>
         <AppointmentStatusBadge status={appointment.status} />
+        {appointment.order ? <OrderStatusBadge status={appointment.order.status} /> : null}
       </div>
       <dl className="grid gap-3 text-sm">
         <div>
@@ -314,7 +317,18 @@ function AppointmentDetails({ appointment }: { appointment: StaffAppointment }) 
             </Button>
           </>
         ) : null}
-        {appointment.status === "SCHEDULED" || appointment.status === "CHECKED_IN" ? (
+        {appointment.order ? (
+          <Link
+            href={{
+              pathname: "/panel/orders/[orderId]",
+              params: { orderId: appointment.order.id },
+            }}
+            className={buttonVariants({ size: "sm" })}
+          >
+            {t("calendar.openOrder", { number: appointment.order.number })}
+          </Link>
+        ) : null}
+        {appointment.status === "SCHEDULED" ? (
           <ConfirmButton
             label={t("calendar.cancel")}
             question={t("calendar.cancelQuestion", { name: appointment.client.full_name })}

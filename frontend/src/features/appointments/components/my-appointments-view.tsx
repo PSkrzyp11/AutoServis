@@ -11,6 +11,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AppointmentStatusBadge } from "@/features/appointments/components/appointment-status-badge";
 import { useCancelMyAppointment, useMyAppointments } from "@/features/booking/api";
+import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
 import { useApiErrorMessage } from "@/hooks/use-api-error-message";
 import { Link } from "@/i18n/navigation";
 import type { Appointment, AppointmentScope } from "@/lib/api/types";
@@ -82,6 +83,17 @@ function AppointmentCard({
             </div>
           ) : null}
         </dl>
+        {appointment.order ? (
+          <p className="flex flex-wrap items-center gap-2 text-sm">
+            <Link
+              href={{ pathname: "/orders/[orderId]", params: { orderId: appointment.order.id } }}
+              className="font-medium underline-offset-4 hover:underline"
+            >
+              {t("order", { number: appointment.order.number })}
+            </Link>
+            <OrderStatusBadge status={appointment.order.status} />
+          </p>
+        ) : null}
         {cancelAppointment.isError ? (
           <StatusMessage tone="error" message={errorMessage(cancelAppointment.error)} />
         ) : null}
