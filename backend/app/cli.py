@@ -3,6 +3,7 @@ import asyncio
 import getpass
 import json
 import sys
+from contextlib import AsyncExitStack
 from dataclasses import asdict
 from enum import StrEnum
 from pathlib import Path
@@ -11,6 +12,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from app.core.config import Environment, Settings, get_settings
 from app.core.database import create_engine, create_session_factory
+from app.core.storage import open_s3_storage
 from app.main import create_app
 from app.schemas.common import FullName, NormalizedEmail, Password
 from app.seed.demo_seeder import DemoSeeder, SeedSummary
@@ -24,6 +26,7 @@ class Command(StrEnum):
     CREATE_ADMIN = "create-admin"
     EXPORT_OPENAPI = "export-openapi"
     SEED_DEMO = "seed-demo"
+    INIT_STORAGE = "init-storage"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -51,7 +54,19 @@ def build_parser() -> argparse.ArgumentParser:
         Command.SEED_DEMO.value,
         help="Insert demo workshops, staff, clients and vehicles. Safe to run repeatedly.",
     )
+    subcommands.add_parser(
+        Command.INIT_STORAGE.value,
+        help="Create the attachment bucket and allow browser uploads. Safe to run repeatedly.",
+    )
     return parser
+
+
+async def init_storage() -> None:
+    settings = get_settings()
+    async with AsyncExitStack() as stack:
+        storage = await open_s3_storage(settings, stack)
+        await storage.ensure_bucket(settings.storage_allowed_origins)
+    sys.stdout.write(f"Storage bucket ready: {settings.s3_bucket}\n")
 
 
 async def create_admin(*, email: str, full_name: str, password: str) -> None:
@@ -119,6 +134,8 @@ def main() -> None:
             export_openapi(arguments.output)
         elif command is Command.SEED_DEMO:
             run_seed_demo()
+        elif command is Command.INIT_STORAGE:
+            asyncio.run(init_storage())
         else:
             run_create_admin(arguments)
     except (ValidationError, RuntimeError) as error:

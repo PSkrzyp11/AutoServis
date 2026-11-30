@@ -1,3 +1,4 @@
+import uuid
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -6,6 +7,7 @@ from app.core.config import Settings
 from app.core.email import EmailRenderer, EmailSender, EmailTemplate
 from app.core.logging import get_logger
 from app.services.appointment_service import AppointmentReminderService
+from app.services.attachment_processing import AttachmentProcessor
 
 logger = get_logger()
 
@@ -64,3 +66,14 @@ async def send_due_appointment_reminders(ctx: WorkerContext) -> int:
         await sender.send(recipient=recipient, email=email)
     logger.info("appointment_reminders_sent", count=len(reminders))
     return len(reminders)
+
+
+async def process_attachment(ctx: WorkerContext, *, attachment_id: str) -> str | None:
+    processor: AttachmentProcessor = ctx["attachment_processor"]
+    status = await processor.process(uuid.UUID(attachment_id))
+    return status.value if status else None
+
+
+async def remove_stale_uploads(ctx: WorkerContext) -> int:
+    processor: AttachmentProcessor = ctx["attachment_processor"]
+    return await processor.remove_stale_uploads()

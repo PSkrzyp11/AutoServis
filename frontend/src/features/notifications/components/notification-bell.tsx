@@ -55,6 +55,12 @@ function useNotificationText(): (content: NotificationContent) => string {
           vehicle: content.vehicle,
           decidedBy: content.decidedBy,
         });
+      case "orderMessage":
+        return t("orderMessage", {
+          number: content.orderNumber,
+          vehicle: content.vehicle,
+          author: content.author,
+        });
       case "lowStock":
         return t("lowStock", {
           part: content.partName,

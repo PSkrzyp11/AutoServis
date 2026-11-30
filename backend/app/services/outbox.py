@@ -1,3 +1,4 @@
+import uuid
 from dataclasses import dataclass
 
 from app.core.email import EmailTemplate
@@ -24,6 +25,7 @@ class Outbox:
         self._task_queue = task_queue
         self._events: list[OutgoingEvent] = []
         self._emails: list[OutgoingEmail] = []
+        self._attachments: list[uuid.UUID] = []
 
     def add_event(self, channel: str, event: RealtimeEvent) -> None:
         self._events.append(OutgoingEvent(channel=channel, event=event))
@@ -31,12 +33,20 @@ class Outbox:
     def add_email(self, template: EmailTemplate, recipient: str, context: dict[str, str]) -> None:
         self._emails.append(OutgoingEmail(template=template, recipient=recipient, context=context))
 
+    def add_attachment_processing(self, attachment_id: uuid.UUID) -> None:
+        self._attachments.append(attachment_id)
+
     def discard(self) -> None:
         self._events.clear()
         self._emails.clear()
+        self._attachments.clear()
 
     async def flush(self) -> None:
-        events, emails = list(self._events), list(self._emails)
+        events, emails, attachments = (
+            list(self._events),
+            list(self._emails),
+            list(self._attachments),
+        )
         self.discard()
         for item in events:
             await self._publisher.publish(item.channel, item.event)
@@ -46,3 +56,5 @@ class Outbox:
                 recipient=email.recipient,
                 context=email.context,
             )
+        for attachment_id in attachments:
+            await self._task_queue.enqueue_attachment_processing(attachment_id)

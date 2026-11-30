@@ -4724,6 +4724,436 @@
         }
       }
     },
+    "/api/v1/workshops/{workshop_id}/orders/{order_id}/chat": {
+      "get": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Read the chat of an order",
+        "description": "Messages with the client from the oldest to the newest, paged backwards.",
+        "operationId": "list_messages_api_v1_workshops__workshop_id__orders__order_id__chat_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workshop Id"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Return messages older than this message",
+              "title": "Before"
+            },
+            "description": "Return messages older than this message"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 30,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workshops/{workshop_id}/orders/{order_id}/chat/messages": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Write to the client",
+        "description": "Any member of the workshop can write while the order is open.",
+        "operationId": "send_message_api_v1_workshops__workshop_id__orders__order_id__chat_messages_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workshop Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workshops/{workshop_id}/orders/{order_id}/chat/attachments": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Prepare a photo upload",
+        "description": "Returns a short lived form for uploading the photo straight to storage.",
+        "operationId": "request_upload_api_v1_workshops__workshop_id__orders__order_id__chat_attachments_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workshop Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachmentUploadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentUploadRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The file is larger than allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workshops/{workshop_id}/orders/{order_id}/chat/read": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Mark the chat as read",
+        "description": "Also marks new message notifications of this order as read.",
+        "operationId": "mark_read_api_v1_workshops__workshop_id__orders__order_id__chat_read_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workshop Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orders/mine": {
       "get": {
         "tags": [
@@ -5191,6 +5621,356 @@
         }
       }
     },
+    "/api/v1/orders/{order_id}/chat": {
+      "get": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Read the chat of my order",
+        "description": "Messages with the workshop from the oldest to the newest, paged backwards.",
+        "operationId": "list_messages_api_v1_orders__order_id__chat_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Return messages older than this message",
+              "title": "Before"
+            },
+            "description": "Return messages older than this message"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 30,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{order_id}/chat/messages": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Write to the workshop",
+        "description": "Sends text and photos uploaded before with the attachment upload endpoint.",
+        "operationId": "send_message_api_v1_orders__order_id__chat_messages_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{order_id}/chat/attachments": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Prepare a photo upload",
+        "description": "Returns a short lived form for uploading the photo straight to storage. Photos are checked, stripped of metadata and resized after the message is sent.",
+        "operationId": "request_upload_api_v1_orders__order_id__chat_attachments_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachmentUploadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentUploadRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The file is larger than allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{order_id}/chat/read": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Mark the chat as read",
+        "description": "Also marks new message notifications of this order as read.",
+        "operationId": "mark_read_api_v1_orders__order_id__chat_read_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/notifications": {
       "get": {
         "tags": [
@@ -5387,6 +6167,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/LowStockNotification"
+                    },
+                    {
+                      "$ref": "#/components/schemas/OrderMessageNotification"
                     }
                   ],
                   "discriminator": {
@@ -5395,7 +6178,8 @@
                       "ORDER_STATUS_CHANGED": "#/components/schemas/OrderStatusChangedNotification",
                       "ORDER_ASSIGNED": "#/components/schemas/OrderAssignedNotification",
                       "ESTIMATE_DECIDED": "#/components/schemas/EstimateDecidedNotification",
-                      "LOW_STOCK": "#/components/schemas/LowStockNotification"
+                      "LOW_STOCK": "#/components/schemas/LowStockNotification",
+                      "ORDER_MESSAGE": "#/components/schemas/OrderMessageNotification"
                     }
                   },
                   "title": "Response Mark Notification Read Api V1 Notifications  Notification Id  Read Post"
@@ -7266,6 +8050,160 @@
         ],
         "title": "AppointmentWorkshop"
       },
+      "AttachmentContentType": {
+        "type": "string",
+        "enum": [
+          "image/jpeg",
+          "image/png",
+          "image/webp"
+        ],
+        "title": "AttachmentContentType"
+      },
+      "AttachmentRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AttachmentStatus"
+          },
+          "content_type": {
+            "$ref": "#/components/schemas/AttachmentContentType"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url",
+            "description": "Short lived link to the photo, when ready"
+          },
+          "thumbnail_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail Url",
+            "description": "Short lived link to the thumbnail, when ready"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "content_type",
+          "file_name",
+          "width",
+          "height",
+          "image_url",
+          "thumbnail_url"
+        ],
+        "title": "AttachmentRead"
+      },
+      "AttachmentStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING_UPLOAD",
+          "PROCESSING",
+          "READY",
+          "FAILED"
+        ],
+        "title": "AttachmentStatus"
+      },
+      "AttachmentUploadRead": {
+        "properties": {
+          "attachment_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attachment Id"
+          },
+          "upload": {
+            "$ref": "#/components/schemas/PresignedUploadRead"
+          },
+          "expires_in_seconds": {
+            "type": "integer",
+            "title": "Expires In Seconds",
+            "description": "Time left to upload the file"
+          },
+          "max_bytes": {
+            "type": "integer",
+            "title": "Max Bytes",
+            "description": "Largest accepted file size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attachment_id",
+          "upload",
+          "expires_in_seconds",
+          "max_bytes"
+        ],
+        "title": "AttachmentUploadRead"
+      },
+      "AttachmentUploadRequest": {
+        "properties": {
+          "content_type": {
+            "$ref": "#/components/schemas/AttachmentContentType",
+            "description": "Type of the photo to upload"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Size Bytes",
+            "description": "Size of the file in bytes"
+          },
+          "file_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "File Name",
+            "description": "Original file name, shown to chat participants"
+          }
+        },
+        "type": "object",
+        "required": [
+          "content_type",
+          "size_bytes",
+          "file_name"
+        ],
+        "title": "AttachmentUploadRequest"
+      },
       "AvailableSlotRead": {
         "properties": {
           "start_at": {
@@ -7388,6 +8326,54 @@
         "additionalProperties": false,
         "type": "object",
         "title": "BayUpdate"
+      },
+      "ChatPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRead"
+            },
+            "type": "array",
+            "title": "Items",
+            "description": "Messages from the oldest to the newest"
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More",
+            "description": "Older messages are available"
+          },
+          "unread_count": {
+            "type": "integer",
+            "title": "Unread Count",
+            "description": "Messages from others since the last read"
+          },
+          "last_read_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Read At"
+          },
+          "can_write": {
+            "type": "boolean",
+            "title": "Can Write",
+            "description": "False when the order is closed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "has_more",
+          "unread_count",
+          "last_read_at",
+          "can_write"
+        ],
+        "title": "ChatPage"
       },
       "ClientOrderDetail": {
         "properties": {
@@ -7788,6 +8774,10 @@
           "ESTIMATE_NOT_PENDING",
           "PART_SKU_TAKEN",
           "PART_NOT_AVAILABLE",
+          "ATTACHMENT_NOT_AVAILABLE",
+          "ATTACHMENT_NOT_UPLOADED",
+          "ATTACHMENT_LIMIT_REACHED",
+          "ATTACHMENT_TOO_LARGE",
           "NOT_FOUND",
           "METHOD_NOT_ALLOWED",
           "RATE_LIMITED",
@@ -8490,6 +9480,97 @@
         ],
         "title": "MechanicAssignment"
       },
+      "MessageCreate": {
+        "properties": {
+          "body": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body",
+            "description": "Text of the message, optional when photos are attached"
+          },
+          "attachment_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Attachment Ids",
+            "description": "Uploaded photos to attach, in display order"
+          }
+        },
+        "type": "object",
+        "title": "MessageCreate"
+      },
+      "MessageRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "sent_by_client": {
+            "type": "boolean",
+            "title": "Sent By Client"
+          },
+          "is_own": {
+            "type": "boolean",
+            "title": "Is Own",
+            "description": "Written by the signed in user"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrderPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/AttachmentRead"
+            },
+            "type": "array",
+            "title": "Attachments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "body",
+          "sent_by_client",
+          "is_own",
+          "author",
+          "created_at",
+          "attachments"
+        ],
+        "title": "MessageRead"
+      },
       "NotificationPage": {
         "properties": {
           "items": {
@@ -8506,6 +9587,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/LowStockNotification"
+                },
+                {
+                  "$ref": "#/components/schemas/OrderMessageNotification"
                 }
               ],
               "discriminator": {
@@ -8514,6 +9598,7 @@
                   "ESTIMATE_DECIDED": "#/components/schemas/EstimateDecidedNotification",
                   "LOW_STOCK": "#/components/schemas/LowStockNotification",
                   "ORDER_ASSIGNED": "#/components/schemas/OrderAssignedNotification",
+                  "ORDER_MESSAGE": "#/components/schemas/OrderMessageNotification",
                   "ORDER_STATUS_CHANGED": "#/components/schemas/OrderStatusChangedNotification"
                 }
               }
@@ -8837,6 +9922,92 @@
           "changed_by"
         ],
         "title": "OrderHistoryEntry"
+      },
+      "OrderMessageNotification": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "type": {
+            "type": "string",
+            "const": "ORDER_MESSAGE",
+            "title": "Type"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/OrderMessagePayload"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "read_at",
+          "created_at",
+          "type",
+          "payload"
+        ],
+        "title": "OrderMessageNotification"
+      },
+      "OrderMessagePayload": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Id"
+          },
+          "order_number": {
+            "type": "integer",
+            "title": "Order Number"
+          },
+          "workshop_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workshop Id"
+          },
+          "vehicle": {
+            "type": "string",
+            "title": "Vehicle",
+            "description": "Make, model and plate number"
+          },
+          "author": {
+            "type": "string",
+            "title": "Author",
+            "description": "Full name of the author of the first unread message"
+          },
+          "for_staff": {
+            "type": "boolean",
+            "title": "For Staff",
+            "description": "Recipient reads the chat in the workshop panel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "order_number",
+          "workshop_id",
+          "vehicle",
+          "author",
+          "for_staff"
+        ],
+        "title": "OrderMessagePayload"
       },
       "OrderPerson": {
         "properties": {
@@ -9644,6 +10815,29 @@
           "email"
         ],
         "title": "PasswordResetRequest"
+      },
+      "PresignedUploadRead": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "Storage URL the file is posted to"
+          },
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Fields",
+            "description": "Form fields to send before the file field in a multipart POST"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "fields"
+        ],
+        "title": "PresignedUploadRead"
       },
       "QuantityUnit": {
         "type": "string",
@@ -11499,6 +12693,10 @@
     {
       "name": "inventory",
       "description": "Parts in stock and stock movements of a workshop"
+    },
+    {
+      "name": "chat",
+      "description": "Messages with photos between the client and the workshop about an order"
     },
     {
       "name": "notifications",

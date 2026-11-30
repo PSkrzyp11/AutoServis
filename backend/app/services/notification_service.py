@@ -19,6 +19,7 @@ from app.schemas.notification import (
     EstimateDecidedPayload,
     LowStockPayload,
     OrderAssignedPayload,
+    OrderMessagePayload,
     OrderStatusChangedPayload,
 )
 from app.schemas.pagination import PageParams
@@ -120,6 +121,34 @@ class NotificationService:
                     "min_quantity": serialize_quantity(part.min_quantity),
                 },
             )
+
+    async def stage_order_message(
+        self,
+        order: ServiceOrder,
+        author: User,
+        recipient_ids: Iterable[uuid.UUID],
+        *,
+        for_staff: bool,
+    ) -> None:
+        payload = OrderMessagePayload(
+            order_id=order.id,
+            order_number=order.number,
+            workshop_id=order.workshop_id,
+            vehicle=describe_vehicle(order),
+            author=author.full_name,
+            for_staff=for_staff,
+        )
+        for recipient_id in recipient_ids:
+            if await self._notifications.has_unread_order_message(recipient_id, order.id):
+                continue
+            self._stage(
+                recipient_id,
+                NotificationType.ORDER_MESSAGE,
+                payload.model_dump(mode="json"),
+            )
+
+    async def mark_order_messages_read(self, user: User, order: ServiceOrder) -> None:
+        await self._notifications.mark_order_messages_read(user.id, order.id, utc_now())
 
     async def list_for_user(
         self,

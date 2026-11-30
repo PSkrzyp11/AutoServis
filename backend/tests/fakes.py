@@ -1,6 +1,9 @@
+import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from app.core.email import EmailTemplate, RenderedEmail
+from app.core.storage import ObjectNotFoundError, PresignedUpload, StoredObject
 from app.ws.events import RealtimeEvent
 
 
@@ -22,6 +25,10 @@ class EmailJob:
 class FakeTaskQueue:
     password_reset_emails: list[PasswordResetEmailJob] = field(default_factory=list)
     emails: list[EmailJob] = field(default_factory=list)
+    attachments: list[uuid.UUID] = field(default_factory=list)
+
+    async def enqueue_attachment_processing(self, attachment_id: uuid.UUID) -> None:
+        self.attachments.append(attachment_id)
 
     async def enqueue_email(
         self,
@@ -70,3 +77,74 @@ class FakeEventPublisher:
 
     async def publish(self, channel: str, event: RealtimeEvent) -> None:
         self.published.append(PublishedEvent(channel=channel, event=event))
+
+
+FAKE_STORAGE_URL = "http://storage.test/attachments"
+
+
+@dataclass(frozen=True)
+class StoredFile:
+    data: bytes
+    content_type: str
+
+
+@dataclass(frozen=True)
+class UploadPolicy:
+    key: str
+    content_type: str
+    max_bytes: int
+    expires_in: int
+
+
+@dataclass
+class FakeObjectStorage:
+    files: dict[str, StoredFile] = field(default_factory=dict)
+    upload_policies: list[UploadPolicy] = field(default_factory=list)
+    deleted: list[str] = field(default_factory=list)
+
+    def put(self, key: str, data: bytes, content_type: str) -> None:
+        self.files[key] = StoredFile(data=data, content_type=content_type)
+
+    async def presign_upload(
+        self,
+        *,
+        key: str,
+        content_type: str,
+        max_bytes: int,
+        expires_in: int,
+    ) -> PresignedUpload:
+        self.upload_policies.append(
+            UploadPolicy(
+                key=key,
+                content_type=content_type,
+                max_bytes=max_bytes,
+                expires_in=expires_in,
+            )
+        )
+        return PresignedUpload(
+            url=FAKE_STORAGE_URL,
+            fields={"key": key, "Content-Type": content_type},
+        )
+
+    async def presign_download(self, *, key: str, expires_in: int) -> str:
+        return f"{FAKE_STORAGE_URL}/{key}?expires={expires_in}"
+
+    async def stat(self, key: str) -> StoredObject | None:
+        stored = self.files.get(key)
+        if stored is None:
+            return None
+        return StoredObject(size=len(stored.data), content_type=stored.content_type)
+
+    async def read(self, key: str) -> bytes:
+        stored = self.files.get(key)
+        if stored is None:
+            raise ObjectNotFoundError(key)
+        return stored.data
+
+    async def write(self, *, key: str, data: bytes, content_type: str) -> None:
+        self.put(key, data, content_type)
+
+    async def delete(self, keys: Sequence[str]) -> None:
+        for key in keys:
+            self.files.pop(key, None)
+            self.deleted.append(key)

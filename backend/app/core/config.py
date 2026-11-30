@@ -6,6 +6,9 @@ from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 MINIMUM_JWT_SECRET_LENGTH = 32
+MINIMUM_S3_SECRET_LENGTH = 16
+BYTES_PER_MEBIBYTE = 1024 * 1024
+DEFAULT_ATTACHMENT_MAX_MEBIBYTES = 10
 
 
 class Environment(StrEnum):
@@ -64,6 +67,21 @@ class Settings(BaseSettings):
     realtime_ticket_ttl_seconds: int = Field(default=30, gt=0)
     order_board_closed_days: int = Field(default=7, gt=0)
 
+    s3_endpoint_url: str = "http://localhost:8333"
+    s3_public_endpoint_url: str = "http://localhost:8333"
+    s3_region: str = "us-east-1"
+    s3_access_key_id: str = Field(min_length=1)
+    s3_secret_access_key: SecretStr
+    s3_bucket: str = Field(default="autoservis-attachments", min_length=3, max_length=63)
+    storage_allowed_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
+    attachment_max_bytes: int = Field(
+        default=DEFAULT_ATTACHMENT_MAX_MEBIBYTES * BYTES_PER_MEBIBYTE,
+        gt=0,
+    )
+    attachment_upload_ttl_seconds: int = Field(default=300, gt=0)
+    attachment_download_ttl_seconds: int = Field(default=900, gt=0)
+    attachment_pending_ttl_minutes: int = Field(default=60, gt=0)
+
     @field_validator("jwt_secret_key")
     @classmethod
     def validate_jwt_secret_length(cls, value: SecretStr) -> SecretStr:
@@ -71,6 +89,18 @@ class Settings(BaseSettings):
             message = f"JWT secret key must have at least {MINIMUM_JWT_SECRET_LENGTH} characters"
             raise ValueError(message)
         return value
+
+    @field_validator("s3_secret_access_key")
+    @classmethod
+    def validate_s3_secret_length(cls, value: SecretStr) -> SecretStr:
+        if len(value.get_secret_value()) < MINIMUM_S3_SECRET_LENGTH:
+            message = f"S3 secret key must have at least {MINIMUM_S3_SECRET_LENGTH} characters"
+            raise ValueError(message)
+        return value
+
+    @property
+    def attachment_pending_ttl(self) -> timedelta:
+        return timedelta(minutes=self.attachment_pending_ttl_minutes)
 
     @property
     def access_token_ttl(self) -> timedelta:

@@ -36,6 +36,13 @@ export type NotificationContent =
       href: NotificationLink;
     }
   | {
+      kind: "orderMessage";
+      orderNumber: number;
+      vehicle: string;
+      author: string;
+      href: NotificationLink;
+    }
+  | {
       kind: "lowStock";
       partName: string;
       sku: string;
@@ -66,6 +73,18 @@ export function describeNotification(notification: AppNotification): Notificatio
         decidedBy: notification.payload.decided_by,
         href: staffOrderLink(notification.payload.order_id),
       };
+    case "ORDER_MESSAGE": {
+      const { payload } = notification;
+      return {
+        kind: "orderMessage",
+        orderNumber: payload.order_number,
+        vehicle: payload.vehicle,
+        author: payload.author,
+        href: payload.for_staff
+          ? staffOrderLink(payload.order_id)
+          : { pathname: "/orders/[orderId]", params: { orderId: payload.order_id } },
+      };
+    }
     case "LOW_STOCK":
       return {
         kind: "lowStock",

@@ -11,6 +11,7 @@ ERROR_DESCRIPTIONS: dict[int, str] = {
     status.HTTP_403_FORBIDDEN: "The authenticated user is not allowed to perform this action",
     status.HTTP_404_NOT_FOUND: "The requested resource does not exist",
     status.HTTP_409_CONFLICT: "The request conflicts with the current state of the resource",
+    status.HTTP_413_CONTENT_TOO_LARGE: "The file is larger than allowed",
     status.HTTP_422_UNPROCESSABLE_CONTENT: "The request payload or parameters are invalid",
     status.HTTP_429_TOO_MANY_REQUESTS: "Too many requests were sent in a short period of time",
 }

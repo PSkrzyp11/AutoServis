@@ -46,6 +46,15 @@ class LowStockPayload(BaseModel):
     min_quantity: str = Field(description="Minimum stock as a decimal string")
 
 
+class OrderMessagePayload(BaseModel):
+    order_id: uuid.UUID
+    order_number: int
+    workshop_id: uuid.UUID
+    vehicle: str = Field(description="Make, model and plate number")
+    author: str = Field(description="Full name of the author of the first unread message")
+    for_staff: bool = Field(description="Recipient reads the chat in the workshop panel")
+
+
 class NotificationBase(BaseModel):
     id: uuid.UUID
     read_at: datetime | None
@@ -72,11 +81,17 @@ class LowStockNotification(NotificationBase):
     payload: LowStockPayload
 
 
+class OrderMessageNotification(NotificationBase):
+    type: Literal[NotificationType.ORDER_MESSAGE]
+    payload: OrderMessagePayload
+
+
 NotificationRead = Annotated[
     OrderStatusChangedNotification
     | OrderAssignedNotification
     | EstimateDecidedNotification
-    | LowStockNotification,
+    | LowStockNotification
+    | OrderMessageNotification,
     Field(discriminator="type"),
 ]
 

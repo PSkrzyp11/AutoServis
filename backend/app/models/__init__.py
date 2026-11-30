@@ -1,6 +1,7 @@
 from app.models.appointment import Appointment
 from app.models.base import Base
 from app.models.bay import Bay
+from app.models.chat import MessageAttachment, OrderChatRead, OrderMessage
 from app.models.estimate import Estimate, EstimateItem
 from app.models.inventory import Part, StockMovement
 from app.models.notification import Notification
@@ -23,7 +24,10 @@ __all__ = [
     "Bay",
     "Estimate",
     "EstimateItem",
+    "MessageAttachment",
     "Notification",
+    "OrderChatRead",
+    "OrderMessage",
     "OrderStatusHistory",
     "Part",
     "PasswordResetToken",
