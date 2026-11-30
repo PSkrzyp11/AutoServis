@@ -16,7 +16,7 @@ import { OrderStatusBadge } from "@/features/orders/components/order-status-badg
 import { useApiErrorMessage } from "@/hooks/use-api-error-message";
 import { Link } from "@/i18n/navigation";
 import type { ClientOrderDetail } from "@/lib/api/types";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatNumber } from "@/lib/format";
 
 function OrderSummary({ order }: { order: ClientOrderDetail }) {
   const t = useTranslations("clientOrders");
@@ -53,6 +53,14 @@ function OrderSummary({ order }: { order: ClientOrderDetail }) {
             <span className="font-mono">{order.vehicle.plate_number}</span>
           </dd>
         </div>
+        {order.intake_mileage_km === null ? null : (
+          <div>
+            <dt className="text-muted-foreground">{t("intakeMileage")}</dt>
+            <dd className="tabular-nums">
+              {t("mileageValue", { km: formatNumber(order.intake_mileage_km) })}
+            </dd>
+          </div>
+        )}
         <div>
           <dt className="text-muted-foreground">{t("visit")}</dt>
           <dd>

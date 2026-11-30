@@ -16,6 +16,7 @@ import { useCurrentUser } from "@/features/auth/api";
 import { ChatPanel } from "@/features/chat/components/chat-panel";
 import { StaffEstimateSection } from "@/features/estimates/components/staff-estimate-section";
 import { StaffInvoiceCard } from "@/features/invoices/components/staff-invoice-card";
+import { StaffVehicleHistoryCard } from "@/features/service-book/components/staff-vehicle-history";
 import {
   useAssignMechanic,
   useChangeOrderStatus,
@@ -33,7 +34,7 @@ import { usePanelWorkshop } from "@/features/workshop-panel/components/panel-she
 import { useApiErrorMessage } from "@/hooks/use-api-error-message";
 import { Link } from "@/i18n/navigation";
 import type { OrderStatus, StaffOrderDetail } from "@/lib/api/types";
-import { formatDateTime, formatTimeOfDay } from "@/lib/format";
+import { formatDateTime, formatNumber, formatTimeOfDay } from "@/lib/format";
 
 const DIAGNOSIS_MAX_LENGTH = 5000;
 const NOTE_MAX_LENGTH = 500;
@@ -51,6 +52,14 @@ function OrderInfo({ order }: { order: StaffOrderDetail }) {
           <dd>
             {vehicle.make} {vehicle.model} ({vehicle.production_year}){" "}
             <span className="font-mono">{vehicle.plate_number}</span>
+          </dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground">{t("intakeMileage")}</dt>
+          <dd className="tabular-nums">
+            {order.intake_mileage_km === null
+              ? t("notRecorded")
+              : t("mileageValue", { km: formatNumber(order.intake_mileage_km) })}
           </dd>
         </div>
         <div>
@@ -403,6 +412,7 @@ export function StaffOrderDetailView() {
                 editable={canOperateOrder(order.data, user)}
               />
               <MechanicCard order={order.data} workshopId={workshop.id} canManage={canManage} />
+              <StaffVehicleHistoryCard workshopId={workshop.id} orderId={order.data.id} />
             </aside>
           </div>
         </>

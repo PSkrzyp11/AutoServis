@@ -4,14 +4,14 @@ AutoServis is a web platform that connects car owners with car repair workshops.
 
 The user interface is in Polish because the target users are Polish clients and workshops. Everything aimed at developers (code, API, documentation, commits) is in English.
 
-> Status: **Stage 6 of 8 completed** — public workshop search, client vehicles, online booking, a daily workshop calendar, service orders on a live Kanban board, repair estimates with client approval, workshop inventory, an order chat with photos, PDF invoices with payments recorded by the workshop and in-app notifications.
+> Status: **Stage 7 of 8 completed** — public workshop search, client vehicles, online booking, a daily workshop calendar, service orders on a live Kanban board, repair estimates with client approval, workshop inventory, an order chat with photos, PDF invoices with payments recorded by the workshop, a vehicle service book with maintenance reminders and in-app notifications.
 
 ## Features
 
 | Who | What |
 | --- | --- |
 | Everyone | Search workshops by city and name (`/warsztaty`), see opening hours, upcoming closures and the price list |
-| Client | Register, sign in, manage profile and vehicles (`/pojazdy`) with VIN and plate validation |
+| Client | Register, sign in, manage profile and vehicles (`/pojazdy`) with VIN and plate validation; keep a service book per vehicle (`/pojazdy/[id]/ksiazka-serwisowa`) with the maintenance plan, the history from workshops and own entries, reminders and a PDF export |
 | Client | Follow repair orders (`/zlecenia`) with a progress bar, the diagnosis and the status history, accept or reject repair estimates, talk to the workshop with photos, see and download invoices and keep billing details for company invoices in the account; get live notifications under the bell icon and emails for key status changes |
 | Client | Book a visit (`/warsztaty/[slug]/rezerwacja`): pick a service, vehicle, day and free time slot; see upcoming and past visits and cancel them up to 12 hours ahead (`/wizyty`) |
 | Mechanic | Order board (`/panel/zlecenia`) with drag and drop, keyboard support and live updates, order details with diagnosis, estimates built from the inventory, a chat with the client and photos, status notes and history; inventory (`/panel/magazyn`); daily workshop calendar (`/panel/kalendarz`) with appointments per bay, vehicle check-in with the odometer reading and no-show marking; read-only workshop data, opening hours, bays, services and team |
@@ -243,6 +243,7 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 - Staff see the earlier visits of the vehicle in their own workshop only (`/vehicle-history` on an order); orders from other workshops and the owner's own entries stay private.
 - A daily ARQ job sends an email and an in-app notification when an item becomes due soon or overdue. A row in `maintenance_reminders` with a unique key per vehicle, item, cycle and state guarantees one reminder per state and cycle, and owners can turn reminders off per vehicle.
 - The owner downloads the service book as a PDF rendered on request with WeasyPrint.
+- In the app the service book page lists the plan with items needing attention first and the days or kilometres left, the merged history with invoice items, a form for own entries and the reminders switch. Managers pick the maintenance item in the price list, and the staff order view shows the intake mileage and the earlier visits in the same workshop. Maintenance reminders in the notification bell open the service book of the vehicle.
 
 ### Realtime updates
 
@@ -277,5 +278,5 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 4. ✅ Repair orders, state machine, Kanban board, WebSockets, notifications
 5. ✅ Cost estimates, inventory, chat with photo attachments
 6. ✅ PDF invoices, payments recorded by the workshop, background emails
-7. Vehicle service book with maintenance reminders (backend done, frontend next)
+7. ✅ Vehicle service book with maintenance reminders
 8. End-to-end tests, UI polish, monitoring and deployment

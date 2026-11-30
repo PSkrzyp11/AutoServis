@@ -143,7 +143,7 @@ describe("describeNotification", () => {
     });
   });
 
-  it("links maintenance reminders to the vehicles page", () => {
+  it("links maintenance reminders to the service book", () => {
     const notification = {
       ...BASE,
       type: "MAINTENANCE_DUE",
@@ -162,7 +162,10 @@ describe("describeNotification", () => {
       maintenanceKind: "OIL_CHANGE",
       overdue: true,
       vehicle: "Toyota Corolla, WA58213",
-      href: { pathname: "/vehicles" },
+      href: {
+        pathname: "/vehicles/[vehicleId]/service-book",
+        params: { vehicleId: "vehicle-1" },
+      },
     });
   });
 });

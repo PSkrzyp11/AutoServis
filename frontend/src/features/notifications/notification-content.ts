@@ -5,7 +5,7 @@ export type NotificationLink =
   | { pathname: "/orders/[orderId]"; params: { orderId: string } }
   | { pathname: "/panel/orders/[orderId]"; params: { orderId: string } }
   | { pathname: "/panel/inventory"; query: Record<typeof INVENTORY_SEARCH_PARAM, string> }
-  | { pathname: "/vehicles" };
+  | { pathname: "/vehicles/[vehicleId]/service-book"; params: { vehicleId: string } };
 
 export type NotificationContent =
   | {
@@ -111,7 +111,10 @@ export function describeNotification(notification: AppNotification): Notificatio
         maintenanceKind: notification.payload.kind,
         overdue: notification.payload.state === "OVERDUE",
         vehicle: notification.payload.vehicle,
-        href: { pathname: "/vehicles" },
+        href: {
+          pathname: "/vehicles/[vehicleId]/service-book",
+          params: { vehicleId: notification.payload.vehicle_id },
+        },
       };
     case "ORDER_STATUS_CHANGED": {
       const { payload } = notification;

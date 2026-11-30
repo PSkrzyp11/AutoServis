@@ -15,6 +15,7 @@ export const routing = defineRouting({
     "/workshops/[slug]/booking": { pl: "/warsztaty/[slug]/rezerwacja" },
     "/account": { pl: "/konto" },
     "/vehicles": { pl: "/pojazdy" },
+    "/vehicles/[vehicleId]/service-book": { pl: "/pojazdy/[vehicleId]/ksiazka-serwisowa" },
     "/appointments": { pl: "/wizyty" },
     "/orders": { pl: "/zlecenia" },
     "/orders/[orderId]": { pl: "/zlecenia/[orderId]" },

@@ -248,7 +248,10 @@
     "unpaidInvoice": "Faktura {number} nie jest jeszcze opłacona. Zapisz płatność w sekcji Faktura, zanim wydasz auto.",
     "completeUnpaidQuestion": "Faktura {number} jest nieopłacona. Zakończyć zlecenie mimo to?",
     "completeAnyway": "Tak, zakończ",
-    "notYet": "Jeszcze nie"
+    "notYet": "Jeszcze nie",
+    "intakeMileage": "Przebieg przy przyjęciu",
+    "mileageValue": "{km} km",
+    "notRecorded": "nie podano"
   },
   "orderHistory": {
     "title": "Historia statusów",
@@ -280,7 +283,9 @@
     "cancelled": "To zlecenie zostało anulowane. Jeśli masz pytania, zadzwoń do warsztatu.",
     "diagnosisTitle": "Diagnoza",
     "diagnosisPending": "Mechanik jeszcze nie wpisał diagnozy.",
-    "problemTitle": "Twój opis problemu"
+    "problemTitle": "Twój opis problemu",
+    "intakeMileage": "Przebieg przy przyjęciu",
+    "mileageValue": "{km} km"
   },
   "notifications": {
     "title": "Powiadomienia",
@@ -340,7 +345,8 @@
       "vin": "VIN (opcjonalnie)",
       "mileage": "Przebieg w km (opcjonalnie)",
       "engine": "Silnik (opcjonalnie)"
-    }
+    },
+    "serviceBook": "Książka serwisowa"
   },
   "workshopFields": {
     "name": "Nazwa warsztatu",
@@ -416,7 +422,10 @@
       "add": "Dodaj usługę",
       "empty": "Cennik jest pusty.",
       "saved": "Usługa została zapisana.",
-      "vatOption": "{rate}%"
+      "vatOption": "{rate}%",
+      "maintenanceKind": "Rodzaj obsługi w książce serwisowej",
+      "noMaintenanceKind": "Nie dotyczy",
+      "countsAs": "Liczy się jako: {kind}"
     },
     "team": {
       "title": "Zespół",
@@ -578,7 +587,10 @@
     "invalidTaxId": "Podaj poprawny NIP (10 cyfr).",
     "invalidPostalCode": "Podaj kod pocztowy w formacie 00-000.",
     "invalidPrice": "Podaj cenę, np. 149,99.",
-    "invalidDuration": "Podaj czas w minutach: wielokrotność 15, od 15 do 480."
+    "invalidDuration": "Podaj czas w minutach: wielokrotność 15, od 15 do 480.",
+    "invalidDate": "Podaj poprawną datę.",
+    "dateInFuture": "Data nie może być z przyszłości.",
+    "textTooShort": "Tekst musi mieć co najmniej {min, plural, one {# znak} few {# znaki} many {# znaków} other {# znaku}}."
   },
   "errors": {
     "VALIDATION_ERROR": "Formularz zawiera błędy. Popraw zaznaczone pola.",
@@ -990,5 +1002,82 @@
     "delete": "Usuń dane",
     "deleteQuestion": "Usunąć dane do faktury?",
     "deleted": "Dane do faktury zostały usunięte."
+  },
+  "maintenanceKindTitle": {
+    "OIL_CHANGE": "Wymiana oleju",
+    "TECHNICAL_INSPECTION": "Przegląd techniczny",
+    "BRAKE_FLUID": "Wymiana płynu hamulcowego",
+    "AIR_CONDITIONING": "Serwis klimatyzacji",
+    "TIMING_BELT": "Wymiana rozrządu"
+  },
+  "maintenanceState": {
+    "OK": "W porządku",
+    "DUE_SOON": "Wkrótce",
+    "OVERDUE": "Po terminie",
+    "UNKNOWN": "Brak danych"
+  },
+  "serviceBook": {
+    "title": "Książka serwisowa",
+    "back": "Wróć do pojazdów",
+    "description": "Historia serwisowa auta i terminy kolejnych przeglądów w jednym miejscu.",
+    "mileage": "Przebieg: {mileage} km",
+    "mileageUnknown": "Przebieg nie został jeszcze podany.",
+    "downloadPdf": "Pobierz PDF",
+    "downloadingPdf": "Przygotowujemy PDF…",
+    "pdfFileName": "ksiazka-serwisowa.pdf",
+    "remindersLabel": "Przypominaj mi o terminach e-mailem i w aplikacji",
+    "remindersHint": "Przypomnienie wyślemy 30 dni lub 1000 km przed terminem i drugie, gdy termin minie.",
+    "remindersSaved": "Ustawienie przypomnień zostało zapisane.",
+    "attention": "{count, plural, one {# czynność wymaga uwagi} few {# czynności wymagają uwagi} many {# czynności wymaga uwagi} other {# czynności wymaga uwagi}}.",
+    "planTitle": "Plan obsługi",
+    "planDescription": "Terminy liczymy na podstawie historii poniżej i aktualnego przebiegu.",
+    "planLabel": "Plan obsługi auta",
+    "interval": "Co {months} mies.",
+    "intervalWithKm": "Co {months} mies. lub {km} km",
+    "lastDone": "Ostatnio: {date}",
+    "lastDoneWithKm": "Ostatnio: {date}, {km} km",
+    "neverDone": "Brak wpisu w historii. Dodaj wpis, aby policzyć termin.",
+    "dueOn": "Termin: {date}",
+    "dueOnWithKm": "Termin: {date} lub {km} km",
+    "dueInDays": "za {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}",
+    "dueToday": "dziś",
+    "overdueDays": "{days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} po terminie",
+    "kmLeft": "zostało {km} km",
+    "kmOver": "{km} km po terminie",
+    "historyTitle": "Historia serwisowa",
+    "historyEmpty": "Nie ma jeszcze wpisów. Zakończone zlecenia z warsztatów pojawią się tu same, a usługi wykonane gdzie indziej możesz dodać ręcznie.",
+    "historyLabel": "Historia serwisowa auta",
+    "workshopOrder": "{workshop} · zlecenie nr {number}",
+    "ownEntry": "Wpis własny",
+    "ownEntryAt": "Wpis własny · {workshop}",
+    "mileageAt": "{km} km",
+    "countsAs": "Liczy się jako: {kind}",
+    "invoice": "Faktura {number}, razem {total}",
+    "invoiceItems": "Pozycje faktury ({count})",
+    "openOrder": "Szczegóły zlecenia",
+    "deleteEntry": "Usuń wpis",
+    "deleteQuestion": "Usunąć wpis „{description}”?",
+    "entryDeleted": "Wpis został usunięty.",
+    "addEntry": "Dodaj wpis",
+    "addEntryTitle": "Nowy wpis w książce",
+    "addEntryDescription": "Dodaj usługę wykonaną w innym warsztacie lub samodzielnie.",
+    "entrySaved": "Wpis został dodany.",
+    "fields": {
+      "performedOn": "Data wykonania",
+      "mileage": "Przebieg w km (opcjonalnie)",
+      "maintenanceKind": "Rodzaj obsługi",
+      "noMaintenanceKind": "Inna usługa",
+      "maintenanceKindHint": "Wybierz rodzaj, aby wpis liczył się w planie obsługi.",
+      "description": "Co zostało zrobione",
+      "workshopName": "Warsztat (opcjonalnie)"
+    }
+  },
+  "vehicleHistory": {
+    "title": "Wcześniejsze wizyty w warsztacie",
+    "description": "Zakończone zlecenia tego auta w Twoim warsztacie.",
+    "empty": "To pierwsza wizyta tego auta w Twoim warsztacie.",
+    "visit": "{date} · zlecenie nr {number}",
+    "mileage": "{km} km",
+    "open": "Otwórz zlecenie nr {number}"
   }
 }

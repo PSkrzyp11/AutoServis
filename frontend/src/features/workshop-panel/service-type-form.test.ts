@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   EMPTY_SERVICE_TYPE_DRAFT,
   toBayTypeOption,
+  toMaintenanceKindOption,
   toServiceTypeDraft,
   toServiceTypePayload,
   toVatRateOption,
@@ -20,7 +21,20 @@ describe("service type form logic", () => {
       base_price_net: "179.50",
       vat_rate: "23",
       required_bay_type: null,
+      maintenance_kind: null,
     });
+  });
+
+  it("sends the maintenance kind the service counts as", () => {
+    const draft = {
+      ...EMPTY_SERVICE_TYPE_DRAFT,
+      name: "Wymiana oleju",
+      priceNet: "199",
+      maintenanceKind: toMaintenanceKindOption("OIL_CHANGE"),
+    };
+
+    expect(toServiceTypePayload(draft).maintenance_kind).toBe("OIL_CHANGE");
+    expect(toMaintenanceKindOption("SOMETHING_ELSE")).toBe("");
   });
 
   it("sends the required bay type when one is selected", () => {
@@ -70,7 +84,7 @@ describe("service type form logic", () => {
       base_price_net: "199.00",
       vat_rate: "8.00",
       required_bay_type: null,
-      maintenance_kind: null,
+      maintenance_kind: "OIL_CHANGE",
       base_price_gross: "214.92",
       is_active: true,
     });
@@ -81,6 +95,7 @@ describe("service type form logic", () => {
       priceNet: "199,00",
       vatRate: "8",
       requiredBayType: "",
+      maintenanceKind: "OIL_CHANGE",
     });
     expect(toVatRateOption("13.00")).toBe("23");
   });

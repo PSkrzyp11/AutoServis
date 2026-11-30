@@ -1,13 +1,13 @@
 "use client";
 
-import { CarIcon, PlusIcon } from "lucide-react";
+import { BookOpenIcon, CarIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { ConfirmButton } from "@/components/confirm-button";
 import { PageHeader } from "@/components/page-header";
 import { StatusMessage } from "@/components/status-message";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   useCreateVehicle,
@@ -18,6 +18,7 @@ import {
 import { VehicleForm } from "@/features/vehicles/components/vehicle-form";
 import { EMPTY_VEHICLE_FORM, toVehicleFormValues } from "@/features/vehicles/schemas";
 import { useApiErrorMessage } from "@/hooks/use-api-error-message";
+import { Link } from "@/i18n/navigation";
 import type { Vehicle } from "@/lib/api/types";
 import { formatNumber } from "@/lib/format";
 
@@ -109,6 +110,16 @@ function VehicleCard({
               <StatusMessage tone="error" message={errorMessage(deleteVehicle.error)} />
             ) : null}
             <div className="flex flex-wrap gap-2">
+              <Link
+                href={{
+                  pathname: "/vehicles/[vehicleId]/service-book",
+                  params: { vehicleId: vehicle.id },
+                }}
+                className={buttonVariants({ size: "sm" })}
+              >
+                <BookOpenIcon aria-hidden="true" />
+                {t("vehicles.serviceBook")}
+              </Link>
               <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
                 {t("common.edit")}
               </Button>
