@@ -11,7 +11,9 @@ from app.api.v1 import (
     users,
     vehicles,
     workshop_appointments,
+    workshop_estimates,
     workshop_orders,
+    workshop_parts,
     workshop_resources,
     workshops,
 )
@@ -24,6 +26,8 @@ api_router.include_router(workshop_resources.router)
 api_router.include_router(workshop_appointments.router)
 api_router.include_router(appointments.router)
 api_router.include_router(workshop_orders.router)
+api_router.include_router(workshop_estimates.router)
+api_router.include_router(workshop_parts.router)
 api_router.include_router(orders.router)
 api_router.include_router(notifications.router)
 api_router.include_router(realtime.router)

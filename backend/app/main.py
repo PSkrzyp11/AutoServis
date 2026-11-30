@@ -38,6 +38,11 @@ OPENAPI_TAGS = [
         "name": "orders",
         "description": "Service orders with their status workflow for staff and clients",
     },
+    {
+        "name": "estimates",
+        "description": "Repair estimates prepared by staff and decided by clients",
+    },
+    {"name": "inventory", "description": "Parts in stock and stock movements of a workshop"},
     {"name": "notifications", "description": "In-app notifications of the signed in user"},
     {"name": "realtime", "description": "Tickets for the realtime WebSocket connection"},
     {"name": "admin", "description": "Platform administration, available to ADMIN only"},

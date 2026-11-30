@@ -13,8 +13,8 @@ from pydantic import (
 
 from app.models.enums import IsoWeekday, UserRole
 from app.schemas.bay import BayRead
-from app.schemas.common import NormalizedEmail, PhoneNumber, PostalCode, TaxId
-from app.schemas.service_type import ServiceTypeRead
+from app.schemas.common import DecimalAmount, NormalizedEmail, PhoneNumber, PostalCode, TaxId
+from app.schemas.service_type import NetPrice, ServiceTypeRead
 
 WorkshopName = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=3, max_length=200)
@@ -48,6 +48,10 @@ class WorkshopUpdate(BaseModel):
     city: City | None = None
     phone: PhoneNumber | None = None
     email: NormalizedEmail | None = None
+    labor_rate_net: NetPrice | None = Field(
+        default=None,
+        description="Default hourly labor rate net of VAT used in estimates",
+    )
 
 
 class AdminWorkshopUpdate(WorkshopUpdate):
@@ -71,6 +75,7 @@ class WorkshopRead(WorkshopSummary):
     email: str
     timezone: str
     is_active: bool
+    labor_rate_net: DecimalAmount = Field(description="Default hourly labor rate net of VAT")
     created_at: datetime
 
 

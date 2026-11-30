@@ -1,6 +1,8 @@
 from app.models.appointment import Appointment
 from app.models.base import Base
 from app.models.bay import Bay
+from app.models.estimate import Estimate, EstimateItem
+from app.models.inventory import Part, StockMovement
 from app.models.notification import Notification
 from app.models.password_reset_token import PasswordResetToken
 from app.models.refresh_token import RefreshToken
@@ -19,12 +21,16 @@ __all__ = [
     "Appointment",
     "Base",
     "Bay",
+    "Estimate",
+    "EstimateItem",
     "Notification",
     "OrderStatusHistory",
+    "Part",
     "PasswordResetToken",
     "RefreshToken",
     "ServiceOrder",
     "ServiceType",
+    "StockMovement",
     "User",
     "Vehicle",
     "Workshop",

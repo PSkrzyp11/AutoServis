@@ -1,0 +1,12 @@
+{% import "units.txt" as units -%}
+Cześć {{ full_name }},
+
+stan części w magazynie warsztatu {{ workshop_name }} spadł poniżej minimum.
+
+Część: {{ part_name }} ({{ sku }})
+Stan: {{ quantity }} {{ units.unit_label(unit) }}
+Minimum: {{ min_quantity }} {{ units.unit_label(unit) }}
+
+Uzupełnij zapas w zakładce Magazyn w panelu warsztatu.
+
+Zespół AutoServis

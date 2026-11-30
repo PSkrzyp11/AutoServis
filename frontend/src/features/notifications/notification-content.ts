@@ -25,35 +25,76 @@ export type NotificationContent =
       vehicle: string;
       assignedBy: string;
       href: NotificationLink;
+    }
+  | {
+      kind: "estimateAccepted" | "estimateRejected";
+      orderNumber: number;
+      vehicle: string;
+      decidedBy: string;
+      href: NotificationLink;
+    }
+  | {
+      kind: "lowStock";
+      partName: string;
+      sku: string;
+      quantity: string;
+      minQuantity: string;
+      href: null;
     };
 
+function staffOrderLink(orderId: string): NotificationLink {
+  return { pathname: "/panel/orders/[orderId]", params: { orderId } };
+}
+
 export function describeNotification(notification: AppNotification): NotificationContent {
-  const { payload } = notification;
-  const orderId = payload.order_id;
-  if (notification.type === "ORDER_ASSIGNED") {
-    return {
-      kind: "orderAssigned",
-      orderNumber: payload.order_number,
-      vehicle: payload.vehicle,
-      assignedBy: notification.payload.assigned_by,
-      href: { pathname: "/panel/orders/[orderId]", params: { orderId } },
-    };
+  switch (notification.type) {
+    case "ORDER_ASSIGNED":
+      return {
+        kind: "orderAssigned",
+        orderNumber: notification.payload.order_number,
+        vehicle: notification.payload.vehicle,
+        assignedBy: notification.payload.assigned_by,
+        href: staffOrderLink(notification.payload.order_id),
+      };
+    case "ESTIMATE_DECIDED":
+      return {
+        kind: notification.payload.accepted ? "estimateAccepted" : "estimateRejected",
+        orderNumber: notification.payload.order_number,
+        vehicle: notification.payload.vehicle,
+        decidedBy: notification.payload.decided_by,
+        href: staffOrderLink(notification.payload.order_id),
+      };
+    case "LOW_STOCK":
+      return {
+        kind: "lowStock",
+        partName: notification.payload.part_name,
+        sku: notification.payload.sku,
+        quantity: notification.payload.quantity,
+        minQuantity: notification.payload.min_quantity,
+        href: null,
+      };
+    case "ORDER_STATUS_CHANGED": {
+      const { payload } = notification;
+      const href: NotificationLink = {
+        pathname: "/orders/[orderId]",
+        params: { orderId: payload.order_id },
+      };
+      if (payload.from_status === null) {
+        return {
+          kind: "orderOpened",
+          orderNumber: payload.order_number,
+          vehicle: payload.vehicle,
+          workshop: payload.workshop_name,
+          href,
+        };
+      }
+      return {
+        kind: "orderStatusChanged",
+        orderNumber: payload.order_number,
+        vehicle: payload.vehicle,
+        status: payload.to_status,
+        href,
+      };
+    }
   }
-  const href: NotificationLink = { pathname: "/orders/[orderId]", params: { orderId } };
-  if (notification.payload.from_status === null) {
-    return {
-      kind: "orderOpened",
-      orderNumber: payload.order_number,
-      vehicle: payload.vehicle,
-      workshop: notification.payload.workshop_name,
-      href,
-    };
-  }
-  return {
-    kind: "orderStatusChanged",
-    orderNumber: payload.order_number,
-    vehicle: payload.vehicle,
-    status: notification.payload.to_status,
-    href,
-  };
 }

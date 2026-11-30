@@ -8,6 +8,8 @@ from app.services.order_workflow import (
     ALLOWED_TRANSITIONS,
     available_transitions,
     can_operate,
+    is_estimate_driven,
+    is_manual_transition_allowed,
     is_transition_allowed,
     path_to,
 )
@@ -67,16 +69,26 @@ def test_available_transitions_follow_permissions() -> None:
         UserRole.MECHANIC,
         MECHANIC_ID,
         MECHANIC_ID,
-    ) == [
-        OrderStatus.DIAGNOSIS,
-        OrderStatus.WAITING_FOR_PARTS,
-        OrderStatus.IN_PROGRESS,
-        OrderStatus.CANCELLED,
-    ]
+    ) == [OrderStatus.CANCELLED]
+
     assert (
         available_transitions(OrderStatus.RECEIVED, UserRole.MECHANIC, OTHER_ID, MECHANIC_ID) == []
     )
     assert available_transitions(OrderStatus.COMPLETED, UserRole.MANAGER, OTHER_ID, None) == []
+
+
+def test_client_approval_moves_are_driven_by_estimates() -> None:
+    assert is_estimate_driven(OrderStatus.DIAGNOSIS, OrderStatus.WAITING_FOR_APPROVAL)
+    assert is_estimate_driven(OrderStatus.WAITING_FOR_APPROVAL, OrderStatus.IN_PROGRESS)
+    assert not is_estimate_driven(OrderStatus.WAITING_FOR_APPROVAL, OrderStatus.CANCELLED)
+    assert is_manual_transition_allowed(OrderStatus.WAITING_FOR_PARTS, OrderStatus.IN_PROGRESS)
+    assert not is_manual_transition_allowed(OrderStatus.DIAGNOSIS, OrderStatus.WAITING_FOR_APPROVAL)
+    assert available_transitions(
+        OrderStatus.DIAGNOSIS,
+        UserRole.MANAGER,
+        OTHER_ID,
+        None,
+    ) == [OrderStatus.CANCELLED]
 
 
 def test_shortest_paths() -> None:
@@ -100,7 +112,7 @@ def test_shortest_paths() -> None:
         (
             OrderStatus.WAITING_FOR_APPROVAL,
             "Czeka na Twoją akceptację",
-            "czeka na Twoją akceptację",
+            "Przygotowaliśmy kosztorys",
         ),
         (OrderStatus.READY, "Gotowe do odbioru", "gotowe do odbioru"),
         (OrderStatus.CANCELLED, "Anulowane", "zostało anulowane"),

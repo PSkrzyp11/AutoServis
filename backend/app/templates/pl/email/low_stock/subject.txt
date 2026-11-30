@@ -1,0 +1,1 @@
+Niski stan magazynu: {{ part_name }} – {{ workshop_name }}

@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, TypeAdapter
 
-from app.models.enums import NotificationType, OrderStatus
+from app.models.enums import NotificationType, OrderStatus, QuantityUnit
 from app.models.notification import Notification
 
 
@@ -25,6 +25,27 @@ class OrderAssignedPayload(BaseModel):
     assigned_by: str = Field(description="Full name of the person who assigned the order")
 
 
+class EstimateDecidedPayload(BaseModel):
+    order_id: uuid.UUID
+    order_number: int
+    workshop_id: uuid.UUID
+    vehicle: str = Field(description="Make, model and plate number")
+    estimate_version: int
+    accepted: bool
+    decided_by: str = Field(description="Full name of the person who recorded the decision")
+    on_behalf: bool = Field(description="Recorded by staff on behalf of the client")
+
+
+class LowStockPayload(BaseModel):
+    workshop_id: uuid.UUID
+    part_id: uuid.UUID
+    part_name: str
+    sku: str
+    unit: QuantityUnit
+    quantity: str = Field(description="Stock on hand as a decimal string")
+    min_quantity: str = Field(description="Minimum stock as a decimal string")
+
+
 class NotificationBase(BaseModel):
     id: uuid.UUID
     read_at: datetime | None
@@ -41,8 +62,21 @@ class OrderAssignedNotification(NotificationBase):
     payload: OrderAssignedPayload
 
 
+class EstimateDecidedNotification(NotificationBase):
+    type: Literal[NotificationType.ESTIMATE_DECIDED]
+    payload: EstimateDecidedPayload
+
+
+class LowStockNotification(NotificationBase):
+    type: Literal[NotificationType.LOW_STOCK]
+    payload: LowStockPayload
+
+
 NotificationRead = Annotated[
-    OrderStatusChangedNotification | OrderAssignedNotification,
+    OrderStatusChangedNotification
+    | OrderAssignedNotification
+    | EstimateDecidedNotification
+    | LowStockNotification,
     Field(discriminator="type"),
 ]
 

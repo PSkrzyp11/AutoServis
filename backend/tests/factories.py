@@ -7,7 +7,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.security import hash_password
 from app.core.text import slugify
 from app.models.bay import Bay
-from app.models.enums import BayType, IsoWeekday, UserRole
+from app.models.enums import BayType, IsoWeekday, QuantityUnit, UserRole
+from app.models.inventory import Part
 from app.models.service_type import ServiceType
 from app.models.user import User
 from app.models.vehicle import Vehicle
@@ -99,6 +100,33 @@ async def create_service_type(
     session.add(service_type)
     await session.commit()
     return service_type
+
+
+async def create_part(
+    session: AsyncSession,
+    workshop: Workshop,
+    *,
+    sku: str,
+    name: str,
+    unit_price_net: str = "100.00",
+    quantity: str = "10",
+    min_quantity: str = "0",
+    unit: QuantityUnit = QuantityUnit.PIECE,
+) -> Part:
+    part = Part(
+        workshop_id=workshop.id,
+        sku=sku,
+        name=name,
+        unit=unit,
+        unit_price_net=Decimal(unit_price_net),
+        vat_rate=Decimal(23),
+        quantity=Decimal(quantity),
+        min_quantity=Decimal(min_quantity),
+        is_active=True,
+    )
+    session.add(part)
+    await session.commit()
+    return part
 
 
 async def create_vehicle(

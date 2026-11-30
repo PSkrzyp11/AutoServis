@@ -1,17 +1,26 @@
 import uuid
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.email import EmailTemplate
 from app.core.errors import NotFoundError
 from app.core.time import utc_now
-from app.models.enums import NotificationType, OrderStatus
+from app.models.enums import EstimateStatus, NotificationType, OrderStatus
+from app.models.estimate import Estimate
+from app.models.inventory import Part
 from app.models.notification import Notification
 from app.models.service_order import ServiceOrder
 from app.models.user import User
+from app.models.workshop import Workshop
 from app.repositories.notification_repository import NotificationRepository
-from app.schemas.notification import OrderAssignedPayload, OrderStatusChangedPayload
+from app.schemas.inventory import serialize_quantity
+from app.schemas.notification import (
+    EstimateDecidedPayload,
+    LowStockPayload,
+    OrderAssignedPayload,
+    OrderStatusChangedPayload,
+)
 from app.schemas.pagination import PageParams
 from app.services.order_notifications import build_order_email_context, describe_vehicle
 from app.services.order_workflow import CLIENT_EMAIL_STATUSES
@@ -61,6 +70,56 @@ class NotificationService:
             assigned_by=actor.full_name,
         )
         self._stage(mechanic_id, NotificationType.ORDER_ASSIGNED, payload.model_dump(mode="json"))
+
+    def stage_estimate_decided(
+        self,
+        order: ServiceOrder,
+        estimate: Estimate,
+        actor: User,
+        recipient_ids: Iterable[uuid.UUID],
+    ) -> None:
+        payload = EstimateDecidedPayload(
+            order_id=order.id,
+            order_number=order.number,
+            workshop_id=order.workshop_id,
+            vehicle=describe_vehicle(order),
+            estimate_version=estimate.version,
+            accepted=estimate.status is EstimateStatus.ACCEPTED,
+            decided_by=actor.full_name,
+            on_behalf=estimate.decided_on_behalf,
+        )
+        for recipient_id in recipient_ids:
+            self._stage(
+                recipient_id,
+                NotificationType.ESTIMATE_DECIDED,
+                payload.model_dump(mode="json"),
+            )
+
+    def stage_low_stock(self, workshop: Workshop, part: Part, managers: Iterable[User]) -> None:
+        payload = LowStockPayload(
+            workshop_id=workshop.id,
+            part_id=part.id,
+            part_name=part.name,
+            sku=part.sku,
+            unit=part.unit,
+            quantity=serialize_quantity(part.quantity),
+            min_quantity=serialize_quantity(part.min_quantity),
+        )
+        for manager in managers:
+            self._stage(manager.id, NotificationType.LOW_STOCK, payload.model_dump(mode="json"))
+            self._outbox.add_email(
+                EmailTemplate.LOW_STOCK,
+                manager.email,
+                {
+                    "full_name": manager.full_name,
+                    "workshop_name": workshop.name,
+                    "part_name": part.name,
+                    "sku": part.sku,
+                    "unit": part.unit.value,
+                    "quantity": serialize_quantity(part.quantity),
+                    "min_quantity": serialize_quantity(part.min_quantity),
+                },
+            )
 
     async def list_for_user(
         self,

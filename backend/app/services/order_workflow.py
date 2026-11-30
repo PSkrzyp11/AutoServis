@@ -21,7 +21,15 @@ ALLOWED_TRANSITIONS: dict[OrderStatus, frozenset[OrderStatus]] = {
     OrderStatus.CANCELLED: frozenset(),
 }
 
-STATUSES_REQUIRING_DIAGNOSIS = frozenset({OrderStatus.WAITING_FOR_APPROVAL})
+ESTIMATE_DRIVEN_TRANSITIONS: frozenset[tuple[OrderStatus, OrderStatus]] = frozenset(
+    {
+        (OrderStatus.DIAGNOSIS, OrderStatus.WAITING_FOR_APPROVAL),
+        (OrderStatus.WAITING_FOR_APPROVAL, OrderStatus.DIAGNOSIS),
+        (OrderStatus.WAITING_FOR_APPROVAL, OrderStatus.WAITING_FOR_PARTS),
+        (OrderStatus.WAITING_FOR_APPROVAL, OrderStatus.IN_PROGRESS),
+    }
+)
+ESTIMATE_DRAFT_STATUSES = frozenset({OrderStatus.RECEIVED, OrderStatus.DIAGNOSIS})
 ROLES_OPERATING_ANY_ORDER = frozenset({UserRole.MANAGER, UserRole.ADMIN})
 CLIENT_EMAIL_STATUSES = frozenset(
     {OrderStatus.WAITING_FOR_APPROVAL, OrderStatus.READY, OrderStatus.CANCELLED}
@@ -30,6 +38,14 @@ CLIENT_EMAIL_STATUSES = frozenset(
 
 def is_transition_allowed(current: OrderStatus, target: OrderStatus) -> bool:
     return target in ALLOWED_TRANSITIONS[current]
+
+
+def is_estimate_driven(current: OrderStatus, target: OrderStatus) -> bool:
+    return (current, target) in ESTIMATE_DRIVEN_TRANSITIONS
+
+
+def is_manual_transition_allowed(current: OrderStatus, target: OrderStatus) -> bool:
+    return is_transition_allowed(current, target) and not is_estimate_driven(current, target)
 
 
 def is_closed(status: OrderStatus) -> bool:
@@ -50,7 +66,7 @@ def available_transitions(
 ) -> list[OrderStatus]:
     if not can_operate(role, user_id, mechanic_id):
         return []
-    return [target for target in OrderStatus if target in ALLOWED_TRANSITIONS[status]]
+    return [target for target in OrderStatus if is_manual_transition_allowed(status, target)]
 
 
 def path_to(target: OrderStatus, start: OrderStatus = OrderStatus.RECEIVED) -> list[OrderStatus]:

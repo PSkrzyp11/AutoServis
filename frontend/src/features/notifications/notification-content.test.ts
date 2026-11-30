@@ -64,4 +64,54 @@ describe("describeNotification", () => {
       href: { pathname: "/panel/orders/[orderId]", params: { orderId: "order-2" } },
     });
   });
+
+  it("describes estimate decisions for the workshop", () => {
+    const notification = {
+      ...BASE,
+      type: "ESTIMATE_DECIDED",
+      payload: {
+        order_id: "order-3",
+        order_number: 19,
+        workshop_id: "workshop-1",
+        vehicle: "Kia Ceed, WN4521A",
+        estimate_version: 2,
+        accepted: false,
+        decided_by: "Agnieszka Krawczyk",
+        on_behalf: false,
+      },
+    } satisfies AppNotification;
+
+    expect(describeNotification(notification)).toEqual({
+      kind: "estimateRejected",
+      orderNumber: 19,
+      vehicle: "Kia Ceed, WN4521A",
+      decidedBy: "Agnieszka Krawczyk",
+      href: { pathname: "/panel/orders/[orderId]", params: { orderId: "order-3" } },
+    });
+  });
+
+  it("describes low stock alerts without a link", () => {
+    const notification = {
+      ...BASE,
+      type: "LOW_STOCK",
+      payload: {
+        workshop_id: "workshop-1",
+        part_id: "part-1",
+        part_name: "Klocki hamulcowe przód",
+        sku: "KLOCKI-PRZOD",
+        unit: "SET",
+        quantity: "1.00",
+        min_quantity: "4.00",
+      },
+    } satisfies AppNotification;
+
+    expect(describeNotification(notification)).toEqual({
+      kind: "lowStock",
+      partName: "Klocki hamulcowe przód",
+      sku: "KLOCKI-PRZOD",
+      quantity: "1.00",
+      minQuantity: "4.00",
+      href: null,
+    });
+  });
 });

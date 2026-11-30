@@ -1,0 +1,3 @@
+{% macro unit_label(unit) -%}
+{{ {"PIECE": "szt.", "SET": "kpl.", "LITER": "l", "HOUR": "godz."}[unit] }}
+{%- endmacro %}
