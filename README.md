@@ -4,7 +4,7 @@ AutoServis is a web platform that connects car owners with car repair workshops.
 
 The user interface is in Polish because the target users are Polish clients and workshops. Everything aimed at developers (code, API, documentation, commits) is in English.
 
-> Status: **Stage 4 of 8 completed** — public workshop search, client vehicles, online booking, a daily workshop calendar, service orders on a live Kanban board, client order tracking and in-app notifications.
+> Status: **Stage 5 of 8 completed** — public workshop search, client vehicles, online booking, a daily workshop calendar, service orders on a live Kanban board, repair estimates with client approval, workshop inventory, an order chat with photos and in-app notifications.
 
 ## Features
 
@@ -12,9 +12,9 @@ The user interface is in Polish because the target users are Polish clients and 
 | --- | --- |
 | Everyone | Search workshops by city and name (`/warsztaty`), see opening hours, upcoming closures and the price list |
 | Client | Register, sign in, manage profile and vehicles (`/pojazdy`) with VIN and plate validation |
-| Client | Follow repair orders (`/zlecenia`) with a progress bar, the diagnosis and the status history; get live notifications under the bell icon and emails for key status changes |
+| Client | Follow repair orders (`/zlecenia`) with a progress bar, the diagnosis and the status history, accept or reject repair estimates and talk to the workshop with photos; get live notifications under the bell icon and emails for key status changes |
 | Client | Book a visit (`/warsztaty/[slug]/rezerwacja`): pick a service, vehicle, day and free time slot; see upcoming and past visits and cancel them up to 12 hours ahead (`/wizyty`) |
-| Mechanic | Order board (`/panel/zlecenia`) with drag and drop, keyboard support and live updates, order details with diagnosis, status notes and history; daily workshop calendar (`/panel/kalendarz`) with appointments per bay, vehicle check-in and no-show marking; read-only workshop data, opening hours, bays, services and team |
+| Mechanic | Order board (`/panel/zlecenia`) with drag and drop, keyboard support and live updates, order details with diagnosis, estimates built from the inventory, a chat with the client and photos, status notes and history; inventory (`/panel/magazyn`); daily workshop calendar (`/panel/kalendarz`) with appointments per bay, vehicle check-in and no-show marking; read-only workshop data, opening hours, bays, services and team |
 | Manager | Everything a mechanic sees plus moving any order, assigning mechanics, cancelling appointments and editing workshop data, opening hours, closures, bays and the price list with a required bay type per service |
 | Administrator | Manage users and roles (`/admin/uzytkownicy`), create and deactivate workshops and assign staff (`/admin/warsztaty`) |
 
@@ -221,6 +221,8 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 - The ARQ worker opens the file with Pillow, rejects anything that is not a JPEG, PNG or WebP image or has too many pixels, applies the camera orientation and rebuilds the pixels without any metadata, so GPS coordinates and camera details never reach other users. It stores a WebP image (up to 2048 px) and a thumbnail (480 px), deletes the original and notifies both sides through the realtime channel.
 - Messages list newest pages first with a cursor (`before`) and return short lived signed download links. An hourly job removes uploads that were never sent.
 - A new message creates at most one unread notification per order for the other side: the client, or the assigned mechanic, or the managers when nobody is assigned. Reading the chat marks those notifications as read.
+- In both order views the chat loads the newest messages first with a button for older ones, groups them by day in the Warsaw time zone and scrolls to the newest message. The composer accepts up to 5 photos with previews, rejects other file types and files over 10 MB before upload and shows the upload progress; Ctrl+Enter sends.
+- Thumbnails open in an accessible dialog with the full photo. While photos are processed the chat refreshes every few seconds, and signed links are renewed every 10 minutes before they expire. The `chat.changed` event updates an open chat at once, and an open chat marks new messages as read.
 
 ### Realtime updates
 
@@ -253,7 +255,7 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 2. ✅ Workshops, vehicles, service bays and demo seed data
 3. ✅ Bookings and calendar with database-level double booking protection
 4. ✅ Repair orders, state machine, Kanban board, WebSockets, notifications
-5. 🚧 Cost estimates, inventory, chat with photo attachments (estimates, inventory and chat backend done)
+5. ✅ Cost estimates, inventory, chat with photo attachments
 6. PDF invoices, Stripe payments, background emails
 7. AI diagnostic assistant and workshop manager dashboard
 8. End-to-end tests, UI polish, monitoring and deployment

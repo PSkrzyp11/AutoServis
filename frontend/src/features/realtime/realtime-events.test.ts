@@ -61,6 +61,12 @@ describe("queryKeysForEvent", () => {
       ["my-appointments"],
     ]);
   });
+
+  it("refreshes the conversation after a chat change", () => {
+    expect(
+      queryKeysForEvent({ type: "chat.changed", entity_id: "order-1", workshop_id: "workshop-1" }),
+    ).toEqual([["chat"]]);
+  });
 });
 
 describe("connection helpers", () => {
