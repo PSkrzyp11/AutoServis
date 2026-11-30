@@ -9,6 +9,7 @@ import { StatusMessage } from "@/components/status-message";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCurrentUser } from "@/features/auth/api";
+import { BillingProfileCard } from "@/features/invoices/components/billing-profile-card";
 import { useUpdateProfile } from "@/features/users/api";
 import { RoleBadge } from "@/features/users/components/role-badge";
 import { createProfileSchema, type ProfileFormValues } from "@/features/users/schemas";
@@ -107,6 +108,7 @@ export function AccountView() {
           <ProfileForm user={user} />
         </CardContent>
       </Card>
+      {user.role === "CLIENT" ? <BillingProfileCard /> : null}
     </div>
   );
 }

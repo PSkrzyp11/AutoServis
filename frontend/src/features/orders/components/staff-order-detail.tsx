@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { useCurrentUser } from "@/features/auth/api";
 import { ChatPanel } from "@/features/chat/components/chat-panel";
 import { StaffEstimateSection } from "@/features/estimates/components/staff-estimate-section";
+import { StaffInvoiceCard } from "@/features/invoices/components/staff-invoice-card";
 import {
   useAssignMechanic,
   useChangeOrderStatus,
@@ -37,6 +38,7 @@ import { formatDateTime, formatTimeOfDay } from "@/lib/format";
 const DIAGNOSIS_MAX_LENGTH = 5000;
 const NOTE_MAX_LENGTH = 500;
 const UNASSIGNED_VALUE = "";
+const COMPLETED_STATUS = "COMPLETED" satisfies OrderStatus;
 
 function OrderInfo({ order }: { order: StaffOrderDetail }) {
   const t = useTranslations("orderDetail");
@@ -175,6 +177,7 @@ function StatusActions({
   const [note, setNote] = useState("");
   const forwardTargets = order.allowed_transitions.filter((status) => status !== "CANCELLED");
   const canCancel = order.allowed_transitions.includes("CANCELLED");
+  const unpaidInvoice = order.invoice?.status === "ISSUED" ? order.invoice : null;
 
   const move = (status: OrderStatus) =>
     changeStatus.mutate(
@@ -220,16 +223,32 @@ function StatusActions({
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {forwardTargets.map((status) => (
-              <Button
-                key={status}
-                size="sm"
-                disabled={changeStatus.isPending}
-                onClick={() => move(status)}
-              >
-                {t("orderDetail.moveTo", { status: t(`orderStatus.${status}`) })}
-              </Button>
-            ))}
+            {forwardTargets.map((status) =>
+              status === COMPLETED_STATUS && unpaidInvoice ? (
+                <ConfirmButton
+                  key={status}
+                  label={t("orderDetail.moveTo", { status: t(`orderStatus.${status}`) })}
+                  question={t("orderDetail.completeUnpaidQuestion", {
+                    number: unpaidInvoice.number,
+                  })}
+                  confirmLabel={t("orderDetail.completeAnyway")}
+                  dismissLabel={t("orderDetail.notYet")}
+                  triggerVariant="default"
+                  confirmVariant="default"
+                  disabled={changeStatus.isPending}
+                  onConfirm={() => move(status)}
+                />
+              ) : (
+                <Button
+                  key={status}
+                  size="sm"
+                  disabled={changeStatus.isPending}
+                  onClick={() => move(status)}
+                >
+                  {t("orderDetail.moveTo", { status: t(`orderStatus.${status}`) })}
+                </Button>
+              ),
+            )}
             {canCancel ? (
               <ConfirmButton
                 label={t("orderDetail.cancelOrder")}
@@ -242,6 +261,12 @@ function StatusActions({
             ) : null}
           </div>
         </>
+      ) : null}
+      {editable && unpaidInvoice && forwardTargets.includes(COMPLETED_STATUS) ? (
+        <StatusMessage
+          tone="info"
+          message={t("orderDetail.unpaidInvoice", { number: unpaidInvoice.number })}
+        />
       ) : null}
       {editable && isEstimateDrivenStatus(order.status) ? (
         <StatusMessage tone="info" message={t(`orderDetail.estimateDriven.${order.status}`)} />
@@ -362,6 +387,7 @@ export function StaffOrderDetailView() {
                 canOperate={canOperateOrder(order.data, user)}
                 canManage={canManage}
               />
+              <StaffInvoiceCard order={order.data} workshopId={workshop.id} canManage={canManage} />
               <ChatPanel
                 target={{ kind: "staff", workshopId: workshop.id, orderId: order.data.id }}
                 description={t("chat.staffDescription")}
