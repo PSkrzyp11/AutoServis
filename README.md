@@ -4,7 +4,7 @@ AutoServis is a web platform that connects car owners with car repair workshops.
 
 The user interface is in Polish because the target users are Polish clients and workshops. Everything aimed at developers (code, API, documentation, commits) is in English.
 
-> Status: **Stage 5 of 8 completed** — public workshop search, client vehicles, online booking, a daily workshop calendar, service orders on a live Kanban board, repair estimates with client approval, workshop inventory, an order chat with photos and in-app notifications.
+> Status: **Stage 6 of 8 completed** — public workshop search, client vehicles, online booking, a daily workshop calendar, service orders on a live Kanban board, repair estimates with client approval, workshop inventory, an order chat with photos, PDF invoices with payments recorded by the workshop and in-app notifications.
 
 ## Features
 
@@ -12,10 +12,10 @@ The user interface is in Polish because the target users are Polish clients and 
 | --- | --- |
 | Everyone | Search workshops by city and name (`/warsztaty`), see opening hours, upcoming closures and the price list |
 | Client | Register, sign in, manage profile and vehicles (`/pojazdy`) with VIN and plate validation |
-| Client | Follow repair orders (`/zlecenia`) with a progress bar, the diagnosis and the status history, accept or reject repair estimates and talk to the workshop with photos; get live notifications under the bell icon and emails for key status changes |
+| Client | Follow repair orders (`/zlecenia`) with a progress bar, the diagnosis and the status history, accept or reject repair estimates, talk to the workshop with photos, see and download invoices and keep billing details for company invoices in the account; get live notifications under the bell icon and emails for key status changes |
 | Client | Book a visit (`/warsztaty/[slug]/rezerwacja`): pick a service, vehicle, day and free time slot; see upcoming and past visits and cancel them up to 12 hours ahead (`/wizyty`) |
 | Mechanic | Order board (`/panel/zlecenia`) with drag and drop, keyboard support and live updates, order details with diagnosis, estimates built from the inventory, a chat with the client and photos, status notes and history; inventory (`/panel/magazyn`); daily workshop calendar (`/panel/kalendarz`) with appointments per bay, vehicle check-in and no-show marking; read-only workshop data, opening hours, bays, services and team |
-| Manager | Everything a mechanic sees plus moving any order, assigning mechanics, cancelling appointments and editing workshop data, opening hours, closures, bays and the price list with a required bay type per service |
+| Manager | Everything a mechanic sees plus issuing invoices early, recording payments, the invoice list (`/panel/faktury`), moving any order, assigning mechanics, cancelling appointments and editing workshop data, opening hours, closures, bays and the price list with a required bay type per service |
 | Administrator | Manage users and roles (`/admin/uzytkownicy`), create and deactivate workshops and assign staff (`/admin/warsztaty`) |
 
 ## Tech stack
@@ -232,6 +232,7 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 - Numbers follow `FV/YYYY/MM/NNNN` per workshop and month without gaps: the counter row is incremented with `INSERT ... ON CONFLICT DO UPDATE ... RETURNING` inside the issuing transaction, so parallel invoices wait for each other and a rolled back invoice does not burn a number. A test takes numbers from three transactions at once.
 - The ARQ worker renders the PDF from a Jinja template with WeasyPrint, stores it in object storage and emails it to the client as an attachment. Download links are short lived and signed; when a document is missing the API answers `INVOICE_PDF_NOT_READY` and queues it again.
 - Payments are taken at the workshop: a manager records cash, card or transfer, which emails a confirmation. A daily job sends one reminder for invoices unpaid after three days.
+- In the app, clients see the invoice in their order with the items, the VAT summary and a PDF download, and keep billing details in their account. Staff see the invoice card in the order with the PDF, managers issue invoices early and record payments, and the workshop invoice list filters by status and searches by number or buyer. Completing an order with an unpaid invoice shows a warning and asks for confirmation.
 - Out of scope for this portfolio project: online payments, corrective invoices and the national e-invoicing system KSeF.
 
 ### Realtime updates
@@ -266,6 +267,6 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 3. ✅ Bookings and calendar with database-level double booking protection
 4. ✅ Repair orders, state machine, Kanban board, WebSockets, notifications
 5. ✅ Cost estimates, inventory, chat with photo attachments
-6. 🚧 PDF invoices, payments recorded by the workshop, background emails (backend done)
+6. ✅ PDF invoices, payments recorded by the workshop, background emails
 7. AI diagnostic assistant and workshop manager dashboard
 8. End-to-end tests, UI polish, monitoring and deployment
