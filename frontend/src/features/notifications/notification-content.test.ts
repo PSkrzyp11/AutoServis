@@ -90,7 +90,7 @@ describe("describeNotification", () => {
     });
   });
 
-  it("describes low stock alerts without a link", () => {
+  it("links low stock alerts to the inventory", () => {
     const notification = {
       ...BASE,
       type: "LOW_STOCK",
@@ -112,6 +112,34 @@ describe("describeNotification", () => {
       quantity: "1.00",
       minQuantity: "4.00",
       href: { pathname: "/panel/inventory", query: { search: "KLOCKI-PRZOD" } },
+    });
+  });
+
+  it("links new messages to the chat of the right side", () => {
+    const message = (forStaff: boolean) =>
+      ({
+        ...BASE,
+        type: "ORDER_MESSAGE",
+        payload: {
+          order_id: "order-5",
+          order_number: 21,
+          workshop_id: "workshop-1",
+          vehicle: "Skoda Octavia, KR4F21C",
+          author: "Ewa Grabowska",
+          for_staff: forStaff,
+        },
+      }) satisfies AppNotification;
+
+    expect(describeNotification(message(true))).toEqual({
+      kind: "orderMessage",
+      orderNumber: 21,
+      vehicle: "Skoda Octavia, KR4F21C",
+      author: "Ewa Grabowska",
+      href: { pathname: "/panel/orders/[orderId]", params: { orderId: "order-5" } },
+    });
+    expect(describeNotification(message(false)).href).toEqual({
+      pathname: "/orders/[orderId]",
+      params: { orderId: "order-5" },
     });
   });
 });

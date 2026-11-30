@@ -47,6 +47,7 @@ class NotificationType(StrEnum):
     ORDER_ASSIGNED = "ORDER_ASSIGNED"
     ESTIMATE_DECIDED = "ESTIMATE_DECIDED"
     LOW_STOCK = "LOW_STOCK"
+    ORDER_MESSAGE = "ORDER_MESSAGE"
 
 
 class QuantityUnit(StrEnum):
@@ -93,3 +94,16 @@ class IsoWeekday(IntEnum):
     FRIDAY = 5
     SATURDAY = 6
     SUNDAY = 7
+
+
+class AttachmentStatus(StrEnum):
+    PENDING_UPLOAD = "PENDING_UPLOAD"
+    PROCESSING = "PROCESSING"
+    READY = "READY"
+    FAILED = "FAILED"
+
+
+class AttachmentContentType(StrEnum):
+    JPEG = "image/jpeg"
+    PNG = "image/png"
+    WEBP = "image/webp"

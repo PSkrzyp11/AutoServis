@@ -6,7 +6,14 @@ import structlog
 from fastapi import Depends, Query, Request, WebSocket
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from app.core.dependencies import OutboxDep, RedisDep, SessionDep, SettingsDep, TaskQueueDep
+from app.core.dependencies import (
+    OutboxDep,
+    RedisDep,
+    SessionDep,
+    SettingsDep,
+    StorageDep,
+    TaskQueueDep,
+)
 from app.core.errors import ErrorCode, ForbiddenError, UnauthorizedError
 from app.core.rate_limit import RateLimiter, RateLimitRule
 from app.models.enums import UserRole
@@ -15,6 +22,7 @@ from app.models.workshop import Workshop
 from app.schemas.pagination import PageParams
 from app.services.appointment_service import AppointmentService
 from app.services.auth_service import AuthService
+from app.services.chat_service import ChatService
 from app.services.estimate_service import EstimateService
 from app.services.inventory_service import InventoryService
 from app.services.notification_service import NotificationService
@@ -107,6 +115,15 @@ def get_estimate_service(
     return EstimateService(session, settings, outbox)
 
 
+def get_chat_service(
+    session: SessionDep,
+    settings: SettingsDep,
+    storage: StorageDep,
+    outbox: OutboxDep,
+) -> ChatService:
+    return ChatService(session, settings, storage, outbox)
+
+
 def get_notification_service(session: SessionDep, outbox: OutboxDep) -> NotificationService:
     return NotificationService(session, outbox)
 
@@ -146,6 +163,7 @@ AppointmentServiceDep = Annotated[AppointmentService, Depends(get_appointment_se
 OrderServiceDep = Annotated[OrderService, Depends(get_order_service)]
 InventoryServiceDep = Annotated[InventoryService, Depends(get_inventory_service)]
 EstimateServiceDep = Annotated[EstimateService, Depends(get_estimate_service)]
+ChatServiceDep = Annotated[ChatService, Depends(get_chat_service)]
 NotificationServiceDep = Annotated[NotificationService, Depends(get_notification_service)]
 RealtimeServiceDep = Annotated[RealtimeService, Depends(get_realtime_service)]
 RealtimeGatewayDep = Annotated[RealtimeGateway, Depends(get_realtime_gateway)]

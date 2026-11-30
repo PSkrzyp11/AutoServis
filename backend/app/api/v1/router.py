@@ -6,12 +6,14 @@ from app.api.v1 import (
     appointments,
     auth,
     notifications,
+    order_chat,
     orders,
     realtime,
     users,
     vehicles,
     workshop_appointments,
     workshop_estimates,
+    workshop_order_chat,
     workshop_orders,
     workshop_parts,
     workshop_resources,
@@ -28,7 +30,9 @@ api_router.include_router(appointments.router)
 api_router.include_router(workshop_orders.router)
 api_router.include_router(workshop_estimates.router)
 api_router.include_router(workshop_parts.router)
+api_router.include_router(workshop_order_chat.router)
 api_router.include_router(orders.router)
+api_router.include_router(order_chat.router)
 api_router.include_router(notifications.router)
 api_router.include_router(realtime.router)
 api_router.include_router(vehicles.router)

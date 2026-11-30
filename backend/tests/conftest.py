@@ -15,9 +15,15 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 from sqlalchemy.pool import NullPool
 
 from app.core.config import Environment, Settings, get_settings
-from app.core.dependencies import get_event_publisher, get_redis, get_session, get_task_queue
+from app.core.dependencies import (
+    get_event_publisher,
+    get_redis,
+    get_session,
+    get_storage,
+    get_task_queue,
+)
 from app.main import create_app
-from tests.fakes import FakeEventPublisher, FakeTaskQueue
+from tests.fakes import FakeEventPublisher, FakeObjectStorage, FakeTaskQueue
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_TEST_DATABASE_URL = (
@@ -27,6 +33,8 @@ DEFAULT_TEST_REDIS_URL = "redis://localhost:6379/15"
 TEST_JWT_SECRET = "test-jwt-secret-key-that-is-longer-than-32-characters"
 TEST_PASSWORD_RESET_URL = "http://localhost:3000/nowe-haslo"
 TEST_BASE_URL = "http://testserver"
+TEST_S3_ACCESS_KEY_ID = "test-access-key"
+TEST_S3_SECRET = "test-storage-secret-key"
 
 
 async def recreate_public_schema(database_url: str) -> None:
@@ -47,6 +55,9 @@ def settings() -> Settings:
         frontend_password_reset_url=TEST_PASSWORD_RESET_URL,
         cookie_secure=False,
         sentry_dsn=None,
+        s3_endpoint_url=os.environ.get("S3_ENDPOINT_URL", "http://localhost:8333"),
+        s3_access_key_id=os.environ.get("S3_ACCESS_KEY_ID", TEST_S3_ACCESS_KEY_ID),
+        s3_secret_access_key=SecretStr(os.environ.get("S3_SECRET_ACCESS_KEY", TEST_S3_SECRET)),
     )
 
 
@@ -101,12 +112,19 @@ def event_publisher() -> FakeEventPublisher:
 
 
 @pytest.fixture
+def storage() -> FakeObjectStorage:
+    return FakeObjectStorage()
+
+
+@pytest.fixture
 def app(
+    *,
     settings: Settings,
     db_session: AsyncSession,
     redis: Redis,
     task_queue: FakeTaskQueue,
     event_publisher: FakeEventPublisher,
+    storage: FakeObjectStorage,
 ) -> FastAPI:
     application = create_app(settings)
     application.dependency_overrides[get_settings] = lambda: settings
@@ -114,6 +132,7 @@ def app(
     application.dependency_overrides[get_redis] = lambda: redis
     application.dependency_overrides[get_task_queue] = lambda: task_queue
     application.dependency_overrides[get_event_publisher] = lambda: event_publisher
+    application.dependency_overrides[get_storage] = lambda: storage
     return application
 
 

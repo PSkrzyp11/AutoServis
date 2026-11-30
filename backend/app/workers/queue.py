@@ -1,3 +1,4 @@
+import uuid
 from enum import StrEnum
 from typing import Protocol
 
@@ -9,6 +10,11 @@ from app.core.email import EmailTemplate
 class TaskName(StrEnum):
     SEND_PASSWORD_RESET_EMAIL = "send_password_reset_email"
     SEND_EMAIL = "send_email"
+    PROCESS_ATTACHMENT = "process_attachment"
+
+
+def attachment_job_id(attachment_id: uuid.UUID) -> str:
+    return f"{TaskName.PROCESS_ATTACHMENT.value}:{attachment_id}"
 
 
 class TaskQueue(Protocol):
@@ -27,6 +33,8 @@ class TaskQueue(Protocol):
         recipient: str,
         context: dict[str, str],
     ) -> None: ...
+
+    async def enqueue_attachment_processing(self, attachment_id: uuid.UUID) -> None: ...
 
 
 class ArqTaskQueue:
@@ -59,4 +67,11 @@ class ArqTaskQueue:
             template=template.value,
             recipient=recipient,
             context=context,
+        )
+
+    async def enqueue_attachment_processing(self, attachment_id: uuid.UUID) -> None:
+        await self._pool.enqueue_job(
+            TaskName.PROCESS_ATTACHMENT.value,
+            attachment_id=str(attachment_id),
+            _job_id=attachment_job_id(attachment_id),
         )

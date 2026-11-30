@@ -1,5 +1,5 @@
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 
 from arq import create_pool
 from arq.connections import RedisSettings
@@ -14,6 +14,7 @@ from app.core.logging import configure_logging, get_logger
 from app.core.middleware import RequestContextMiddleware
 from app.core.redis import create_redis
 from app.core.sentry import configure_sentry
+from app.core.storage import open_s3_storage
 from app.ws.hub import RealtimeHub
 from app.ws.manager import ConnectionManager
 
@@ -43,6 +44,10 @@ OPENAPI_TAGS = [
         "description": "Repair estimates prepared by staff and decided by clients",
     },
     {"name": "inventory", "description": "Parts in stock and stock movements of a workshop"},
+    {
+        "name": "chat",
+        "description": "Messages with photos between the client and the workshop about an order",
+    },
     {"name": "notifications", "description": "In-app notifications of the signed in user"},
     {"name": "realtime", "description": "Tickets for the realtime WebSocket connection"},
     {"name": "admin", "description": "Platform administration, available to ADMIN only"},
@@ -58,11 +63,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     engine = create_engine(settings)
     redis = create_redis(settings)
     arq_pool = await create_pool(RedisSettings.from_dsn(settings.redis_url))
+    storage_stack = AsyncExitStack()
 
     app.state.engine = engine
     app.state.session_factory = create_session_factory(engine)
     app.state.redis = redis
     app.state.arq_pool = arq_pool
+    app.state.storage = await open_s3_storage(settings, storage_stack)
     realtime_hub = RealtimeHub(redis, app.state.realtime_manager)
     await realtime_hub.start()
     logger.info("application_started", environment=settings.app_env.value)
@@ -70,6 +77,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         yield
     finally:
         await realtime_hub.stop()
+        await storage_stack.aclose()
         await arq_pool.aclose()
         await redis.aclose()
         await engine.dispose()

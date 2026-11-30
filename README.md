@@ -24,9 +24,10 @@ The user interface is in Polish because the target users are Polish clients and 
 | --- | --- |
 | Frontend | Next.js 16 (App Router, React Server Components, Cache Components), TypeScript, next-intl, TanStack Query, Zustand, Tailwind CSS, shadcn/ui, React Hook Form, Zod, openapi-fetch |
 | Backend | Python 3.12, FastAPI, SQLAlchemy 2 (async), Alembic, Pydantic v2, ARQ, structlog |
-| Data | PostgreSQL 16, Redis 7, S3 compatible object storage (added in stage 5) |
+| Data | PostgreSQL 16, Redis 7, SeaweedFS as S3 compatible object storage |
 | Quality | Ruff, mypy (strict), pytest, ESLint, Prettier, Vitest, Testing Library, GitHub Actions |
 | Local tooling | Docker Compose, uv, pnpm, Mailpit |
+| Images | Pillow (metadata removal, WebP conversion, thumbnails), aiobotocore |
 
 ## Getting started
 
@@ -38,7 +39,7 @@ cd AutoServis
 cp .env.example .env
 ```
 
-Set `JWT_SECRET_KEY` in `.env` to a random string of at least 32 characters, then start the stack:
+Set `JWT_SECRET_KEY` in `.env` to a random string of at least 32 characters and `S3_SECRET_ACCESS_KEY` to a random string of at least 16 characters, then start the stack:
 
 ```bash
 docker compose up --build
@@ -50,8 +51,9 @@ docker compose up --build
 | API documentation (Swagger UI) | http://localhost:8000/docs |
 | Readiness probe | http://localhost:8000/health/ready |
 | Mailpit (captured emails) | http://localhost:8025 |
+| Object storage (S3 API) | http://localhost:8333 |
 
-Database migrations run automatically through the `migrate` service before the API starts.
+The `migrate` service applies database migrations and prepares the photo bucket (`python -m app.cli init-storage`) before the API and the worker start.
 
 Create an administrator account:
 
@@ -120,6 +122,9 @@ flowchart LR
     API -->|enqueue jobs| Redis
     Worker[ARQ worker] -->|consume jobs| Redis
     Worker --> Mailpit[SMTP / Mailpit]
+    Browser -->|"signed photo upload"| Storage[(SeaweedFS S3)]
+    API -->|"sign links, check uploads"| Storage
+    Worker -->|"clean and resize photos"| Storage
     API -->|publish events| Redis
     Redis -->|pub/sub| API
     Browser <-->|WebSocket| API
@@ -208,11 +213,20 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 - In the staff order view the estimate editor searches the workshop inventory, adds labor at the workshop hourly rate (set in the workshop tab), warns when a part is missing from stock and previews the totals with the same per line rounding as the server, using `BigInt` grosze instead of floating point numbers. Unsaved changes trigger a warning before leaving the page.
 - Clients see the pending estimate in their order with every item and the totals, accept it after a confirmation or reject it with an optional reason. Older versions stay available in a collapsible history.
 - The inventory tab (`/panel/magazyn`) lists parts with search, a below minimum filter, sorting and paging. Managers add and edit parts, record deliveries and corrections and see the movement history with links to orders. Low stock notifications open the inventory filtered to the part.
+### Order chat with photos
+
+- Every order has a conversation between the client and the workshop (`/api/v1/orders/{id}/chat` for the client, `/api/v1/workshops/{id}/orders/{id}/chat` for staff). Every member of the workshop can write. Messages cannot be edited or deleted, so the chat stays a record of what was agreed, and closed orders keep a read-only chat.
+- Photos never pass through the API. The browser asks for an upload form, the API stores a pending attachment and returns an S3 presigned POST valid for 5 minutes that only accepts the declared image type and at most 10 MB, and the browser posts the file straight to storage. The bucket allows browser uploads only from the frontend origin (CORS).
+- When the message is sent, the API checks that each photo really exists in storage, belongs to the author and was not sent before (rows are locked), then queues processing after the commit.
+- The ARQ worker opens the file with Pillow, rejects anything that is not a JPEG, PNG or WebP image or has too many pixels, applies the camera orientation and rebuilds the pixels without any metadata, so GPS coordinates and camera details never reach other users. It stores a WebP image (up to 2048 px) and a thumbnail (480 px), deletes the original and notifies both sides through the realtime channel.
+- Messages list newest pages first with a cursor (`before`) and return short lived signed download links. An hourly job removes uploads that were never sent.
+- A new message creates at most one unread notification per order for the other side: the client, or the assigned mechanic, or the managers when nobody is assigned. Reading the chat marks those notifications as read.
+
 ### Realtime updates
 
 - The browser asks `POST /api/v1/realtime/tickets` for a one-time ticket (stored hashed in Redis for 30 seconds) and opens `ws://.../api/v1/realtime/socket?ticket=...`. The access token never appears in a URL, and the `Origin` header is checked against an allow list.
 - A ticket lists the channels the user may listen to: their own notification channel and the channels of workshops they work in.
-- Services publish small events (`order.changed`, `appointment.changed`, `notification.created`) to Redis only after the database transaction commits, through an outbox collected during the request. Clients react by reloading data through the REST API.
+- Services publish small events (`order.changed`, `appointment.changed`, `notification.created`, `chat.changed`) to Redis only after the database transaction commits, through an outbox collected during the request. Clients react by reloading data through the REST API.
 - Every API process subscribes to `realtime:*` in Redis and forwards messages to its own WebSocket connections, so events reach users connected to any process.
 - The frontend keeps one connection per signed in user. Each event invalidates the matching TanStack Query caches, reconnects use exponential backoff (1 s up to 30 s) and every reconnect refreshes all data to catch up with missed events. The connection state lives in a small Zustand store shown on the order board.
 - On the order board a card can be moved by dragging its handle with a mouse or a finger, with the keyboard (space to pick up, arrows to jump between columns, space to drop) or with the status list on the card. Moves are applied optimistically and rolled back when the API returns an error such as `ORDER_STATUS_CONFLICT`. Columns the order cannot move to are dimmed, and screen readers get Polish announcements for every step.
@@ -239,7 +253,7 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 2. ✅ Workshops, vehicles, service bays and demo seed data
 3. ✅ Bookings and calendar with database-level double booking protection
 4. ✅ Repair orders, state machine, Kanban board, WebSockets, notifications
-5. 🚧 Cost estimates, inventory, chat with photo attachments (estimates and inventory done)
+5. 🚧 Cost estimates, inventory, chat with photo attachments (estimates, inventory and chat backend done)
 6. PDF invoices, Stripe payments, background emails
 7. AI diagnostic assistant and workshop manager dashboard
 8. End-to-end tests, UI polish, monitoring and deployment
