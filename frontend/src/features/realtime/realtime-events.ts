@@ -2,6 +2,7 @@ import type { QueryKey } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { bookingKeys } from "@/features/booking/api";
+import { inventoryKeys } from "@/features/inventory/query-keys";
 import { notificationKeys } from "@/features/notifications/query-keys";
 import { orderKeys } from "@/features/orders/query-keys";
 import { workshopKeys } from "@/features/workshop-panel/api";
@@ -36,14 +37,14 @@ export function parseRealtimeEvent(data: unknown): RealtimeEvent | null {
 export function queryKeysForEvent(event: RealtimeEvent): QueryKey[] {
   switch (event.type) {
     case "order.changed":
-      return [orderKeys.all];
+      return [orderKeys.all, inventoryKeys.all];
     case "appointment.changed":
       return [
         event.workshop_id ? workshopKeys.appointments(event.workshop_id) : ["workshop"],
         bookingKeys.myAppointments,
       ];
     case "notification.created":
-      return [notificationKeys.all, orderKeys.all, bookingKeys.myAppointments];
+      return [notificationKeys.all, orderKeys.all, inventoryKeys.all, bookingKeys.myAppointments];
   }
 }
 

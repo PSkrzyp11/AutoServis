@@ -6,11 +6,11 @@ import {
   canDropOn,
   cancelledOrders,
   groupOrdersByColumn,
+  isEstimateDrivenStatus,
   moveOrderOnBoard,
   onlyAssignedTo,
 } from "@/features/orders/order-board";
 import { buildOrder } from "@/features/orders/order-test-data";
-import type { StaffOrderSummary } from "@/lib/api/types";
 
 describe("groupOrdersByColumn", () => {
   it("puts open and completed orders into their columns sorted by last change", () => {
@@ -44,17 +44,10 @@ describe("drop targets", () => {
     expect(canDropOn(order, "not-a-column")).toBe(false);
   });
 
-  it("hides client approval until the diagnosis is saved", () => {
-    const transitions: StaffOrderSummary["allowed_transitions"] = [
-      "WAITING_FOR_APPROVAL",
-      "CANCELLED",
-    ];
-    const withoutDiagnosis = buildOrder({ status: "DIAGNOSIS", allowed_transitions: transitions });
-    const withDiagnosis = { ...withoutDiagnosis, has_diagnosis: true };
-
-    expect(boardTargets(withoutDiagnosis)).toEqual([]);
-    expect(canDropOn(withoutDiagnosis, "WAITING_FOR_APPROVAL")).toBe(false);
-    expect(boardTargets(withDiagnosis)).toEqual(["WAITING_FOR_APPROVAL"]);
+  it("marks statuses left only through an estimate", () => {
+    expect(isEstimateDrivenStatus("DIAGNOSIS")).toBe(true);
+    expect(isEstimateDrivenStatus("WAITING_FOR_APPROVAL")).toBe(true);
+    expect(isEstimateDrivenStatus("IN_PROGRESS")).toBe(false);
   });
 
   it("gives no targets when the user cannot operate the order", () => {

@@ -111,7 +111,7 @@ describe("describeNotification", () => {
       sku: "KLOCKI-PRZOD",
       quantity: "1.00",
       minQuantity: "4.00",
-      href: null,
+      href: { pathname: "/panel/inventory", query: { search: "KLOCKI-PRZOD" } },
     });
   });
 });

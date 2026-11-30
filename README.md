@@ -205,6 +205,9 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 - Acceptance takes the parts from stock and starts the repair. When a part is missing, the stock goes below zero, the order waits for parts and managers see the shortage in the low stock list. Managers get an in-app notification and an email when a part drops below its minimum.
 - Part rows are locked in the same order (by id) during acceptance, so two acceptances sharing parts never deadlock. A test accepts two estimates with the same parts in reverse order at the same time.
 - A rejected estimate sends the order back to diagnosis; the next version starts as a copy of the rejected one, and all versions stay in the history. Only one estimate per order can be in progress, enforced by a partial unique index.
+- In the staff order view the estimate editor searches the workshop inventory, adds labor at the workshop hourly rate (set in the workshop tab), warns when a part is missing from stock and previews the totals with the same per line rounding as the server, using `BigInt` grosze instead of floating point numbers. Unsaved changes trigger a warning before leaving the page.
+- Clients see the pending estimate in their order with every item and the totals, accept it after a confirmation or reject it with an optional reason. Older versions stay available in a collapsible history.
+- The inventory tab (`/panel/magazyn`) lists parts with search, a below minimum filter, sorting and paging. Managers add and edit parts, record deliveries and corrections and see the movement history with links to orders. Low stock notifications open the inventory filtered to the part.
 ### Realtime updates
 
 - The browser asks `POST /api/v1/realtime/tickets` for a one-time ticket (stored hashed in Redis for 30 seconds) and opens `ws://.../api/v1/realtime/socket?ticket=...`. The access token never appears in a URL, and the `Origin` header is checked against an allow list.
@@ -236,7 +239,7 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 2. ✅ Workshops, vehicles, service bays and demo seed data
 3. ✅ Bookings and calendar with database-level double booking protection
 4. ✅ Repair orders, state machine, Kanban board, WebSockets, notifications
-5. 🚧 Cost estimates, inventory, chat with photo attachments (estimates and inventory backend done)
+5. 🚧 Cost estimates, inventory, chat with photo attachments (estimates and inventory done)
 6. PDF invoices, Stripe payments, background emails
 7. AI diagnostic assistant and workshop manager dashboard
 8. End-to-end tests, UI polish, monitoring and deployment

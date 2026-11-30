@@ -36,9 +36,10 @@ describe("parseRealtimeEvent", () => {
 });
 
 describe("queryKeysForEvent", () => {
-  it("refreshes orders after an order change", () => {
+  it("refreshes orders and stock after an order change", () => {
     expect(queryKeysForEvent({ type: "order.changed", entity_id: "order-1" })).toEqual([
       ["orders"],
+      ["parts"],
     ]);
   });
 
@@ -56,6 +57,7 @@ describe("queryKeysForEvent", () => {
     expect(queryKeysForEvent({ type: "notification.created", entity_id: "n-1" })).toEqual([
       ["notifications"],
       ["orders"],
+      ["parts"],
       ["my-appointments"],
     ]);
   });

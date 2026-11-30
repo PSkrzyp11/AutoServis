@@ -47,6 +47,26 @@ export type NotificationPage = Schemas["NotificationPage"];
 export type AppNotification = NotificationPage["items"][number];
 export type UnreadNotificationCount = Schemas["UnreadNotificationCount"];
 export type RealtimeTicket = Schemas["RealtimeTicketRead"];
+export type QuantityUnit = Schemas["QuantityUnit"];
+export type Part = Schemas["PartRead"];
+export type PartPage = Schemas["Page_PartRead_"];
+export type PartCreate = Schemas["PartCreate"];
+export type PartUpdate = Schemas["PartUpdate"];
+export type PartSortField = Schemas["PartSortField"];
+export type StockMovement = Schemas["StockMovementRead"];
+export type StockMovementPage = Schemas["Page_StockMovementRead_"];
+export type StockMovementCreate = Schemas["StockMovementCreate"];
+export type ManualMovementReason = Schemas["ManualMovementReason"];
+export type StockMovementReason = Schemas["StockMovementReason"];
+export type EstimateStatus = Schemas["EstimateStatus"];
+export type EstimateItemType = Schemas["EstimateItemType"];
+export type Estimate = Schemas["EstimateRead"];
+export type EstimateItem = Schemas["EstimateItemRead"];
+export type StaffEstimate = Schemas["StaffEstimateRead"];
+export type StaffEstimateItem = Schemas["StaffEstimateItemRead"];
+export type EstimateItemsUpdate = Schemas["EstimateItemsUpdate"];
+export type EstimateDecisionOnBehalf = Schemas["EstimateDecisionOnBehalf"];
+export type EstimateDecision = Schemas["EstimateDecision"];
 
 export const USER_ROLES = [
   "CLIENT",
@@ -77,3 +97,16 @@ export const ORDER_STATUSES = [
   "COMPLETED",
   "CANCELLED",
 ] as const satisfies readonly OrderStatus[];
+
+export const PART_UNITS = ["PIECE", "SET", "LITER"] as const satisfies readonly QuantityUnit[];
+
+export const MANUAL_MOVEMENT_REASONS = [
+  "DELIVERY",
+  "CORRECTION",
+] as const satisfies readonly ManualMovementReason[];
+
+export const PART_SORT_FIELDS = [
+  "name",
+  "sku",
+  "quantity",
+] as const satisfies readonly PartSortField[];

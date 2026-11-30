@@ -20,7 +20,7 @@ import {
 import { useApiErrorMessage } from "@/hooks/use-api-error-message";
 import { Link } from "@/i18n/navigation";
 import type { AppNotification } from "@/lib/api/types";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const MAX_BADGE_COUNT = 9;
@@ -59,8 +59,8 @@ function useNotificationText(): (content: NotificationContent) => string {
         return t("lowStock", {
           part: content.partName,
           sku: content.sku,
-          quantity: content.quantity,
-          minimum: content.minQuantity,
+          quantity: formatNumber(content.quantity),
+          minimum: formatNumber(content.minQuantity),
         });
     }
   };
@@ -96,15 +96,9 @@ function NotificationItem({
 
   return (
     <li>
-      {content.href ? (
-        <Link href={content.href} onClick={() => onOpen(notification)} className={className}>
-          {body}
-        </Link>
-      ) : (
-        <button type="button" onClick={() => onOpen(notification)} className={className}>
-          {body}
-        </button>
-      )}
+      <Link href={content.href} onClick={() => onOpen(notification)} className={className}>
+        {body}
+      </Link>
     </li>
   );
 }
