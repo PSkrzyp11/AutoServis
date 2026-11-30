@@ -6,13 +6,21 @@ import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button";
 import { useCurrentUser } from "@/features/auth/api";
 import { LogoutButton } from "@/features/auth/components/logout-button";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { StaticAppPathname } from "@/i18n/routing";
 import type { UserRole } from "@/lib/api/types";
 
 type NavigationItem = {
   href: StaticAppPathname;
-  labelKey: "account" | "vehicles" | "appointments" | "workshopPanel" | "users" | "adminWorkshops";
+  labelKey:
+    | "account"
+    | "vehicles"
+    | "appointments"
+    | "orders"
+    | "workshopPanel"
+    | "users"
+    | "adminWorkshops";
   roles: readonly UserRole[] | null;
   activePrefix: string;
 };
@@ -24,6 +32,7 @@ const NAVIGATION_ITEMS: readonly NavigationItem[] = [
     roles: null,
     activePrefix: "/appointments",
   },
+  { href: "/orders", labelKey: "orders", roles: ["CLIENT"], activePrefix: "/orders" },
   { href: "/vehicles", labelKey: "vehicles", roles: null, activePrefix: "/vehicles" },
   {
     href: "/panel/calendar",
@@ -70,6 +79,7 @@ export function AppHeader() {
               </Link>
             );
           })}
+          <NotificationBell />
           <LogoutButton />
         </nav>
       </div>

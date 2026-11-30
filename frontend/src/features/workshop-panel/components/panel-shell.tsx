@@ -30,11 +30,12 @@ export function usePanelWorkshop(): PanelContextValue {
 
 type PanelTab = {
   href: StaticAppPathname;
-  labelKey: "calendar" | "workshop" | "bays" | "services" | "team";
+  labelKey: "calendar" | "orders" | "workshop" | "bays" | "services" | "team";
 };
 
 const PANEL_TABS: readonly PanelTab[] = [
   { href: "/panel/calendar", labelKey: "calendar" },
+  { href: "/panel/orders", labelKey: "orders" },
   { href: "/panel/workshop", labelKey: "workshop" },
   { href: "/panel/bays", labelKey: "bays" },
   { href: "/panel/services", labelKey: "services" },
@@ -47,7 +48,7 @@ function PanelTabs() {
   return (
     <nav aria-label={t("sectionsLabel")} className="flex flex-wrap gap-1 border-b pb-2">
       {PANEL_TABS.map((tab) => {
-        const isCurrent = pathname === tab.href;
+        const isCurrent = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
         return (
           <Link
             key={tab.href}
@@ -89,7 +90,7 @@ export function PanelShell({ children }: { children: ReactNode }) {
   const canManage = user?.role === "MANAGER";
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-1">
           <h1 className="text-2xl font-semibold">{t("panel.title")}</h1>

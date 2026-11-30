@@ -32,6 +32,21 @@ export type AppointmentScope = Schemas["AppointmentScope"];
 export type AppointmentStatus = Schemas["AppointmentStatus"];
 export type DayAvailability = Schemas["DayAvailability"];
 export type AvailableSlot = Schemas["AvailableSlotRead"];
+export type AppointmentOrder = Schemas["AppointmentOrder"];
+export type OrderStatus = Schemas["OrderStatus"];
+export type OrderScope = Schemas["OrderScope"];
+export type StaffOrderSummary = Schemas["StaffOrderSummary"];
+export type StaffOrderDetail = Schemas["StaffOrderDetail"];
+export type OrderBoard = Schemas["OrderBoard"];
+export type OrderHistoryEntry = Schemas["OrderHistoryEntry"];
+export type ClientOrder = Schemas["ClientOrderRead"];
+export type ClientOrderDetail = Schemas["ClientOrderDetail"];
+export type ClientOrderPage = Schemas["Page_ClientOrderRead_"];
+export type OrderStatusChange = Schemas["OrderStatusChange"];
+export type NotificationPage = Schemas["NotificationPage"];
+export type AppNotification = NotificationPage["items"][number];
+export type UnreadNotificationCount = Schemas["UnreadNotificationCount"];
+export type RealtimeTicket = Schemas["RealtimeTicketRead"];
 
 export const USER_ROLES = [
   "CLIENT",
@@ -51,3 +66,14 @@ export const BAY_TYPES = [
 ] as const satisfies readonly BayType[];
 
 export const VAT_RATES = ["23", "8", "5", "0"] as const;
+
+export const ORDER_STATUSES = [
+  "RECEIVED",
+  "DIAGNOSIS",
+  "WAITING_FOR_APPROVAL",
+  "WAITING_FOR_PARTS",
+  "IN_PROGRESS",
+  "READY",
+  "COMPLETED",
+  "CANCELLED",
+] as const satisfies readonly OrderStatus[];
