@@ -2,7 +2,7 @@ import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
-from app.core.email import EmailTemplate, RenderedEmail
+from app.core.email import EmailAttachment, EmailTemplate, RenderedEmail
 from app.core.storage import ObjectNotFoundError, PresignedUpload, StoredObject
 from app.ws.events import RealtimeEvent
 
@@ -26,9 +26,13 @@ class FakeTaskQueue:
     password_reset_emails: list[PasswordResetEmailJob] = field(default_factory=list)
     emails: list[EmailJob] = field(default_factory=list)
     attachments: list[uuid.UUID] = field(default_factory=list)
+    invoices: list[uuid.UUID] = field(default_factory=list)
 
     async def enqueue_attachment_processing(self, attachment_id: uuid.UUID) -> None:
         self.attachments.append(attachment_id)
+
+    async def enqueue_invoice_rendering(self, invoice_id: uuid.UUID) -> None:
+        self.invoices.append(invoice_id)
 
     async def enqueue_email(
         self,
@@ -55,14 +59,23 @@ class FakeTaskQueue:
 class SentEmail:
     recipient: str
     email: RenderedEmail
+    attachments: tuple[EmailAttachment, ...] = ()
 
 
 @dataclass
 class FakeEmailSender:
     sent: list[SentEmail] = field(default_factory=list)
 
-    async def send(self, *, recipient: str, email: RenderedEmail) -> None:
-        self.sent.append(SentEmail(recipient=recipient, email=email))
+    async def send(
+        self,
+        *,
+        recipient: str,
+        email: RenderedEmail,
+        attachments: Sequence[EmailAttachment] = (),
+    ) -> None:
+        self.sent.append(
+            SentEmail(recipient=recipient, email=email, attachments=tuple(attachments))
+        )
 
 
 @dataclass(frozen=True)
@@ -126,8 +139,15 @@ class FakeObjectStorage:
             fields={"key": key, "Content-Type": content_type},
         )
 
-    async def presign_download(self, *, key: str, expires_in: int) -> str:
-        return f"{FAKE_STORAGE_URL}/{key}?expires={expires_in}"
+    async def presign_download(
+        self,
+        *,
+        key: str,
+        expires_in: int,
+        download_name: str | None = None,
+    ) -> str:
+        suffix = f"&name={download_name}" if download_name else ""
+        return f"{FAKE_STORAGE_URL}/{key}?expires={expires_in}{suffix}"
 
     async def stat(self, key: str) -> StoredObject | None:
         stored = self.files.get(key)

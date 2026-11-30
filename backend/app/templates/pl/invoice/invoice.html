@@ -1,0 +1,135 @@
+{%- set unit_labels = {"SERVICE": "usł.", "PIECE": "szt.", "SET": "kpl.", "LITER": "l", "HOUR": "godz."} -%}
+{%- macro party(title, name, tax_id, street, postal_code, city, extra) -%}
+<section class="party">
+  <h2>{{ title }}</h2>
+  <p class="party-name">{{ name }}</p>
+  {% if street %}<p>{{ street }}</p>{% endif %}
+  {% if postal_code or city %}<p>{{ postal_code or "" }} {{ city or "" }}</p>{% endif %}
+  {% if tax_id %}<p>NIP: {{ tax_id }}</p>{% endif %}
+  {% for line in extra %}<p>{{ line }}</p>{% endfor %}
+</section>
+{%- endmacro -%}
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <title>Faktura {{ invoice.number }}</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 18mm 16mm 20mm;
+        @bottom-right {
+          content: "Strona " counter(page) " z " counter(pages);
+          font-family: "DejaVu Sans", sans-serif;
+          font-size: 8pt;
+          color: #71717a;
+        }
+      }
+      body { font-family: "DejaVu Sans", sans-serif; font-size: 9pt; color: #18181b; }
+      h1 { font-size: 15pt; margin: 0 0 4mm; }
+      .nowrap { white-space: nowrap; }
+      h2 { font-size: 8pt; text-transform: uppercase; letter-spacing: 0.05em; color: #71717a; margin: 0 0 2mm; }
+      p { margin: 0 0 1mm; }
+      .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8mm; margin-bottom: 8mm; }
+      .header > div { flex: 1; min-width: 0; }
+      .meta { flex: none; border-collapse: collapse; }
+      .meta td { padding: 0.6mm 0 0.6mm 4mm; }
+      .meta td:first-child { color: #71717a; padding-left: 0; }
+      .parties { display: flex; gap: 10mm; margin-bottom: 8mm; }
+      .party { flex: 1; border-top: 0.4mm solid #18181b; padding-top: 2mm; }
+      .party-name { font-weight: bold; }
+      table.items, table.summary { width: 100%; border-collapse: collapse; }
+      table.items th, table.summary th { background: #f4f4f5; font-weight: bold; text-align: left; }
+      table.items th, table.items td, table.summary th, table.summary td { border: 0.2mm solid #d4d4d8; padding: 1.5mm; vertical-align: top; }
+      .number { text-align: right; white-space: nowrap; }
+      .totals { display: flex; justify-content: flex-end; margin-top: 6mm; }
+      .totals table { width: 90mm; }
+      .due { margin-top: 6mm; font-size: 12pt; font-weight: bold; text-align: right; }
+      .footer { margin-top: 12mm; color: #71717a; font-size: 8pt; }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div>
+        <h1>Faktura VAT nr <span class="nowrap">{{ invoice.number }}</span></h1>
+        <p>Oryginał</p>
+      </div>
+      <table class="meta">
+        <tr><td>Data wystawienia</td><td>{{ invoice.issue_date | date }}</td></tr>
+        <tr><td>Data sprzedaży</td><td>{{ invoice.sale_date | date }}</td></tr>
+        <tr><td>Miejsce wystawienia</td><td>{{ invoice.seller_city }}</td></tr>
+        <tr><td>Termin płatności</td><td>{{ invoice.due_date | date }}</td></tr>
+        <tr><td>Sposób płatności</td><td>przy odbiorze w warsztacie</td></tr>
+      </table>
+    </div>
+
+    <div class="parties">
+      {{ party("Sprzedawca", invoice.seller_name, invoice.seller_tax_id, invoice.seller_street, invoice.seller_postal_code, invoice.seller_city, ["Tel. " ~ invoice.seller_phone, invoice.seller_email]) }}
+      {{ party("Nabywca", invoice.buyer_name, invoice.buyer_tax_id, invoice.buyer_street, invoice.buyer_postal_code, invoice.buyer_city, [invoice.buyer_email]) }}
+    </div>
+
+    <table class="items">
+      <thead>
+        <tr>
+          <th>Lp.</th>
+          <th>Nazwa towaru lub usługi</th>
+          <th class="number">Ilość</th>
+          <th>J.m.</th>
+          <th class="number">Cena netto</th>
+          <th class="number">VAT</th>
+          <th class="number">Wartość netto</th>
+          <th class="number">Kwota VAT</th>
+          <th class="number">Wartość brutto</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>{{ item.position }}</td>
+          <td>{{ item.name }}</td>
+          <td class="number">{{ item.quantity | quantity }}</td>
+          <td>{{ unit_labels[item.unit.value] }}</td>
+          <td class="number">{{ item.unit_price_net | money }}&nbsp;zł</td>
+          <td class="number">{{ item.vat_rate | quantity }}%</td>
+          <td class="number">{{ item.net_amount | money }}&nbsp;zł</td>
+          <td class="number">{{ item.vat_amount | money }}&nbsp;zł</td>
+          <td class="number">{{ item.gross_amount | money }}&nbsp;zł</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="totals">
+      <table class="summary">
+        <thead>
+          <tr>
+            <th>Stawka VAT</th>
+            <th class="number">Netto</th>
+            <th class="number">VAT</th>
+            <th class="number">Brutto</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in vat_summary %}
+          <tr>
+            <td>{{ row.vat_rate | quantity }}%</td>
+            <td class="number">{{ row.net_amount | money }}&nbsp;zł</td>
+            <td class="number">{{ row.vat_amount | money }}&nbsp;zł</td>
+            <td class="number">{{ row.gross_amount | money }}&nbsp;zł</td>
+          </tr>
+          {% endfor %}
+          <tr>
+            <th>Razem</th>
+            <th class="number">{{ invoice.total_net | money }}&nbsp;zł</th>
+            <th class="number">{{ invoice.total_vat | money }}&nbsp;zł</th>
+            <th class="number">{{ invoice.total_gross | money }}&nbsp;zł</th>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="due">Do zapłaty: {{ invoice.total_gross | money }}&nbsp;zł</p>
+
+    <p class="footer">Faktura wystawiona w systemie AutoServis.</p>
+  </body>
+</html>

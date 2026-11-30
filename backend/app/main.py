@@ -45,6 +45,10 @@ OPENAPI_TAGS = [
     },
     {"name": "inventory", "description": "Parts in stock and stock movements of a workshop"},
     {
+        "name": "invoices",
+        "description": "Invoices of orders, their PDF documents and payments taken at the workshop",
+    },
+    {
         "name": "chat",
         "description": "Messages with photos between the client and the workshop about an order",
     },

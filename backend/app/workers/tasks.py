@@ -8,6 +8,7 @@ from app.core.email import EmailRenderer, EmailSender, EmailTemplate
 from app.core.logging import get_logger
 from app.services.appointment_service import AppointmentReminderService
 from app.services.attachment_processing import AttachmentProcessor
+from app.services.invoice_delivery import InvoiceDelivery
 
 logger = get_logger()
 
@@ -77,3 +78,13 @@ async def process_attachment(ctx: WorkerContext, *, attachment_id: str) -> str |
 async def remove_stale_uploads(ctx: WorkerContext) -> int:
     processor: AttachmentProcessor = ctx["attachment_processor"]
     return await processor.remove_stale_uploads()
+
+
+async def render_invoice(ctx: WorkerContext, *, invoice_id: str) -> bool:
+    delivery: InvoiceDelivery = ctx["invoice_delivery"]
+    return await delivery.render(uuid.UUID(invoice_id))
+
+
+async def send_invoice_reminders(ctx: WorkerContext) -> int:
+    delivery: InvoiceDelivery = ctx["invoice_delivery"]
+    return await delivery.send_reminders()

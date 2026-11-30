@@ -28,6 +28,7 @@ SUMMARY_OPTIONS: tuple[LoaderOption, ...] = (
 DETAIL_OPTIONS: tuple[LoaderOption, ...] = (
     *SUMMARY_OPTIONS,
     selectinload(ServiceOrder.history).joinedload(OrderStatusHistory.changed_by),
+    selectinload(ServiceOrder.invoice),
 )
 SORT_COLUMNS: dict[OrderSortField, InstrumentedAttribute[object]] = {
     OrderSortField.NUMBER: ServiceOrder.number,
@@ -84,6 +85,7 @@ class OrderRepository:
             .join(ServiceOrder.appointment)
             .options(*DETAIL_OPTIONS)
             .where(ServiceOrder.id == order_id, Appointment.client_id == client_id)
+            .execution_options(populate_existing=True)
         )
         return result.unique().scalar_one_or_none()
 

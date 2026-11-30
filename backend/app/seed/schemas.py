@@ -5,11 +5,12 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from app.models.enums import STAFF_ROLES, OrderStatus, UserRole
+from app.models.enums import STAFF_ROLES, OrderStatus, PaymentMethod, UserRole
 from app.schemas.bay import BayCreate
 from app.schemas.common import FullName, NormalizedEmail, PhoneNumber
 from app.schemas.estimate import LaborName
 from app.schemas.inventory import NonNegativeQuantity, PartCreate, PositiveQuantity, Sku
+from app.schemas.invoice import BillingProfileUpdate
 from app.schemas.order import DiagnosisText
 from app.schemas.service_type import ServiceTypeCreate
 from app.schemas.vehicle import PlateNumber, VehicleCreate
@@ -19,6 +20,7 @@ from app.services.order_workflow import path_to
 DEMO_DATA_FILE = Path(__file__).resolve().parent / "data" / "pl" / "demo.json"
 MAX_PRICE_ADJUSTMENT_PERCENT = 50
 MAX_ORDER_AGE_DAYS = 30
+INVOICED_STATUSES = frozenset({OrderStatus.READY, OrderStatus.COMPLETED})
 
 
 class SeedPerson(BaseModel):
@@ -43,6 +45,7 @@ class SeedStaffMember(SeedPerson):
 
 class SeedClient(SeedPerson):
     vehicles: list[VehicleCreate]
+    billing: BillingProfileUpdate | None = None
 
 
 class SeedPart(PartCreate):
@@ -90,6 +93,14 @@ class SeedOrder(BaseModel):
     status: OrderStatus
     diagnosis: DiagnosisText | None = None
     estimate: list[SeedEstimateItem] = Field(default_factory=list)
+    paid_with: PaymentMethod | None = None
+
+    @model_validator(mode="after")
+    def validate_payment(self) -> Self:
+        if self.paid_with is not None and self.status not in INVOICED_STATUSES:
+            message = f"Only ready or completed orders can be paid, not {self.status.value}"
+            raise ValueError(message)
+        return self
 
     @model_validator(mode="after")
     def validate_estimate(self) -> Self:

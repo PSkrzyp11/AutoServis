@@ -111,7 +111,8 @@
       "phone": "+48 691 100 200",
       "vehicles": [
         { "make": "Toyota", "model": "Corolla", "production_year": 2019, "plate_number": "WA 58213", "vin": "SB1K93BE10E412873", "mileage_km": 87400, "engine": "1.8 Hybrid" }
-      ]
+      ],
+      "billing": { "street": "ul. Puławska 145/12", "postal_code": "02-715", "city": "Warszawa" }
     },
     {
       "email": "piotr.mazur@example.com",
@@ -171,7 +172,8 @@
       "vehicles": [
         { "make": "Audi", "model": "A4", "production_year": 2017, "plate_number": "KWI 51PL", "vin": "WAUZZZF41HA015733", "mileage_km": 156300, "engine": "2.0 TDI" },
         { "make": "Mazda", "model": "CX-5", "production_year": 2021, "plate_number": "KR 8M402", "vin": "JMZKFGW7A00143825", "mileage_km": 34100, "engine": "2.0 Skyactiv-G" }
-      ]
+      ],
+      "billing": { "company_name": "Król Transport sp. z o.o.", "tax_id": "6772354913", "street": "ul. Wielicka 112", "postal_code": "30-552", "city": "Kraków" }
     }
   ],
   "orders": [
@@ -181,13 +183,13 @@
     { "workshop": "Auto Serwis Mokotów", "client_email": "jakub.piotrowski@example.com", "plate_number": "WA 27319", "service": "Diagnostyka komputerowa", "bay": "Stanowisko diagnostyczne", "mechanic_email": "krzysztof.szymanski@example.com", "days_ago": 3, "start_time": "12:00", "status": "WAITING_FOR_PARTS", "diagnosis": "Błąd P0401, niedrożny zawór EGR. Nowy zawór zamówiony, dostawa w ciągu dwóch dni roboczych.", "estimate": [{"part": "ZAWOR-EGR", "quantity": 1}, {"labor": "Wymiana zaworu EGR", "quantity": 2.5}] },
     { "workshop": "Auto Serwis Mokotów", "client_email": "jakub.piotrowski@example.com", "plate_number": "WPI 7H21", "service": "Serwis klimatyzacji", "bay": "Stanowisko 1", "mechanic_email": "marek.kaminski@example.com", "days_ago": 2, "start_time": "13:00", "status": "IN_PROGRESS", "diagnosis": "Nieszczelność na przewodzie niskiego ciśnienia. Wymiana uszczelek i napełnienie układu.", "estimate": [{"part": "CZYNNIK-R1234YF", "quantity": 6}, {"labor": "Usunięcie nieszczelności i napełnienie klimatyzacji", "quantity": 1.5}] },
     { "workshop": "Auto Serwis Mokotów", "client_email": "piotr.mazur@example.com", "plate_number": "WI 7742F", "service": "Wymiana oleju i filtrów", "bay": "Podnośnik A", "mechanic_email": "pawel.zielinski@example.com", "days_ago": 4, "start_time": "08:00", "status": "READY", "diagnosis": "Wymiana oleju 5W-30 oraz filtrów oleju, powietrza i kabinowego. Bez dodatkowych usterek.", "estimate": [{"part": "OLEJ-5W30", "quantity": 5}, {"part": "FILTR-OLEJU", "quantity": 1}, {"part": "FILTR-POW", "quantity": 1}, {"part": "FILTR-KAB", "quantity": 1}, {"labor": "Wymiana oleju i filtrów", "quantity": 1}] },
-    { "workshop": "Auto Serwis Mokotów", "client_email": "magdalena.jankowska@example.com", "plate_number": "WA 58213", "service": "Wymiana opon (komplet)", "bay": "Wulkanizacja", "mechanic_email": "krzysztof.szymanski@example.com", "days_ago": 6, "start_time": "15:00", "status": "COMPLETED", "diagnosis": "Wymiana opon zimowych na letnie, wyważenie kół, kontrola ciśnienia.", "estimate": [{"labor": "Wymiana i wyważenie kompletu opon", "quantity": 1}] },
+    { "workshop": "Auto Serwis Mokotów", "client_email": "magdalena.jankowska@example.com", "plate_number": "WA 58213", "service": "Wymiana opon (komplet)", "bay": "Wulkanizacja", "mechanic_email": "krzysztof.szymanski@example.com", "days_ago": 6, "start_time": "15:00", "status": "COMPLETED", "diagnosis": "Wymiana opon zimowych na letnie, wyważenie kół, kontrola ciśnienia.", "estimate": [{"labor": "Wymiana i wyważenie kompletu opon", "quantity": 1}], "paid_with": "CARD" },
     { "workshop": "Auto Serwis Mokotów", "client_email": "agnieszka.krawczyk@example.com", "plate_number": "WN 4521A", "service": "Ustawienie geometrii kół", "bay": "Podnośnik B", "mechanic_email": null, "days_ago": 5, "start_time": "11:00", "status": "CANCELLED" },
     { "workshop": "Garaż pod Wawelem", "client_email": "ewa.grabowska@example.com", "plate_number": "KR 4F21C", "service": "Przegląd okresowy", "bay": "Stanowisko 1", "mechanic_email": null, "days_ago": 1, "start_time": "09:00", "status": "RECEIVED" },
     { "workshop": "Garaż pod Wawelem", "client_email": "marcin.pawlowski@example.com", "plate_number": "KR 91752", "service": "Diagnostyka komputerowa", "bay": "Stanowisko 2", "mechanic_email": "michal.wozniak@example.com", "days_ago": 1, "start_time": "10:00", "status": "DIAGNOSIS" },
     { "workshop": "Garaż pod Wawelem", "client_email": "joanna.michalska@example.com", "plate_number": "KR 5L319", "service": "Wymiana klocków hamulcowych (jedna oś)", "bay": "Podnośnik", "mechanic_email": "adam.dabrowski@example.com", "days_ago": 2, "start_time": "08:30", "status": "WAITING_FOR_APPROVAL", "diagnosis": "Klocki i tarcze osi przedniej poniżej minimum. Proponujemy wymianę kompletu na osi przedniej.", "estimate": [{"part": "KLOCKI-PRZOD", "quantity": 1}, {"part": "TARCZE-PRZOD", "quantity": 1}, {"labor": "Wymiana klocków i tarcz osi przedniej", "quantity": 1.5}] },
     { "workshop": "Garaż pod Wawelem", "client_email": "bartosz.krol@example.com", "plate_number": "KWI 51PL", "service": "Serwis klimatyzacji", "bay": "Stanowisko 1", "mechanic_email": "lukasz.kozlowski@example.com", "days_ago": 3, "start_time": "13:00", "status": "IN_PROGRESS", "diagnosis": "Uszkodzony zawór rozprężny. Wymiana zaworu i napełnienie układu czynnikiem R1234yf.", "estimate": [{"part": "ZAWOR-ROZPR", "quantity": 1}, {"part": "CZYNNIK-R1234YF", "quantity": 5}, {"labor": "Wymiana zaworu rozprężnego i napełnienie układu", "quantity": 2}] },
     { "workshop": "Garaż pod Wawelem", "client_email": "marcin.pawlowski@example.com", "plate_number": "KRA 2M48", "service": "Wymiana opon (komplet)", "bay": "Wulkanizacja", "mechanic_email": "michal.wozniak@example.com", "days_ago": 2, "start_time": "14:00", "status": "READY", "diagnosis": "Wymiana opon na letnie, wyważenie kół, kontrola ciśnienia.", "estimate": [{"labor": "Wymiana i wyważenie kompletu opon", "quantity": 1}] },
-    { "workshop": "Garaż pod Wawelem", "client_email": "bartosz.krol@example.com", "plate_number": "KR 8M402", "service": "Wymiana oleju i filtrów", "bay": "Podnośnik", "mechanic_email": "adam.dabrowski@example.com", "days_ago": 7, "start_time": "09:00", "status": "COMPLETED", "diagnosis": "Wymiana oleju 0W-20 i filtrów. Przy kolejnej wizycie zalecamy kontrolę klocków hamulcowych.", "estimate": [{"part": "OLEJ-5W30", "quantity": 4.5}, {"part": "FILTR-OLEJU", "quantity": 1}, {"labor": "Wymiana oleju i filtra", "quantity": 1}] }
+    { "workshop": "Garaż pod Wawelem", "client_email": "bartosz.krol@example.com", "plate_number": "KR 8M402", "service": "Wymiana oleju i filtrów", "bay": "Podnośnik", "mechanic_email": "adam.dabrowski@example.com", "days_ago": 7, "start_time": "09:00", "status": "COMPLETED", "diagnosis": "Wymiana oleju 0W-20 i filtrów. Przy kolejnej wizycie zalecamy kontrolę klocków hamulcowych.", "estimate": [{"part": "OLEJ-5W30", "quantity": 4.5}, {"part": "FILTR-OLEJU", "quantity": 1}, {"labor": "Wymiana oleju i filtra", "quantity": 1}], "paid_with": "TRANSFER" }
   ]
 }

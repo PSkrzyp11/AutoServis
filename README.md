@@ -224,6 +224,16 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 - In both order views the chat loads the newest messages first with a button for older ones, groups them by day in the Warsaw time zone and scrolls to the newest message. The composer accepts up to 5 photos with previews, rejects other file types and files over 10 MB before upload and shows the upload progress; Ctrl+Enter sends.
 - Thumbnails open in an accessible dialog with the full photo. While photos are processed the chat refreshes every few seconds, and signed links are renewed every 10 minutes before they expire. The `chat.changed` event updates an open chat at once, and an open chat marks new messages as read.
 
+### Invoices
+
+- An invoice is issued automatically when an order moves to ready for pickup; a manager can issue it earlier once the repair has started. Each order has at most one invoice.
+- Items are the booked service and the items of the accepted estimate. Amounts are rounded per line like estimates, the invoice keeps a summary per VAT rate, and seller and buyer details are copied at issue time so later edits of the workshop or the client profile never change an issued invoice.
+- The buyer is the client, or the company with its NIP and address when the client saved billing details in the account (`/api/v1/users/me/billing-profile`).
+- Numbers follow `FV/YYYY/MM/NNNN` per workshop and month without gaps: the counter row is incremented with `INSERT ... ON CONFLICT DO UPDATE ... RETURNING` inside the issuing transaction, so parallel invoices wait for each other and a rolled back invoice does not burn a number. A test takes numbers from three transactions at once.
+- The ARQ worker renders the PDF from a Jinja template with WeasyPrint, stores it in object storage and emails it to the client as an attachment. Download links are short lived and signed; when a document is missing the API answers `INVOICE_PDF_NOT_READY` and queues it again.
+- Payments are taken at the workshop: a manager records cash, card or transfer, which emails a confirmation. A daily job sends one reminder for invoices unpaid after three days.
+- Out of scope for this portfolio project: online payments, corrective invoices and the national e-invoicing system KSeF.
+
 ### Realtime updates
 
 - The browser asks `POST /api/v1/realtime/tickets` for a one-time ticket (stored hashed in Redis for 30 seconds) and opens `ws://.../api/v1/realtime/socket?ticket=...`. The access token never appears in a URL, and the `Origin` header is checked against an allow list.
@@ -256,6 +266,6 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 3. ✅ Bookings and calendar with database-level double booking protection
 4. ✅ Repair orders, state machine, Kanban board, WebSockets, notifications
 5. ✅ Cost estimates, inventory, chat with photo attachments
-6. PDF invoices, Stripe payments, background emails
+6. 🚧 PDF invoices, payments recorded by the workshop, background emails (backend done)
 7. AI diagnostic assistant and workshop manager dashboard
 8. End-to-end tests, UI polish, monitoring and deployment

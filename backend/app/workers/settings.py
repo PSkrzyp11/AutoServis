@@ -1,4 +1,5 @@
 from contextlib import AsyncExitStack
+from datetime import timedelta
 
 from arq.connections import RedisSettings
 from arq.cron import cron
@@ -12,13 +13,17 @@ from app.core.logging import configure_logging, get_logger
 from app.core.sentry import configure_sentry
 from app.core.storage import open_s3_storage
 from app.services.attachment_processing import AttachmentProcessor
+from app.services.invoice_delivery import InvoiceDelivery
+from app.services.invoice_document import InvoiceDocumentRenderer
 from app.workers.queue import TaskName
 from app.workers.tasks import (
     WorkerContext,
     process_attachment,
     remove_stale_uploads,
+    render_invoice,
     send_due_appointment_reminders,
     send_email,
+    send_invoice_reminders,
     send_password_reset_email,
 )
 from app.ws.events import RedisEventPublisher
@@ -26,6 +31,8 @@ from app.ws.events import RedisEventPublisher
 MAX_TASK_TRIES = 5
 REMINDER_MINUTES = frozenset({0, 15, 30, 45})
 STALE_UPLOAD_CLEANUP_MINUTE = 7
+INVOICE_REMINDER_HOUR_UTC = 8
+INVOICE_REMINDER_MINUTE = 0
 
 logger = get_logger()
 
@@ -48,8 +55,18 @@ async def startup(ctx: WorkerContext) -> None:
         RedisEventPublisher(ctx["redis"]),
         settings.attachment_pending_ttl,
     )
-    ctx["email_renderer"] = EmailRenderer()
-    ctx["email_sender"] = SmtpEmailSender(settings)
+    email_renderer = EmailRenderer()
+    email_sender = SmtpEmailSender(settings)
+    ctx["email_renderer"] = email_renderer
+    ctx["email_sender"] = email_sender
+    ctx["invoice_delivery"] = InvoiceDelivery(
+        session_factory=session_factory,
+        storage=storage,
+        documents=InvoiceDocumentRenderer(),
+        email_renderer=email_renderer,
+        email_sender=email_sender,
+        reminder_after=timedelta(days=settings.invoice_reminder_days),
+    )
     logger.info("worker_started", environment=settings.app_env.value)
 
 
@@ -66,10 +83,16 @@ class WorkerSettings:
         func(send_password_reset_email, name=TaskName.SEND_PASSWORD_RESET_EMAIL.value),
         func(send_email, name=TaskName.SEND_EMAIL.value),
         func(process_attachment, name=TaskName.PROCESS_ATTACHMENT.value),
+        func(render_invoice, name=TaskName.RENDER_INVOICE.value),
     )
     cron_jobs = (
         cron(send_due_appointment_reminders, minute=set(REMINDER_MINUTES)),
         cron(remove_stale_uploads, minute=STALE_UPLOAD_CLEANUP_MINUTE),
+        cron(
+            send_invoice_reminders,
+            hour=INVOICE_REMINDER_HOUR_UTC,
+            minute=INVOICE_REMINDER_MINUTE,
+        ),
     )
     on_startup = startup
     on_shutdown = shutdown

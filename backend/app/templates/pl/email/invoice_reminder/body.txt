@@ -1,0 +1,12 @@
+Cześć {{ full_name }},
+
+przypominamy, że faktura {{ invoice_number }} z dnia {{ issue_date }} od warsztatu {{ workshop_name }} czeka na zapłatę.
+
+Do zapłaty: {{ total_gross }} zł
+Termin płatności: {{ due_date }}
+
+Zapłacić możesz przy odbiorze auta w warsztacie. Jeśli faktura jest już opłacona, zignoruj tę wiadomość.
+
+W razie pytań zadzwoń do warsztatu: {{ workshop_phone }}.
+
+Zespół AutoServis

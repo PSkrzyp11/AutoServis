@@ -13,6 +13,7 @@ from app.api.v1 import (
     vehicles,
     workshop_appointments,
     workshop_estimates,
+    workshop_invoices,
     workshop_order_chat,
     workshop_orders,
     workshop_parts,
@@ -30,6 +31,7 @@ api_router.include_router(appointments.router)
 api_router.include_router(workshop_orders.router)
 api_router.include_router(workshop_estimates.router)
 api_router.include_router(workshop_parts.router)
+api_router.include_router(workshop_invoices.router)
 api_router.include_router(workshop_order_chat.router)
 api_router.include_router(orders.router)
 api_router.include_router(order_chat.router)

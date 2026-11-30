@@ -22,9 +22,11 @@ from app.models.workshop import Workshop
 from app.schemas.pagination import PageParams
 from app.services.appointment_service import AppointmentService
 from app.services.auth_service import AuthService
+from app.services.billing_profile_service import BillingProfileService
 from app.services.chat_service import ChatService
 from app.services.estimate_service import EstimateService
 from app.services.inventory_service import InventoryService
+from app.services.invoice_service import InvoiceService
 from app.services.notification_service import NotificationService
 from app.services.order_service import OrderService
 from app.services.password_reset_service import PasswordResetService
@@ -124,6 +126,19 @@ def get_chat_service(
     return ChatService(session, settings, storage, outbox)
 
 
+def get_invoice_service(
+    session: SessionDep,
+    settings: SettingsDep,
+    storage: StorageDep,
+    outbox: OutboxDep,
+) -> InvoiceService:
+    return InvoiceService(session, settings, storage, outbox)
+
+
+def get_billing_profile_service(session: SessionDep) -> BillingProfileService:
+    return BillingProfileService(session)
+
+
 def get_notification_service(session: SessionDep, outbox: OutboxDep) -> NotificationService:
     return NotificationService(session, outbox)
 
@@ -164,6 +179,8 @@ OrderServiceDep = Annotated[OrderService, Depends(get_order_service)]
 InventoryServiceDep = Annotated[InventoryService, Depends(get_inventory_service)]
 EstimateServiceDep = Annotated[EstimateService, Depends(get_estimate_service)]
 ChatServiceDep = Annotated[ChatService, Depends(get_chat_service)]
+InvoiceServiceDep = Annotated[InvoiceService, Depends(get_invoice_service)]
+BillingProfileServiceDep = Annotated[BillingProfileService, Depends(get_billing_profile_service)]
 NotificationServiceDep = Annotated[NotificationService, Depends(get_notification_service)]
 RealtimeServiceDep = Annotated[RealtimeService, Depends(get_realtime_service)]
 RealtimeGatewayDep = Annotated[RealtimeGateway, Depends(get_realtime_gateway)]

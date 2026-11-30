@@ -159,6 +159,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/billing-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_billing_profile_api_v1_users_me_billing_profile_get"];
+        put: operations["save_billing_profile_api_v1_users_me_billing_profile_put"];
+        post?: never;
+        delete: operations["delete_billing_profile_api_v1_users_me_billing_profile_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workshops": {
         parameters: {
             query?: never;
@@ -703,6 +719,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workshops/{workshop_id}/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_invoices_api_v1_workshops__workshop_id__invoices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workshops/{workshop_id}/invoices/{invoice_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_invoice_api_v1_workshops__workshop_id__invoices__invoice_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workshops/{workshop_id}/invoices/{invoice_id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_invoice_pdf_api_v1_workshops__workshop_id__invoices__invoice_id__pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workshops/{workshop_id}/invoices/{invoice_id}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["record_payment_api_v1_workshops__workshop_id__invoices__invoice_id__payment_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workshops/{workshop_id}/orders/{order_id}/invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["issue_invoice_api_v1_workshops__workshop_id__orders__order_id__invoice_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workshops/{workshop_id}/orders/{order_id}/chat": {
         parameters: {
             query?: never;
@@ -841,6 +937,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["reject_estimate_api_v1_orders__order_id__estimates__estimate_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_my_invoice_api_v1_orders__order_id__invoice_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/invoice/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_my_invoice_pdf_api_v1_orders__order_id__invoice_pdf_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1241,6 +1369,20 @@ export interface components {
             type?: components["schemas"]["BayType"] | null;
             is_active?: boolean | null;
         };
+        BillingProfileRead: {
+            company_name: string | null;
+            tax_id: string | null;
+            street: string;
+            postal_code: string;
+            city: string;
+        };
+        BillingProfileUpdate: {
+            company_name?: string | null;
+            tax_id?: string | null;
+            street: string;
+            postal_code: string;
+            city: string;
+        };
         ChatPage: {
             items: components["schemas"]["MessageRead"][];
             has_more: boolean;
@@ -1263,6 +1405,7 @@ export interface components {
             diagnosis: string | null;
             problem_description: string | null;
             history: components["schemas"]["ClientOrderHistoryEntry"][];
+            invoice: components["schemas"]["InvoiceSummary"] | null;
         };
         ClientOrderHistoryEntry: {
             from_status: components["schemas"]["OrderStatus"] | null;
@@ -1308,7 +1451,7 @@ export interface components {
                 [key: string]: components["schemas"]["JsonValue"];
             };
         };
-        ErrorCode: "VALIDATION_ERROR" | "UNAUTHORIZED" | "INVALID_CREDENTIALS" | "INVALID_TOKEN" | "TOKEN_EXPIRED" | "FORBIDDEN" | "USER_INACTIVE" | "EMAIL_ALREADY_REGISTERED" | "SELF_MODIFICATION_FORBIDDEN" | "WORKSHOP_ACCESS_DENIED" | "USER_NOT_STAFF" | "MEMBER_ALREADY_EXISTS" | "CLOSURE_ALREADY_EXISTS" | "BAY_NAME_TAKEN" | "SERVICE_NAME_TAKEN" | "VIN_ALREADY_REGISTERED" | "SERVICE_NOT_AVAILABLE" | "SLOT_NOT_AVAILABLE" | "APPOINTMENT_SLOT_TAKEN" | "VEHICLE_ALREADY_BOOKED" | "CANCELLATION_TOO_LATE" | "INVALID_STATUS_TRANSITION" | "ORDER_STATUS_CONFLICT" | "DIAGNOSIS_REQUIRED" | "ORDER_CLOSED" | "ORDER_NOT_ASSIGNED_TO_YOU" | "ORDER_ALREADY_ASSIGNED" | "ASSIGNEE_NOT_IN_WORKSHOP" | "ESTIMATE_REQUIRED" | "ESTIMATE_ALREADY_OPEN" | "ESTIMATE_NOT_EDITABLE" | "ESTIMATE_EMPTY" | "ESTIMATE_NOT_PENDING" | "PART_SKU_TAKEN" | "PART_NOT_AVAILABLE" | "ATTACHMENT_NOT_AVAILABLE" | "ATTACHMENT_NOT_UPLOADED" | "ATTACHMENT_LIMIT_REACHED" | "ATTACHMENT_TOO_LARGE" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "RATE_LIMITED" | "HTTP_ERROR" | "INTERNAL_ERROR";
+        ErrorCode: "VALIDATION_ERROR" | "UNAUTHORIZED" | "INVALID_CREDENTIALS" | "INVALID_TOKEN" | "TOKEN_EXPIRED" | "FORBIDDEN" | "USER_INACTIVE" | "EMAIL_ALREADY_REGISTERED" | "SELF_MODIFICATION_FORBIDDEN" | "WORKSHOP_ACCESS_DENIED" | "USER_NOT_STAFF" | "MEMBER_ALREADY_EXISTS" | "CLOSURE_ALREADY_EXISTS" | "BAY_NAME_TAKEN" | "SERVICE_NAME_TAKEN" | "VIN_ALREADY_REGISTERED" | "SERVICE_NOT_AVAILABLE" | "SLOT_NOT_AVAILABLE" | "APPOINTMENT_SLOT_TAKEN" | "VEHICLE_ALREADY_BOOKED" | "CANCELLATION_TOO_LATE" | "INVALID_STATUS_TRANSITION" | "ORDER_STATUS_CONFLICT" | "DIAGNOSIS_REQUIRED" | "ORDER_CLOSED" | "ORDER_NOT_ASSIGNED_TO_YOU" | "ORDER_ALREADY_ASSIGNED" | "ASSIGNEE_NOT_IN_WORKSHOP" | "ESTIMATE_REQUIRED" | "ESTIMATE_ALREADY_OPEN" | "ESTIMATE_NOT_EDITABLE" | "ESTIMATE_EMPTY" | "ESTIMATE_NOT_PENDING" | "PART_SKU_TAKEN" | "PART_NOT_AVAILABLE" | "ATTACHMENT_NOT_AVAILABLE" | "ATTACHMENT_NOT_UPLOADED" | "ATTACHMENT_LIMIT_REACHED" | "ATTACHMENT_TOO_LARGE" | "INVOICE_ALREADY_ISSUED" | "INVOICE_NOT_ALLOWED" | "INVOICE_ALREADY_PAID" | "INVOICE_PDF_NOT_READY" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "RATE_LIMITED" | "HTTP_ERROR" | "INTERNAL_ERROR";
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
         };
@@ -1391,6 +1534,74 @@ export interface components {
                 [key: string]: components["schemas"]["ComponentStatus"];
             };
         };
+        InvoiceItemRead: {
+            id: string;
+            position: number;
+            name: string;
+            quantity: string;
+            unit: components["schemas"]["InvoiceUnit"];
+            unit_price_net: string;
+            vat_rate: string;
+            net_amount: string;
+            vat_amount: string;
+            gross_amount: string;
+        };
+        InvoiceListItem: {
+            id: string;
+            number: string;
+            status: components["schemas"]["InvoiceStatus"];
+            issue_date: string;
+            due_date: string;
+            total_gross: string;
+            paid_at: string | null;
+            order_id: string;
+            buyer_name: string;
+            payment_method: components["schemas"]["PaymentMethod"] | null;
+        };
+        InvoiceParty: {
+            name: string;
+            tax_id: string | null;
+            street: string | null;
+            postal_code: string | null;
+            city: string | null;
+        };
+        InvoicePdfLink: {
+            url: string;
+            file_name: string;
+            expires_in_seconds: number;
+        };
+        InvoiceRead: {
+            id: string;
+            number: string;
+            status: components["schemas"]["InvoiceStatus"];
+            issue_date: string;
+            due_date: string;
+            total_gross: string;
+            paid_at: string | null;
+            sale_date: string;
+            seller: components["schemas"]["InvoiceParty"];
+            seller_phone: string;
+            seller_email: string;
+            buyer: components["schemas"]["InvoiceParty"];
+            buyer_email: string;
+            items: components["schemas"]["InvoiceItemRead"][];
+            vat_summary: components["schemas"]["VatSummaryRead"][];
+            total_net: string;
+            total_vat: string;
+            payment_method: components["schemas"]["PaymentMethod"] | null;
+            pdf_ready: boolean;
+        };
+        InvoiceStatus: "ISSUED" | "PAID";
+        InvoiceSummary: {
+            id: string;
+            number: string;
+            status: components["schemas"]["InvoiceStatus"];
+            issue_date: string;
+            due_date: string;
+            total_gross: string;
+            paid_at: string | null;
+        };
+        InvoiceUnit: "SERVICE" | "PIECE" | "SET" | "LITER" | "HOUR";
         IsoWeekday: 1 | 2 | 3 | 4 | 5 | 6 | 7;
         JsonValue: unknown;
         LoginRequest: {
@@ -1543,6 +1754,12 @@ export interface components {
             limit: number;
             offset: number;
         };
+        Page_InvoiceListItem_: {
+            items: components["schemas"]["InvoiceListItem"][];
+            total: number;
+            limit: number;
+            offset: number;
+        };
         Page_PartRead_: {
             items: components["schemas"]["PartRead"][];
             total: number;
@@ -1623,6 +1840,11 @@ export interface components {
         };
         PasswordResetRequest: {
             email: string;
+        };
+        PaymentMethod: "CASH" | "CARD" | "TRANSFER";
+        PaymentRecord: {
+            method: components["schemas"]["PaymentMethod"];
+            note?: string | null;
         };
         PresignedUploadRead: {
             url: string;
@@ -1715,6 +1937,32 @@ export interface components {
             created_by: components["schemas"]["OrderPerson"] | null;
             decided_by: components["schemas"]["OrderPerson"] | null;
         };
+        StaffInvoiceRead: {
+            id: string;
+            number: string;
+            status: components["schemas"]["InvoiceStatus"];
+            issue_date: string;
+            due_date: string;
+            total_gross: string;
+            paid_at: string | null;
+            sale_date: string;
+            seller: components["schemas"]["InvoiceParty"];
+            seller_phone: string;
+            seller_email: string;
+            buyer: components["schemas"]["InvoiceParty"];
+            buyer_email: string;
+            items: components["schemas"]["InvoiceItemRead"][];
+            vat_summary: components["schemas"]["VatSummaryRead"][];
+            total_net: string;
+            total_vat: string;
+            payment_method: components["schemas"]["PaymentMethod"] | null;
+            pdf_ready: boolean;
+            order_id: string;
+            issued_by: components["schemas"]["OrderPerson"] | null;
+            payment_recorded_by: components["schemas"]["OrderPerson"] | null;
+            payment_note: string | null;
+            reminder_sent_at: string | null;
+        };
         StaffOrderDetail: {
             id: string;
             number: number;
@@ -1731,6 +1979,7 @@ export interface components {
             allowed_transitions: components["schemas"]["OrderStatus"][];
             diagnosis: string | null;
             history: components["schemas"]["OrderHistoryEntry"][];
+            invoice: components["schemas"]["InvoiceSummary"] | null;
         };
         StaffOrderSummary: {
             id: string;
@@ -1782,6 +2031,12 @@ export interface components {
         };
         UserRole: "CLIENT" | "MECHANIC" | "MANAGER" | "ADMIN";
         UserSortField: "created_at" | "email" | "full_name";
+        VatSummaryRead: {
+            vat_rate: string;
+            net_amount: string;
+            vat_amount: string;
+            gross_amount: string;
+        };
         VehicleCreate: {
             make: string;
             model: string;
@@ -2314,6 +2569,129 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_billing_profile_api_v1_users_me_billing_profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingProfileRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_billing_profile_api_v1_users_me_billing_profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillingProfileUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingProfileRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_billing_profile_api_v1_users_me_billing_profile_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4746,6 +5124,308 @@ export interface operations {
             };
         };
     };
+    list_invoices_api_v1_workshops__workshop_id__invoices_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["InvoiceStatus"] | null;
+                search?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                workshop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_InvoiceListItem_"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_invoice_api_v1_workshops__workshop_id__invoices__invoice_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+                workshop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffInvoiceRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_invoice_pdf_api_v1_workshops__workshop_id__invoices__invoice_id__pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+                workshop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoicePdfLink"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    record_payment_api_v1_workshops__workshop_id__invoices__invoice_id__payment_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+                workshop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentRecord"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffInvoiceRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    issue_invoice_api_v1_workshops__workshop_id__orders__order_id__invoice_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+                workshop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffInvoiceRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_messages_api_v1_workshops__workshop_id__orders__order_id__chat_get: {
         parameters: {
             query?: {
@@ -5232,6 +5912,120 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EstimateRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_my_invoice_api_v1_orders__order_id__invoice_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceRead"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_my_invoice_pdf_api_v1_orders__order_id__invoice_pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoicePdfLink"];
                 };
             };
             401: {

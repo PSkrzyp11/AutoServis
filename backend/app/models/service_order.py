@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import BigInteger, DateTime, ForeignKey, Identity, Index, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -10,6 +11,9 @@ from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin, string_en
 from app.models.enums import OrderStatus
 from app.models.user import User
 from app.models.workshop import Workshop
+
+if TYPE_CHECKING:
+    from app.models.invoice import Invoice
 
 DIAGNOSIS_MAX_LENGTH = 5000
 STATUS_NOTE_MAX_LENGTH = 500
@@ -46,6 +50,7 @@ class ServiceOrder(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     workshop: Mapped[Workshop] = relationship(lazy="raise")
     appointment: Mapped[Appointment] = relationship(back_populates="order", lazy="raise")
     mechanic: Mapped[User | None] = relationship(lazy="raise")
+    invoice: Mapped["Invoice | None"] = relationship(lazy="raise", viewonly=True)
     history: Mapped[list["OrderStatusHistory"]] = relationship(
         back_populates="order",
         lazy="raise",

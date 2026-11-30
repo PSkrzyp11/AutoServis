@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Faktura {{ invoice_number }}{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">Cześć {{ full_name }},</p>
+<p style="margin:0 0 16px;">warsztat <strong>{{ workshop_name }}</strong> wystawił fakturę <strong>{{ invoice_number }}</strong> z dnia {{ issue_date }}.</p>
+<table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px;border-collapse:collapse;font-size:15px;">
+  <tr>
+    <td style="padding:4px 16px 4px 0;color:#71717a;">Do zapłaty</td>
+    <td style="padding:4px 0;"><strong>{{ total_gross }}&nbsp;zł</strong></td>
+  </tr>
+  <tr>
+    <td style="padding:4px 16px 4px 0;color:#71717a;">Termin płatności</td>
+    <td style="padding:4px 0;">{{ due_date }}</td>
+  </tr>
+</table>
+<p style="margin:0 0 16px;">Fakturę w formacie PDF znajdziesz w załączniku oraz w szczegółach zlecenia w aplikacji. Zapłacić możesz przy odbiorze auta w warsztacie.</p>
+<p style="margin:0;">W razie pytań zadzwoń do warsztatu: {{ workshop_phone }}.</p>
+{% endblock %}

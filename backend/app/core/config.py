@@ -82,6 +82,10 @@ class Settings(BaseSettings):
     attachment_download_ttl_seconds: int = Field(default=900, gt=0)
     attachment_pending_ttl_minutes: int = Field(default=60, gt=0)
 
+    invoice_payment_days: int = Field(default=7, ge=0)
+    invoice_reminder_days: int = Field(default=3, gt=0)
+    invoice_download_ttl_seconds: int = Field(default=300, gt=0)
+
     @field_validator("jwt_secret_key")
     @classmethod
     def validate_jwt_secret_length(cls, value: SecretStr) -> SecretStr:
