@@ -13,6 +13,7 @@ import { TextArea } from "@/components/text-area";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useCurrentUser } from "@/features/auth/api";
+import { ChatPanel } from "@/features/chat/components/chat-panel";
 import { StaffEstimateSection } from "@/features/estimates/components/staff-estimate-section";
 import {
   useAssignMechanic,
@@ -360,6 +361,10 @@ export function StaffOrderDetailView() {
                 workshopId={workshop.id}
                 canOperate={canOperateOrder(order.data, user)}
                 canManage={canManage}
+              />
+              <ChatPanel
+                target={{ kind: "staff", workshopId: workshop.id, orderId: order.data.id }}
+                description={t("chat.staffDescription")}
               />
               <SectionCard title={t("orderHistory.title")}>
                 <OrderHistory entries={order.data.history} />

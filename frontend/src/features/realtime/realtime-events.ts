@@ -2,6 +2,7 @@ import type { QueryKey } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { bookingKeys } from "@/features/booking/api";
+import { chatKeys } from "@/features/chat/query-keys";
 import { inventoryKeys } from "@/features/inventory/query-keys";
 import { notificationKeys } from "@/features/notifications/query-keys";
 import { orderKeys } from "@/features/orders/query-keys";
@@ -15,7 +16,7 @@ export const ORIGIN_NOT_ALLOWED_CLOSE_CODE = 4403;
 const SECURE_HTTP_PROTOCOL = "https:";
 
 const realtimeEventSchema = z.object({
-  type: z.enum(["order.changed", "appointment.changed", "notification.created"]),
+  type: z.enum(["order.changed", "appointment.changed", "notification.created", "chat.changed"]),
   entity_id: z.string(),
   workshop_id: z.string().nullish(),
 });
@@ -45,6 +46,8 @@ export function queryKeysForEvent(event: RealtimeEvent): QueryKey[] {
       ];
     case "notification.created":
       return [notificationKeys.all, orderKeys.all, inventoryKeys.all, bookingKeys.myAppointments];
+    case "chat.changed":
+      return [chatKeys.all];
   }
 }
 

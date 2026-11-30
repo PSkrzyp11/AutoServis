@@ -1,6 +1,6 @@
 import type { BackendErrorCode, ErrorResponse } from "@/lib/api/types";
 
-export type ClientErrorCode = "NETWORK_ERROR" | "UNKNOWN_ERROR";
+export type ClientErrorCode = "NETWORK_ERROR" | "UNKNOWN_ERROR" | "UPLOAD_FAILED";
 export type ApiErrorCode = BackendErrorCode | ClientErrorCode;
 
 export type FieldIssue = {

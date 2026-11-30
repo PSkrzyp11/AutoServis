@@ -608,7 +608,8 @@
     "HTTP_ERROR": "Serwer nie mógł obsłużyć żądania.",
     "INTERNAL_ERROR": "Wystąpił błąd serwera. Spróbuj ponownie później.",
     "NETWORK_ERROR": "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.",
-    "UNKNOWN_ERROR": "Coś poszło nie tak. Spróbuj ponownie."
+    "UNKNOWN_ERROR": "Coś poszło nie tak. Spróbuj ponownie.",
+    "UPLOAD_FAILED": "Nie udało się przesłać zdjęcia. Spróbuj ponownie."
   },
   "notFound": {
     "title": "Nie znaleziono strony",
@@ -831,5 +832,46 @@
     "addDescription": "Stan początkowy zostanie zapisany jako pierwsza dostawa.",
     "add": "Dodaj część",
     "added": "Dodano część {name}."
+  },
+  "chat": {
+    "title": "Rozmowa",
+    "staffDescription": "Wiadomości i zdjęcia od klienta. Pisać może każdy pracownik warsztatu.",
+    "clientDescription": "Napisz do warsztatu albo wyślij zdjęcia. Odpowiedź zobaczysz tutaj.",
+    "loading": "Ładowanie rozmowy…",
+    "loadOlder": "Pokaż starsze wiadomości",
+    "loadingOlder": "Ładowanie starszych wiadomości…",
+    "logLabel": "Wiadomości w zleceniu",
+    "empty": "Nie ma jeszcze wiadomości.",
+    "readOnly": "Zlecenie jest zamknięte, więc rozmowa jest tylko do odczytu.",
+    "you": "Ty",
+    "unknownAuthor": "Usunięty użytkownik",
+    "clientSide": "klient",
+    "workshopSide": "warsztat",
+    "photosLabel": "{count, plural, one {# zdjęcie} few {# zdjęcia} many {# zdjęć} other {# zdjęcia}}",
+    "photo": {
+      "processing": "Przygotowujemy zdjęcie…",
+      "failed": "Nie udało się odczytać pliku {name}.",
+      "open": "Powiększ zdjęcie {name}",
+      "alt": "Zdjęcie {name}",
+      "close": "Zamknij"
+    },
+    "composer": {
+      "label": "Wiadomość",
+      "placeholder": "Napisz wiadomość…",
+      "hint": "Możesz dołączyć do {max} zdjęć (JPEG, PNG, WebP, do 10 MB). Ctrl+Enter wysyła wiadomość. Lokalizacja i inne dane z aparatu są usuwane ze zdjęć.",
+      "addPhotos": "Dodaj zdjęcia",
+      "selectedPhotos": "Wybrane zdjęcia",
+      "previewAlt": "Podgląd zdjęcia {name}",
+      "removePhoto": "Usuń zdjęcie {name}",
+      "uploaded": "Wysłane",
+      "uploading": "Przesyłanie zdjęć: {done} z {total}…",
+      "send": "Wyślij",
+      "sending": "Wysyłanie…",
+      "problems": {
+        "unsupportedType": "Plik {name} nie jest zdjęciem w formacie JPEG, PNG ani WebP.",
+        "tooLarge": "Plik {name} jest pusty albo większy niż 10 MB.",
+        "overLimit": "Do jednej wiadomości możesz dołączyć najwyżej {max} zdjęć. Pominięto: {count}."
+      }
+    }
   }
 }

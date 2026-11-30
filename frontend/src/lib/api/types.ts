@@ -67,6 +67,12 @@ export type StaffEstimateItem = Schemas["StaffEstimateItemRead"];
 export type EstimateItemsUpdate = Schemas["EstimateItemsUpdate"];
 export type EstimateDecisionOnBehalf = Schemas["EstimateDecisionOnBehalf"];
 export type EstimateDecision = Schemas["EstimateDecision"];
+export type ChatPage = Schemas["ChatPage"];
+export type ChatMessage = Schemas["MessageRead"];
+export type ChatAttachment = Schemas["AttachmentRead"];
+export type AttachmentContentType = Schemas["AttachmentContentType"];
+export type AttachmentUpload = Schemas["AttachmentUploadRead"];
+export type MessageCreate = Schemas["MessageCreate"];
 
 export const USER_ROLES = [
   "CLIENT",
@@ -110,3 +116,9 @@ export const PART_SORT_FIELDS = [
   "sku",
   "quantity",
 ] as const satisfies readonly PartSortField[];
+
+export const ATTACHMENT_CONTENT_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+] as const satisfies readonly AttachmentContentType[];
