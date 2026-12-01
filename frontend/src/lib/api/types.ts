@@ -35,6 +35,14 @@ export type AvailableSlot = Schemas["AvailableSlotRead"];
 export type AppointmentOrder = Schemas["AppointmentOrder"];
 export type OrderStatus = Schemas["OrderStatus"];
 export type MaintenanceKind = Schemas["MaintenanceKind"];
+export type MaintenanceState = Schemas["MaintenanceState"];
+export type MaintenanceStatus = Schemas["MaintenanceStatusRead"];
+export type ServiceBook = Schemas["ServiceBookRead"];
+export type ServiceHistoryRecord = ServiceBook["history"][number];
+export type WorkshopOrderRecord = Schemas["WorkshopOrderRecord"];
+export type OwnEntryRecord = Schemas["OwnEntryRecord"];
+export type ServiceEntryCreate = Schemas["ServiceEntryCreate"];
+export type StaffVehicleHistory = Schemas["StaffVehicleHistory"];
 export type OrderScope = Schemas["OrderScope"];
 export type StaffOrderSummary = Schemas["StaffOrderSummary"];
 export type StaffOrderDetail = Schemas["StaffOrderDetail"];
@@ -143,3 +151,11 @@ export const PAYMENT_METHODS = [
 ] as const satisfies readonly PaymentMethod[];
 
 export const INVOICE_STATUSES = ["ISSUED", "PAID"] as const satisfies readonly InvoiceStatus[];
+
+export const MAINTENANCE_KINDS = [
+  "OIL_CHANGE",
+  "TECHNICAL_INSPECTION",
+  "BRAKE_FLUID",
+  "AIR_CONDITIONING",
+  "TIMING_BELT",
+] as const satisfies readonly MaintenanceKind[];

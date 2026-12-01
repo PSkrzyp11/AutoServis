@@ -27,7 +27,9 @@ import { usePanelWorkshop } from "@/features/workshop-panel/components/panel-she
 import {
   ANY_BAY_TYPE,
   EMPTY_SERVICE_TYPE_DRAFT,
+  NO_MAINTENANCE_KIND,
   toBayTypeOption,
+  toMaintenanceKindOption,
   type ServiceTypeDraft,
   type ServiceTypeDraftErrors,
   toServiceTypeDraft,
@@ -37,7 +39,7 @@ import {
 } from "@/features/workshop-panel/service-type-form";
 import { useApiErrorMessage } from "@/hooks/use-api-error-message";
 import { useFormatDuration } from "@/hooks/use-format-duration";
-import { BAY_TYPES, type ServiceType, VAT_RATES } from "@/lib/api/types";
+import { BAY_TYPES, MAINTENANCE_KINDS, type ServiceType, VAT_RATES } from "@/lib/api/types";
 import { formatCurrency } from "@/lib/format";
 
 function ServiceTypeFields({
@@ -112,6 +114,21 @@ function ServiceTypeFields({
         {BAY_TYPES.map((type) => (
           <option key={type} value={type}>
             {t(`bayTypes.${type}`)}
+          </option>
+        ))}
+      </SelectField>
+      <SelectField
+        id={`${idPrefix}-maintenance-kind`}
+        label={t("panel.services.maintenanceKind")}
+        value={draft.maintenanceKind}
+        onChange={(event) =>
+          onChange({ ...draft, maintenanceKind: toMaintenanceKindOption(event.target.value) })
+        }
+      >
+        <option value={NO_MAINTENANCE_KIND}>{t("panel.services.noMaintenanceKind")}</option>
+        {MAINTENANCE_KINDS.map((kind) => (
+          <option key={kind} value={kind}>
+            {t(`maintenanceKindTitle.${kind}`)}
           </option>
         ))}
       </SelectField>
@@ -204,7 +221,16 @@ function ServiceTypeRow({ serviceType }: { serviceType: ServiceType }) {
 
   return (
     <TableRow>
-      <TableCell className="font-medium whitespace-normal">{serviceType.name}</TableCell>
+      <TableCell className="whitespace-normal">
+        <span className="font-medium">{serviceType.name}</span>
+        {serviceType.maintenance_kind ? (
+          <span className="block text-xs text-muted-foreground">
+            {t("panel.services.countsAs", {
+              kind: t(`maintenanceKind.${serviceType.maintenance_kind}`),
+            })}
+          </span>
+        ) : null}
+      </TableCell>
       <TableCell>{formatDuration(serviceType.duration_minutes)}</TableCell>
       <TableCell className="tabular-nums">{formatCurrency(serviceType.base_price_net)}</TableCell>
       <TableCell className="tabular-nums">{formatCurrency(serviceType.base_price_gross)}</TableCell>

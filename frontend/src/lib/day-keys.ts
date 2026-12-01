@@ -32,6 +32,10 @@ export function addDays(dayKey: DayKey, days: number): DayKey {
     .slice(0, DAY_KEY_LENGTH);
 }
 
+export function daysBetween(from: DayKey, to: DayKey): number {
+  return Math.round((dayKeyToUtcMidnight(to) - dayKeyToUtcMidnight(from)) / MILLISECONDS_PER_DAY);
+}
+
 export function isoWeekdayOf(dayKey: DayKey): number {
   const jsWeekday = new Date(dayKeyToUtcMidnight(dayKey)).getUTCDay();
   return jsWeekday === SUNDAY_JS_INDEX ? ISO_SUNDAY : jsWeekday;

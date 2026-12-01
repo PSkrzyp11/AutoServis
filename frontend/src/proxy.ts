@@ -12,6 +12,7 @@ import { REDIRECT_QUERY_PARAM, SESSION_HINT_COOKIE } from "@/lib/session";
 const PROTECTED_PATHNAMES: readonly AppPathname[] = [
   "/account",
   "/vehicles",
+  "/vehicles/[vehicleId]/service-book",
   "/appointments",
   "/orders",
   "/orders/[orderId]",
