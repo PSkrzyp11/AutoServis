@@ -119,13 +119,19 @@ function PartRow({
   );
 }
 
-export function InventorySection({ initialSearch }: { initialSearch: string }) {
+export function InventorySection({
+  initialSearch,
+  initialBelowMinimum = false,
+}: {
+  initialSearch: string;
+  initialBelowMinimum?: boolean;
+}) {
   const t = useTranslations();
   const errorMessage = useApiErrorMessage();
   const { workshop, canManage } = usePanelWorkshop();
   const createPart = useCreatePart(workshop.id);
   const [search, setSearch] = useState(initialSearch);
-  const [belowMinimum, setBelowMinimum] = useState(false);
+  const [belowMinimum, setBelowMinimum] = useState(initialBelowMinimum);
   const [includeInactive, setIncludeInactive] = useState(false);
   const [sort, setSort] = useState<SortOption>(DEFAULT_SORT);
   const [offset, setOffset] = useState(0);

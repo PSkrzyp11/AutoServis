@@ -26,6 +26,11 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-success: var(--success);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-axis: var(--chart-axis);
+  --color-chart-cursor: var(--chart-cursor);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -53,6 +58,11 @@
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --radius: 0.625rem;
+  --success: #006300;
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-axis: oklch(0.85 0 0);
+  --chart-cursor: oklch(0.97 0 0);
 }
 
 .dark {
@@ -74,6 +84,11 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
+  --success: #0ca30c;
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-axis: oklch(1 0 0 / 20%);
+  --chart-cursor: oklch(1 0 0 / 6%);
 }
 
 @layer base {

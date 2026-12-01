@@ -31,10 +31,20 @@ export function usePanelWorkshop(): PanelContextValue {
 type PanelTab = {
   href: StaticAppPathname;
   labelKey:
-    "calendar" | "orders" | "inventory" | "invoices" | "workshop" | "bays" | "services" | "team";
+    | "dashboard"
+    | "calendar"
+    | "orders"
+    | "inventory"
+    | "invoices"
+    | "workshop"
+    | "bays"
+    | "services"
+    | "team";
+  managerOnly?: boolean;
 };
 
 const PANEL_TABS: readonly PanelTab[] = [
+  { href: "/panel/dashboard", labelKey: "dashboard", managerOnly: true },
   { href: "/panel/calendar", labelKey: "calendar" },
   { href: "/panel/orders", labelKey: "orders" },
   { href: "/panel/inventory", labelKey: "inventory" },
@@ -45,12 +55,13 @@ const PANEL_TABS: readonly PanelTab[] = [
   { href: "/panel/team", labelKey: "team" },
 ];
 
-function PanelTabs() {
+function PanelTabs({ canManage }: { canManage: boolean }) {
   const t = useTranslations("panel");
   const pathname = usePathname();
+  const tabs = PANEL_TABS.filter((tab) => canManage || !tab.managerOnly);
   return (
     <nav aria-label={t("sectionsLabel")} className="flex flex-wrap gap-1 border-b pb-2">
-      {PANEL_TABS.map((tab) => {
+      {tabs.map((tab) => {
         const isCurrent = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
         return (
           <Link
@@ -117,7 +128,7 @@ export function PanelShell({ children }: { children: ReactNode }) {
         ) : null}
       </header>
       {canManage ? null : <StatusMessage tone="info" message={t("panel.readOnly")} />}
-      <PanelTabs />
+      <PanelTabs canManage={canManage} />
       <PanelContext.Provider value={{ workshop, canManage }}>{children}</PanelContext.Provider>
     </div>
   );

@@ -35,9 +35,15 @@ const NAVIGATION_ITEMS: readonly NavigationItem[] = [
   { href: "/orders", labelKey: "orders", roles: ["CLIENT"], activePrefix: "/orders" },
   { href: "/vehicles", labelKey: "vehicles", roles: null, activePrefix: "/vehicles" },
   {
+    href: "/panel/dashboard",
+    labelKey: "workshopPanel",
+    roles: ["MANAGER"],
+    activePrefix: "/panel",
+  },
+  {
     href: "/panel/calendar",
     labelKey: "workshopPanel",
-    roles: ["MANAGER", "MECHANIC"],
+    roles: ["MECHANIC"],
     activePrefix: "/panel",
   },
   {

@@ -1,6 +1,8 @@
 import type { PartSortField, SortOrder } from "@/lib/api/types";
 
 export const INVENTORY_SEARCH_PARAM = "search";
+export const INVENTORY_BELOW_MINIMUM_PARAM = "belowMinimum";
+export const ENABLED_FLAG = "true";
 
 export type PartFilters = {
   search: string;

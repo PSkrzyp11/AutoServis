@@ -4,7 +4,7 @@ AutoServis is a web platform that connects car owners with car repair workshops.
 
 The user interface is in Polish because the target users are Polish clients and workshops. Everything aimed at developers (code, API, documentation, commits) is in English.
 
-> Status: **Stage 7 of 8 completed** — public workshop search, client vehicles, online booking, a daily workshop calendar, service orders on a live Kanban board, repair estimates with client approval, workshop inventory, an order chat with photos, PDF invoices with payments recorded by the workshop, a vehicle service book with maintenance reminders and in-app notifications.
+> Status: **Stage 7 of 8 completed** — public workshop search, client vehicles, online booking, a daily workshop calendar, service orders on a live Kanban board, repair estimates with client approval, workshop inventory, an order chat with photos, PDF invoices with payments recorded by the workshop, a vehicle service book with maintenance reminders, a manager dashboard and in-app notifications.
 
 ## Features
 
@@ -15,7 +15,7 @@ The user interface is in Polish because the target users are Polish clients and 
 | Client | Follow repair orders (`/zlecenia`) with a progress bar, the diagnosis and the status history, accept or reject repair estimates, talk to the workshop with photos, see and download invoices and keep billing details for company invoices in the account; get live notifications under the bell icon and emails for key status changes |
 | Client | Book a visit (`/warsztaty/[slug]/rezerwacja`): pick a service, vehicle, day and free time slot; see upcoming and past visits and cancel them up to 12 hours ahead (`/wizyty`) |
 | Mechanic | Order board (`/panel/zlecenia`) with drag and drop, keyboard support and live updates, order details with diagnosis, estimates built from the inventory, a chat with the client and photos, status notes and history; inventory (`/panel/magazyn`); daily workshop calendar (`/panel/kalendarz`) with appointments per bay, vehicle check-in with the odometer reading and no-show marking; read-only workshop data, opening hours, bays, services and team |
-| Manager | Everything a mechanic sees plus issuing invoices early, recording payments, the invoice list (`/panel/faktury`), moving any order, assigning mechanics, cancelling appointments and editing workshop data, opening hours, closures, bays and the price list with a required bay type per service |
+| Manager | A dashboard (`/panel/pulpit`) with key figures for a chosen period compared with the period before, a revenue chart, top services, mechanic workload and the current state of the workshop; everything a mechanic sees plus issuing invoices early, recording payments, the invoice list (`/panel/faktury`), moving any order, assigning mechanics, cancelling appointments and editing workshop data, opening hours, closures, bays and the price list with a required bay type per service |
 | Administrator | Manage users and roles (`/admin/uzytkownicy`), create and deactivate workshops and assign staff (`/admin/warsztaty`) |
 
 ## Tech stack
@@ -250,6 +250,8 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 - `GET /api/v1/workshops/{id}/dashboard` returns key figures for a period (the last 30 days by default, at most 366 days) and for the period of the same length right before it: invoiced and paid revenue, orders opened, completed and cancelled, mean and median repair time, estimate acceptance rate and the no-show rate.
 - It also returns a revenue series (daily up to 31 days, weekly from Mondays above that), the top five services, the workload of each mechanic and a snapshot of the workshop now: open orders by status, unassigned orders, unpaid invoices, appointments today and tomorrow and parts below their minimum.
 - Every figure is an SQL aggregate over existing tables, with dates local to the workshop; only managers of the workshop and administrators can read it.
+- The dashboard page (`/panel/pulpit`) is the managers' start page in the panel. It shows the workshop right now (appointments today and tomorrow, orders without a mechanic, unpaid invoices, parts below minimum, open orders by status, each linking to the matching view) above a period filter (7, 30 or 90 days or a custom range, kept in the address so a view can be shared). Below the filter come six key figures with their change against the previous period, coloured by whether the change is good or bad, a Recharts revenue chart with a legend, tooltips and a table view, the top services and the mechanic workload. Mechanics do not see the tab.
+- Chart colours come from a palette checked for colour blindness and contrast against the card background in both themes, and every chart has a text or table equivalent.
 - The demo seed generates about four months of history from patterns in `demo.json` with a fixed random seed: completed and cancelled orders, rejected estimates, unpaid invoices and no-shows. Generated estimates do not take parts from stock, and selected vehicles are kept out so their maintenance stays overdue in the service book.
 
 ### Realtime updates
@@ -285,5 +287,5 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 4. ✅ Repair orders, state machine, Kanban board, WebSockets, notifications
 5. ✅ Cost estimates, inventory, chat with photo attachments
 6. ✅ PDF invoices, payments recorded by the workshop, background emails
-7. ✅ Vehicle service book with maintenance reminders
+7. ✅ Vehicle service book with maintenance reminders and the manager dashboard
 8. End-to-end tests, UI polish, monitoring and deployment
