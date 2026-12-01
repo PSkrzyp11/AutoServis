@@ -102,6 +102,16 @@ docker compose run --rm --no-deps frontend pnpm test
 docker compose run --rm --no-deps frontend pnpm build
 ```
 
+### End-to-end tests
+
+Playwright drives a real Chromium against the production images of the whole stack. The run uses its own Compose project with a freshly seeded database and no published ports, so it never touches the development stack:
+
+```bash
+sh scripts/run-e2e.sh
+```
+
+The suite walks a new client from registration through booking, check-in, diagnosis, the estimate, approval, the invoice and the card payment, checks the service book, the manager dashboard and role access, and runs an axe accessibility audit on the main pages. The HTML report lands in `e2e/playwright-report`.
+
 ### API contract
 
 `backend/openapi.json` is the contract between the backend and the frontend. After changing an endpoint or schema:

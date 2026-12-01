@@ -97,7 +97,12 @@ function CalendarGrid({
   };
 
   return (
-    <div className="hidden overflow-x-auto rounded-lg border md:block">
+    <div
+      tabIndex={0}
+      role="region"
+      aria-label={t("gridScrollLabel")}
+      className="hidden overflow-x-auto rounded-lg border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none md:block"
+    >
       <div role="group" aria-label={t("gridLabel")} className="grid min-w-fit" style={gridStyle}>
         <div className="sticky left-0 z-10 border-b bg-card p-2 text-xs text-muted-foreground">
           {t("time")}

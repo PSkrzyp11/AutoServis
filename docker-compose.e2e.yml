@@ -1,0 +1,79 @@
+name: autoservis-e2e
+
+x-production-backend: &production-backend
+  context: ./backend
+  target: production
+
+x-e2e-environment: &e2e-environment
+  REALTIME_ALLOWED_ORIGINS: '["http://frontend:3000"]'
+  STORAGE_ALLOWED_ORIGINS: '["http://frontend:3000"]'
+  S3_PUBLIC_ENDPOINT_URL: http://seaweedfs:8333
+  FRONTEND_PASSWORD_RESET_URL: http://frontend:3000/nowe-haslo
+
+services:
+  postgres:
+    ports: !reset []
+
+  redis:
+    ports: !reset []
+
+  mailpit:
+    ports: !reset []
+
+  seaweedfs:
+    ports: !reset []
+
+  migrate:
+    build: *production-backend
+    command:
+      - sh
+      - -c
+      - alembic upgrade head && python -m app.cli init-storage && python -m app.cli seed-demo
+    environment: *e2e-environment
+    volumes: !reset []
+
+  backend:
+    build: *production-backend
+    environment: *e2e-environment
+    ports: !reset []
+    volumes: !reset []
+
+  worker:
+    build: *production-backend
+    command: ["arq", "app.workers.settings.WorkerSettings"]
+    environment: *e2e-environment
+    volumes: !reset []
+
+  frontend:
+    build:
+      context: ./frontend
+      target: production
+      args:
+        NEXT_PUBLIC_WS_URL: ws://backend:8000
+    ports: !reset []
+    volumes: !reset []
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  e2e:
+    build: ./e2e
+    ipc: host
+    environment:
+      E2E_BASE_URL: http://frontend:3000
+      E2E_MAILPIT_URL: http://mailpit:8025
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD}
+      CI: ${CI:-}
+    volumes:
+      - ./e2e/playwright-report:/e2e/playwright-report
+      - ./e2e/test-results:/e2e/test-results
+    depends_on:
+      frontend:
+        condition: service_healthy
+      worker:
+        condition: service_started
+      mailpit:
+        condition: service_started
