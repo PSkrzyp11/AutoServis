@@ -19,6 +19,7 @@ export const routing = defineRouting({
     "/appointments": { pl: "/wizyty" },
     "/orders": { pl: "/zlecenia" },
     "/orders/[orderId]": { pl: "/zlecenia/[orderId]" },
+    "/panel/dashboard": { pl: "/panel/pulpit" },
     "/panel/calendar": { pl: "/panel/kalendarz" },
     "/panel/orders": { pl: "/panel/zlecenia" },
     "/panel/orders/[orderId]": { pl: "/panel/zlecenia/[orderId]" },

@@ -26,6 +26,29 @@ const currencyFormatter = new Intl.NumberFormat(APP_FORMAT_LOCALE, {
 
 const numberFormatter = new Intl.NumberFormat(APP_FORMAT_LOCALE);
 
+const percentFormatter = new Intl.NumberFormat(APP_FORMAT_LOCALE, {
+  style: "percent",
+  maximumFractionDigits: 1,
+});
+
+const signedPercentFormatter = new Intl.NumberFormat(APP_FORMAT_LOCALE, {
+  style: "percent",
+  maximumFractionDigits: 0,
+  signDisplay: "exceptZero",
+});
+
+const signedNumberFormatter = new Intl.NumberFormat(APP_FORMAT_LOCALE, {
+  maximumFractionDigits: 1,
+  signDisplay: "exceptZero",
+});
+
+const compactCurrencyFormatter = new Intl.NumberFormat(APP_FORMAT_LOCALE, {
+  style: "currency",
+  currency: APP_CURRENCY,
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
 const weekdayFormatter = new Intl.DateTimeFormat(APP_FORMAT_LOCALE, {
   weekday: "long",
   timeZone: "UTC",
@@ -104,4 +127,20 @@ export function formatCurrency(amount: number | string): string {
 
 export function formatNumber(value: number | string): string {
   return numberFormatter.format(Number(value));
+}
+
+export function formatPercent(fraction: number): string {
+  return percentFormatter.format(fraction);
+}
+
+export function formatSignedPercent(fraction: number): string {
+  return signedPercentFormatter.format(fraction);
+}
+
+export function formatSignedNumber(value: number): string {
+  return signedNumberFormatter.format(value);
+}
+
+export function formatCompactCurrency(amount: number): string {
+  return compactCurrencyFormatter.format(amount);
 }
