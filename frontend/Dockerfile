@@ -15,7 +15,9 @@ CMD ["pnpm", "dev", "--hostname", "0.0.0.0"]
 FROM dependencies AS build
 COPY . .
 ARG BACKEND_INTERNAL_URL=http://backend:8000
-ENV BACKEND_INTERNAL_URL=${BACKEND_INTERNAL_URL}
+ARG NEXT_PUBLIC_WS_URL=
+ENV BACKEND_INTERNAL_URL=${BACKEND_INTERNAL_URL} \
+    NEXT_PUBLIC_WS_URL=${NEXT_PUBLIC_WS_URL}
 RUN pnpm build
 
 FROM node:24-alpine AS production

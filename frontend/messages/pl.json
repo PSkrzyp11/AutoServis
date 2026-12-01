@@ -151,6 +151,7 @@
     "closed": "Według godzin otwarcia warsztat jest w tym dniu nieczynny.",
     "empty": "Brak wizyt w tym dniu.",
     "gridLabel": "Wizyty według stanowisk",
+    "gridScrollLabel": "Siatka wizyt według stanowisk, przewijana w poziomie",
     "time": "Godzina",
     "details": "Szczegóły wizyty",
     "selectHint": "Wybierz wizytę w kalendarzu, aby zobaczyć szczegóły.",

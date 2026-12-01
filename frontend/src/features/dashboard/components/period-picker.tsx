@@ -69,7 +69,7 @@ export function PeriodPicker({ period, today, onChange }: PeriodPickerProps) {
           size="sm"
           variant={isCustom ? "secondary" : "outline"}
           aria-pressed={isCustom}
-          aria-controls={formId}
+          aria-controls={isCustom ? formId : undefined}
           onClick={() => setIsCustom(true)}
         >
           {isCustom ? <CheckIcon aria-hidden="true" className="stroke-3" /> : null}
