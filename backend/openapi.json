@@ -8066,6 +8066,123 @@
         }
       }
     },
+    "/api/v1/workshops/{workshop_id}/dashboard": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Get key figures of a workshop for a period",
+        "description": "Revenue, orders, repair times, estimate acceptance and no-shows for the period and the period of the same length right before it, plus a snapshot of the workshop right now. Dates are local to the workshop; the default period is the last 30 days and the longest is 366 days.",
+        "operationId": "get_dashboard_api_v1_workshops__workshop_id__dashboard_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workshop Id"
+            }
+          },
+          {
+            "name": "from_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First local date",
+              "title": "From Date"
+            },
+            "description": "First local date"
+          },
+          {
+            "name": "to_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last local date, today by default",
+              "title": "To Date"
+            },
+            "description": "Last local date, today by default"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkshopDashboard"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing, invalid or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user is not allowed to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request payload or parameters are invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/users": {
       "get": {
         "tags": [
@@ -9167,6 +9284,38 @@
         ],
         "title": "AppointmentCreate"
       },
+      "AppointmentMetrics": {
+        "properties": {
+          "finished": {
+            "type": "integer",
+            "title": "Finished",
+            "description": "Appointments in the period that were checked in or missed"
+          },
+          "no_show": {
+            "type": "integer",
+            "title": "No Show"
+          },
+          "no_show_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No Show Rate",
+            "description": "Missed share of finished appointments, 0 to 1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "finished",
+          "no_show",
+          "no_show_rate"
+        ],
+        "title": "AppointmentMetrics"
+      },
       "AppointmentOrder": {
         "properties": {
           "id": {
@@ -10139,6 +10288,26 @@
         ],
         "title": "ComponentStatus"
       },
+      "DashboardPeriod": {
+        "properties": {
+          "from_date": {
+            "type": "string",
+            "format": "date",
+            "title": "From Date"
+          },
+          "to_date": {
+            "type": "string",
+            "format": "date",
+            "title": "To Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from_date",
+          "to_date"
+        ],
+        "title": "DashboardPeriod"
+      },
       "DayAvailability": {
         "properties": {
           "day": {
@@ -10594,6 +10763,37 @@
           "quantity"
         ],
         "title": "EstimateLaborItemInput"
+      },
+      "EstimateMetrics": {
+        "properties": {
+          "accepted": {
+            "type": "integer",
+            "title": "Accepted"
+          },
+          "rejected": {
+            "type": "integer",
+            "title": "Rejected"
+          },
+          "acceptance_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceptance Rate",
+            "description": "Accepted share of decided estimates, 0 to 1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accepted",
+          "rejected",
+          "acceptance_rate"
+        ],
+        "title": "EstimateMetrics"
       },
       "EstimatePartItemInput": {
         "properties": {
@@ -11580,6 +11780,36 @@
         ],
         "title": "MechanicAssignment"
       },
+      "MechanicWorkload": {
+        "properties": {
+          "mechanic_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Mechanic Id"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "open_orders": {
+            "type": "integer",
+            "title": "Open Orders"
+          },
+          "completed_orders": {
+            "type": "integer",
+            "title": "Completed Orders",
+            "description": "Orders completed in the period"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mechanic_id",
+          "full_name",
+          "open_orders",
+          "completed_orders"
+        ],
+        "title": "MechanicWorkload"
+      },
       "MessageCreate": {
         "properties": {
           "body": {
@@ -12112,6 +12342,55 @@
           "for_staff"
         ],
         "title": "OrderMessagePayload"
+      },
+      "OrderMetrics": {
+        "properties": {
+          "opened": {
+            "type": "integer",
+            "title": "Opened",
+            "description": "Orders opened at check-in in the period"
+          },
+          "completed": {
+            "type": "integer",
+            "title": "Completed"
+          },
+          "cancelled": {
+            "type": "integer",
+            "title": "Cancelled"
+          },
+          "average_repair_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Repair Hours",
+            "description": "Mean time from check-in to completion of orders completed in the period"
+          },
+          "median_repair_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Repair Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "opened",
+          "completed",
+          "cancelled",
+          "average_repair_hours",
+          "median_repair_hours"
+        ],
+        "title": "OrderMetrics"
       },
       "OrderPerson": {
         "properties": {
@@ -13060,6 +13339,30 @@
         ],
         "title": "PaymentRecord"
       },
+      "PeriodMetrics": {
+        "properties": {
+          "revenue": {
+            "$ref": "#/components/schemas/RevenueMetrics"
+          },
+          "orders": {
+            "$ref": "#/components/schemas/OrderMetrics"
+          },
+          "estimates": {
+            "$ref": "#/components/schemas/EstimateMetrics"
+          },
+          "appointments": {
+            "$ref": "#/components/schemas/AppointmentMetrics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "revenue",
+          "orders",
+          "estimates",
+          "appointments"
+        ],
+        "title": "PeriodMetrics"
+      },
       "PresignedUploadRead": {
         "properties": {
           "url": {
@@ -13169,6 +13472,64 @@
           "enabled"
         ],
         "title": "RemindersUpdate"
+      },
+      "RevenueMetrics": {
+        "properties": {
+          "invoiced_gross": {
+            "type": "string",
+            "title": "Invoiced Gross",
+            "description": "Gross total of invoices issued in the period"
+          },
+          "invoice_count": {
+            "type": "integer",
+            "title": "Invoice Count"
+          },
+          "paid_gross": {
+            "type": "string",
+            "title": "Paid Gross",
+            "description": "Gross total of payments recorded in the period"
+          }
+        },
+        "type": "object",
+        "required": [
+          "invoiced_gross",
+          "invoice_count",
+          "paid_gross"
+        ],
+        "title": "RevenueMetrics"
+      },
+      "RevenuePoint": {
+        "properties": {
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start",
+            "description": "First day of the bucket"
+          },
+          "invoiced_gross": {
+            "type": "string",
+            "title": "Invoiced Gross"
+          },
+          "paid_gross": {
+            "type": "string",
+            "title": "Paid Gross"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period_start",
+          "invoiced_gross",
+          "paid_gross"
+        ],
+        "title": "RevenuePoint"
+      },
+      "SeriesGranularity": {
+        "type": "string",
+        "enum": [
+          "DAY",
+          "WEEK"
+        ],
+        "title": "SeriesGranularity"
       },
       "ServiceBookRead": {
         "properties": {
@@ -14335,6 +14696,23 @@
         ],
         "title": "StaffVehicleHistory"
       },
+      "StatusCount": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "count"
+        ],
+        "title": "StatusCount"
+      },
       "StockMovementCreate": {
         "properties": {
           "reason": {
@@ -14466,6 +14844,36 @@
           "ESTIMATE_ACCEPTED"
         ],
         "title": "StockMovementReason"
+      },
+      "TopService": {
+        "properties": {
+          "service_type_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Type Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "completed_orders": {
+            "type": "integer",
+            "title": "Completed Orders"
+          },
+          "invoiced_gross": {
+            "type": "string",
+            "title": "Invoiced Gross",
+            "description": "Gross total of invoices of those orders"
+          }
+        },
+        "type": "object",
+        "required": [
+          "service_type_id",
+          "name",
+          "completed_orders",
+          "invoiced_gross"
+        ],
+        "title": "TopService"
       },
       "UnreadNotificationCount": {
         "properties": {
@@ -14914,6 +15322,63 @@
         ],
         "title": "WorkshopCreate"
       },
+      "WorkshopDashboard": {
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/DashboardPeriod"
+          },
+          "previous_period": {
+            "$ref": "#/components/schemas/DashboardPeriod",
+            "description": "Period of the same length right before, used for comparison"
+          },
+          "current": {
+            "$ref": "#/components/schemas/PeriodMetrics"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/PeriodMetrics"
+          },
+          "granularity": {
+            "$ref": "#/components/schemas/SeriesGranularity"
+          },
+          "revenue_series": {
+            "items": {
+              "$ref": "#/components/schemas/RevenuePoint"
+            },
+            "type": "array",
+            "title": "Revenue Series"
+          },
+          "top_services": {
+            "items": {
+              "$ref": "#/components/schemas/TopService"
+            },
+            "type": "array",
+            "title": "Top Services"
+          },
+          "mechanics": {
+            "items": {
+              "$ref": "#/components/schemas/MechanicWorkload"
+            },
+            "type": "array",
+            "title": "Mechanics"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/WorkshopSnapshot"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "previous_period",
+          "current",
+          "previous",
+          "granularity",
+          "revenue_series",
+          "top_services",
+          "mechanics",
+          "snapshot"
+        ],
+        "title": "WorkshopDashboard"
+      },
       "WorkshopMemberCreate": {
         "properties": {
           "user_id": {
@@ -15212,6 +15677,53 @@
         ],
         "title": "WorkshopRead"
       },
+      "WorkshopSnapshot": {
+        "properties": {
+          "open_orders_by_status": {
+            "items": {
+              "$ref": "#/components/schemas/StatusCount"
+            },
+            "type": "array",
+            "title": "Open Orders By Status"
+          },
+          "unassigned_open_orders": {
+            "type": "integer",
+            "title": "Unassigned Open Orders"
+          },
+          "outstanding_gross": {
+            "type": "string",
+            "title": "Outstanding Gross",
+            "description": "Gross total of all unpaid invoices"
+          },
+          "outstanding_count": {
+            "type": "integer",
+            "title": "Outstanding Count"
+          },
+          "appointments_today": {
+            "type": "integer",
+            "title": "Appointments Today"
+          },
+          "appointments_tomorrow": {
+            "type": "integer",
+            "title": "Appointments Tomorrow"
+          },
+          "low_stock_parts": {
+            "type": "integer",
+            "title": "Low Stock Parts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "open_orders_by_status",
+          "unassigned_open_orders",
+          "outstanding_gross",
+          "outstanding_count",
+          "appointments_today",
+          "appointments_tomorrow",
+          "low_stock_parts"
+        ],
+        "title": "WorkshopSnapshot"
+      },
       "WorkshopStaffDetail": {
         "properties": {
           "id": {
@@ -15487,6 +15999,10 @@
     {
       "name": "vehicles",
       "description": "Vehicles owned by the signed in user"
+    },
+    {
+      "name": "dashboard",
+      "description": "Key figures of a workshop for its managers"
     },
     {
       "name": "service-book",

@@ -61,13 +61,13 @@ Create an administrator account:
 docker compose exec backend python -m app.cli create-admin --email admin@autoservis.pl --full-name "Administrator"
 ```
 
-Load demo data (two workshops in Warsaw and Kraków, their staff, clients and vehicles):
+Load demo data (two workshops in Warsaw and Kraków, their staff, clients, vehicles and about four months of order history):
 
 ```bash
 docker compose exec backend python -m app.cli seed-demo
 ```
 
-The command is idempotent and refuses to run when `APP_ENV=production`. All demo accounts use the password from `DEMO_USER_PASSWORD` in `.env`, for example:
+The command is idempotent and refuses to run when `APP_ENV=production`. Orders and their history are only added to workshops that have no orders yet, so a database seeded before this version needs a reset (`docker compose down -v`) to show the generated history. All demo accounts use the password from `DEMO_USER_PASSWORD` in `.env`, for example:
 
 | Role | Email |
 | --- | --- |
@@ -244,6 +244,13 @@ Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `de
 - A daily ARQ job sends an email and an in-app notification when an item becomes due soon or overdue. A row in `maintenance_reminders` with a unique key per vehicle, item, cycle and state guarantees one reminder per state and cycle, and owners can turn reminders off per vehicle.
 - The owner downloads the service book as a PDF rendered on request with WeasyPrint.
 - In the app the service book page lists the plan with items needing attention first and the days or kilometres left, the merged history with invoice items, a form for own entries and the reminders switch. Managers pick the maintenance item in the price list, and the staff order view shows the intake mileage and the earlier visits in the same workshop. Maintenance reminders in the notification bell open the service book of the vehicle.
+
+### Manager dashboard
+
+- `GET /api/v1/workshops/{id}/dashboard` returns key figures for a period (the last 30 days by default, at most 366 days) and for the period of the same length right before it: invoiced and paid revenue, orders opened, completed and cancelled, mean and median repair time, estimate acceptance rate and the no-show rate.
+- It also returns a revenue series (daily up to 31 days, weekly from Mondays above that), the top five services, the workload of each mechanic and a snapshot of the workshop now: open orders by status, unassigned orders, unpaid invoices, appointments today and tomorrow and parts below their minimum.
+- Every figure is an SQL aggregate over existing tables, with dates local to the workshop; only managers of the workshop and administrators can read it.
+- The demo seed generates about four months of history from patterns in `demo.json` with a fixed random seed: completed and cancelled orders, rejected estimates, unpaid invoices and no-shows. Generated estimates do not take parts from stock, and selected vehicles are kept out so their maintenance stays overdue in the service book.
 
 ### Realtime updates
 

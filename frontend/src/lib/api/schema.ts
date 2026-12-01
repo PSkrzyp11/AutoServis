@@ -1247,6 +1247,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workshops/{workshop_id}/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_dashboard_api_v1_workshops__workshop_id__dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -1384,6 +1400,11 @@ export interface components {
             vehicle_id: string;
             start_at: string;
             problem_description?: string | null;
+        };
+        AppointmentMetrics: {
+            finished: number;
+            no_show: number;
+            no_show_rate: number | null;
         };
         AppointmentOrder: {
             id: string;
@@ -1536,6 +1557,10 @@ export interface components {
             reason: string | null;
         };
         ComponentStatus: "ok" | "unavailable";
+        DashboardPeriod: {
+            from_date: string;
+            to_date: string;
+        };
         DayAvailability: {
             day: string;
             service_type_id: string;
@@ -1602,6 +1627,11 @@ export interface components {
             quantity: number | string;
             unit_price_net?: (number | string) | null;
             vat_rate?: number | string | null;
+        };
+        EstimateMetrics: {
+            accepted: number;
+            rejected: number;
+            acceptance_rate: number | null;
         };
         EstimatePartItemInput: {
             type: "PART";
@@ -1756,6 +1786,12 @@ export interface components {
         MechanicAssignment: {
             mechanic_id: string | null;
         };
+        MechanicWorkload: {
+            mechanic_id: string;
+            full_name: string;
+            open_orders: number;
+            completed_orders: number;
+        };
         MessageCreate: {
             body?: string | null;
             attachment_ids?: string[];
@@ -1837,6 +1873,13 @@ export interface components {
             vehicle: string;
             author: string;
             for_staff: boolean;
+        };
+        OrderMetrics: {
+            opened: number;
+            completed: number;
+            cancelled: number;
+            average_repair_hours: number | null;
+            median_repair_hours: number | null;
         };
         OrderPerson: {
             id: string;
@@ -1984,6 +2027,12 @@ export interface components {
             method: components["schemas"]["PaymentMethod"];
             note?: string | null;
         };
+        PeriodMetrics: {
+            revenue: components["schemas"]["RevenueMetrics"];
+            orders: components["schemas"]["OrderMetrics"];
+            estimates: components["schemas"]["EstimateMetrics"];
+            appointments: components["schemas"]["AppointmentMetrics"];
+        };
         PresignedUploadRead: {
             url: string;
             fields: {
@@ -2004,6 +2053,17 @@ export interface components {
         RemindersUpdate: {
             enabled: boolean;
         };
+        RevenueMetrics: {
+            invoiced_gross: string;
+            invoice_count: number;
+            paid_gross: string;
+        };
+        RevenuePoint: {
+            period_start: string;
+            invoiced_gross: string;
+            paid_gross: string;
+        };
+        SeriesGranularity: "DAY" | "WEEK";
         ServiceBookRead: {
             vehicle: components["schemas"]["VehicleRead"];
             reminders_enabled: boolean;
@@ -2171,6 +2231,10 @@ export interface components {
             mileage_km: number | null;
             orders: components["schemas"]["WorkshopOrderRecord"][];
         };
+        StatusCount: {
+            status: components["schemas"]["OrderStatus"];
+            count: number;
+        };
         StockMovementCreate: {
             reason: components["schemas"]["ManualMovementReason"];
             delta: number | string;
@@ -2188,6 +2252,12 @@ export interface components {
             created_at: string;
         };
         StockMovementReason: "DELIVERY" | "CORRECTION" | "ESTIMATE_ACCEPTED";
+        TopService: {
+            service_type_id: string;
+            name: string;
+            completed_orders: number;
+            invoiced_gross: string;
+        };
         UnreadNotificationCount: {
             unread_count: number;
         };
@@ -2250,6 +2320,17 @@ export interface components {
             phone: string;
             email: string;
         };
+        WorkshopDashboard: {
+            period: components["schemas"]["DashboardPeriod"];
+            previous_period: components["schemas"]["DashboardPeriod"];
+            current: components["schemas"]["PeriodMetrics"];
+            previous: components["schemas"]["PeriodMetrics"];
+            granularity: components["schemas"]["SeriesGranularity"];
+            revenue_series: components["schemas"]["RevenuePoint"][];
+            top_services: components["schemas"]["TopService"][];
+            mechanics: components["schemas"]["MechanicWorkload"][];
+            snapshot: components["schemas"]["WorkshopSnapshot"];
+        };
         WorkshopMemberCreate: {
             user_id: string;
         };
@@ -2300,6 +2381,15 @@ export interface components {
             is_active: boolean;
             labor_rate_net: string;
             created_at: string;
+        };
+        WorkshopSnapshot: {
+            open_orders_by_status: components["schemas"]["StatusCount"][];
+            unassigned_open_orders: number;
+            outstanding_gross: string;
+            outstanding_count: number;
+            appointments_today: number;
+            appointments_tomorrow: number;
+            low_stock_parts: number;
         };
         WorkshopStaffDetail: {
             id: string;
@@ -7221,6 +7311,62 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffVehicleHistory"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_dashboard_api_v1_workshops__workshop_id__dashboard_get: {
+        parameters: {
+            query?: {
+                from_date?: string | null;
+                to_date?: string | null;
+            };
+            header?: never;
+            path: {
+                workshop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkshopDashboard"];
                 };
             };
             401: {

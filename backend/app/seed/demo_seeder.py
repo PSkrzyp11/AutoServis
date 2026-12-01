@@ -44,6 +44,7 @@ from app.repositories.workshop_schedule_repository import WorkshopScheduleReposi
 from app.schemas.service_type import ServiceTypeCreate
 from app.schemas.vehicle import VehicleCreate
 from app.schemas.workshop import OpeningHoursUpdate, WorkshopCreate
+from app.seed.history import SeedMissedVisit, generate_history
 from app.seed.schemas import (
     INVOICED_STATUSES,
     SeedClient,
@@ -52,10 +53,11 @@ from app.seed.schemas import (
     SeedPart,
     SeedPerson,
     SeedWorkshop,
+    order_path,
 )
 from app.services.estimate_pricing import PricedLine, estimate_totals, line_amounts
 from app.services.invoice_issuer import InvoiceIssuer
-from app.services.order_workflow import is_closed, path_to
+from app.services.order_workflow import is_closed
 from app.services.service_book_service import local_today
 from app.services.workshop_schedule_service import WorkshopScheduleService
 from app.services.workshop_service import WorkshopService
@@ -63,6 +65,7 @@ from app.services.workshop_service import WorkshopService
 MAX_HISTORY_STEP = timedelta(hours=3)
 LABOR_VAT_RATE = Decimal(23)
 DEMO_PAYMENT_DAYS = 7
+DEMO_DAILY_KILOMETRES = 40
 
 logger = get_logger()
 
@@ -82,6 +85,13 @@ class SeedSummary:
     invoices_created: int = 0
     billing_profiles_created: int = 0
     service_entries_created: int = 0
+    missed_visits_created: int = 0
+
+
+def intake_mileage(current_mileage_km: int | None, days_ago: int) -> int | None:
+    if current_mileage_km is None:
+        return None
+    return max(0, current_mileage_km - days_ago * DEMO_DAILY_KILOMETRES)
 
 
 def adjusted_price(price: Decimal, adjustment_percent: int) -> Decimal:
@@ -115,7 +125,8 @@ class DemoSeeder:
                 await self._ensure_vehicle(client, vehicle_data)
             await self._ensure_billing_profile(client, client_data)
             await self._ensure_service_entries(client, client_data)
-        await self._seed_orders(data.orders)
+        history = generate_history(data, local_today())
+        await self._seed_orders([*history.orders, *data.orders], history.missed_visits)
         await self._session.commit()
         logger.info("demo_data_seeded", **asdict(self._summary))
         return self._summary
@@ -271,7 +282,11 @@ class DemoSeeder:
         await self._session.flush()
         self._summary.vehicles_created += 1
 
-    async def _seed_orders(self, orders: list[SeedOrder]) -> None:
+    async def _seed_orders(
+        self,
+        orders: list[SeedOrder],
+        missed_visits: list[SeedMissedVisit],
+    ) -> None:
         workshops_seeded_now: set[uuid.UUID] = set()
         for data in orders:
             workshop = await self._workshops.get_by_slug(slugify(data.workshop))
@@ -284,6 +299,41 @@ class DemoSeeder:
                 continue
             workshops_seeded_now.add(workshop.id)
             await self._create_order(workshop, data)
+        for visit in missed_visits:
+            workshop = await self._workshops.get_by_slug(slugify(visit.workshop))
+            if workshop is not None and workshop.id in workshops_seeded_now:
+                await self._create_missed_visit(workshop, visit)
+
+    async def _create_missed_visit(self, workshop: Workshop, visit: SeedMissedVisit) -> None:
+        client = await self._users.get_by_email(visit.client_email)
+        vehicle = (
+            await self._vehicles.find_active_by_owner_and_plate(client.id, visit.plate_number)
+            if client
+            else None
+        )
+        service_type = await self._service_types.get_by_name(workshop.id, visit.service)
+        bay = await self._bays.get_by_name(workshop.id, visit.bay)
+        if client is None or vehicle is None or service_type is None or bay is None:
+            message = f"Demo visit references missing data: {visit.plate_number}"
+            raise ValueError(message)
+        timezone = ZoneInfo(workshop.timezone)
+        local_day = utc_now().astimezone(timezone).date() - timedelta(days=visit.days_ago)
+        start_at = datetime.combine(local_day, visit.start_time, tzinfo=timezone).astimezone(UTC)
+        self._session.add(
+            Appointment(
+                workshop_id=workshop.id,
+                bay_id=bay.id,
+                vehicle_id=vehicle.id,
+                client_id=client.id,
+                service_type_id=service_type.id,
+                start_at=start_at,
+                end_at=start_at + timedelta(minutes=service_type.duration_minutes),
+                status=AppointmentStatus.NO_SHOW,
+                reminder_sent_at=start_at,
+            )
+        )
+        await self._session.flush()
+        self._summary.missed_visits_created += 1
 
     async def _create_order(self, workshop: Workshop, data: SeedOrder) -> None:
         client = await self._users.get_by_email(data.client_email)
@@ -318,8 +368,11 @@ class DemoSeeder:
         self._session.add(appointment)
         await self._session.flush()
 
-        path = path_to(data.status)
-        step = min(MAX_HISTORY_STEP, (utc_now() - start_at) / len(path))
+        path = order_path(data)
+        longest_step = (
+            timedelta(minutes=data.step_minutes) if data.step_minutes else MAX_HISTORY_STEP
+        )
+        step = min(longest_step, (utc_now() - start_at) / len(path))
         changed_at = [start_at + step * index for index in range(len(path))]
         order = ServiceOrder(
             id=uuid.uuid4(),
@@ -328,7 +381,7 @@ class DemoSeeder:
             mechanic_id=mechanic.id if mechanic else None,
             status=data.status,
             diagnosis=data.diagnosis,
-            intake_mileage_km=vehicle.mileage_km,
+            intake_mileage_km=intake_mileage(vehicle.mileage_km, data.days_ago),
             status_changed_at=changed_at[-1],
             closed_at=changed_at[-1] if is_closed(data.status) else None,
             created_at=start_at,
@@ -440,17 +493,24 @@ class DemoSeeder:
         client_id: uuid.UUID,
     ) -> None:
         approval_index = path.index(OrderStatus.WAITING_FOR_APPROVAL)
-        accepted = data.status is not OrderStatus.WAITING_FOR_APPROVAL
-        decided_at = changed_at[approval_index + 1] if accepted else None
+        decided = data.status is not OrderStatus.WAITING_FOR_APPROVAL
+        accepted = decided and not data.estimate_rejected
+        decided_at = changed_at[approval_index + 1] if decided else None
+        if not decided:
+            estimate_status = EstimateStatus.SENT
+        elif accepted:
+            estimate_status = EstimateStatus.ACCEPTED
+        else:
+            estimate_status = EstimateStatus.REJECTED
         estimate = Estimate(
             id=uuid.uuid4(),
             order_id=order.id,
             version=1,
-            status=EstimateStatus.ACCEPTED if accepted else EstimateStatus.SENT,
+            status=estimate_status,
             created_by_id=order.mechanic_id,
             sent_at=changed_at[approval_index],
             decided_at=decided_at,
-            decided_by_id=client_id if accepted else None,
+            decided_by_id=client_id if decided else None,
         )
         self._session.add(estimate)
         priced: list[PricedLine] = []
@@ -490,7 +550,7 @@ class DemoSeeder:
         estimate.total_vat = totals.total_vat
         estimate.total_gross = totals.total_gross
         await self._session.flush()
-        if decided_at is not None:
+        if accepted and data.consumes_stock:
             for part, quantity in used_parts:
                 part.quantity -= quantity
                 self._parts.add_movement(

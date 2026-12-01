@@ -16,7 +16,9 @@ from app.models.service_order import OrderStatusHistory, ServiceOrder
 from app.models.service_type import ServiceType
 from app.models.workshop import Workshop
 from app.seed.demo_seeder import DemoSeeder, adjusted_price
+from app.seed.history import generate_history
 from app.seed.schemas import INVOICED_STATUSES, load_seed_data
+from app.services.service_book_service import local_today
 from app.services.workshop_service import WorkshopPermission, WorkshopService
 
 DEMO_PASSWORD = "Demo-haslo-testowe-1"
@@ -24,6 +26,8 @@ DEMO_PASSWORD = "Demo-haslo-testowe-1"
 
 async def test_demo_seed_is_idempotent(db_session: AsyncSession) -> None:
     data = load_seed_data()
+    history = generate_history(data, local_today())
+    orders = [*history.orders, *data.orders]
 
     first_run = await DemoSeeder(db_session, DEMO_PASSWORD).run(data)
     second_run = await DemoSeeder(db_session, DEMO_PASSWORD).run(data)
@@ -31,11 +35,12 @@ async def test_demo_seed_is_idempotent(db_session: AsyncSession) -> None:
     assert first_run.workshops_created == len(data.workshops)
     assert first_run.vehicles_created == sum(len(client.vehicles) for client in data.clients)
     assert first_run.memberships_created == sum(len(item.staff) for item in data.workshops)
-    assert first_run.orders_created == len(data.orders)
+    assert first_run.orders_created == len(orders)
+    assert first_run.missed_visits_created == len(history.missed_visits)
     assert first_run.parts_created == sum(len(item.stock) for item in data.workshops)
-    assert first_run.estimates_created == sum(1 for order in data.orders if order.estimate)
+    assert first_run.estimates_created == sum(1 for order in orders if order.estimate)
     assert first_run.invoices_created == sum(
-        1 for order in data.orders if order.status in INVOICED_STATUSES
+        1 for order in orders if order.status in INVOICED_STATUSES
     )
     assert first_run.billing_profiles_created == sum(1 for item in data.clients if item.billing)
     assert first_run.service_entries_created == sum(
