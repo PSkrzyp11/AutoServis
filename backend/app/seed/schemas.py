@@ -20,7 +20,11 @@ from app.services.order_workflow import path_to
 
 DEMO_DATA_FILE = Path(__file__).resolve().parent / "data" / "pl" / "demo.json"
 MAX_PRICE_ADJUSTMENT_PERCENT = 50
-MAX_ORDER_AGE_DAYS = 30
+MAX_ORDER_AGE_DAYS = 180
+MAX_HISTORY_DAYS = MAX_ORDER_AGE_DAYS
+MIN_STEP_MINUTES = 15
+MAX_STEP_MINUTES = 24 * 60
+MAX_PERCENT = 100
 MAX_SERVICE_ENTRY_AGE_DAYS = 3650
 INVOICED_STATUSES = frozenset({OrderStatus.READY, OrderStatus.COMPLETED})
 
@@ -119,11 +123,26 @@ class SeedOrder(BaseModel):
     diagnosis: DiagnosisText | None = None
     estimate: list[SeedEstimateItem] = Field(default_factory=list)
     paid_with: PaymentMethod | None = None
+    estimate_rejected: bool = Field(
+        default=False,
+        description="The client rejected the estimate and the order was cancelled",
+    )
+    consumes_stock: bool = True
+    step_minutes: int | None = Field(default=None, ge=MIN_STEP_MINUTES, le=MAX_STEP_MINUTES)
 
     @model_validator(mode="after")
     def validate_payment(self) -> Self:
         if self.paid_with is not None and self.status not in INVOICED_STATUSES:
             message = f"Only ready or completed orders can be paid, not {self.status.value}"
+            raise ValueError(message)
+        return self
+
+    @model_validator(mode="after")
+    def validate_rejection(self) -> Self:
+        if self.estimate_rejected and (
+            self.status is not OrderStatus.CANCELLED or self.diagnosis is None or not self.estimate
+        ):
+            message = "A rejected estimate needs a cancelled order with a diagnosis and an estimate"
             raise ValueError(message)
         return self
 
@@ -136,6 +155,67 @@ class SeedOrder(BaseModel):
         return self
 
 
+def order_path(data: SeedOrder) -> list[OrderStatus]:
+    if data.estimate_rejected:
+        return [*path_to(OrderStatus.WAITING_FOR_APPROVAL), OrderStatus.CANCELLED]
+    return path_to(data.status)
+
+
+class SeedHistoryTemplate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    service: str
+    bay: str
+    diagnosis: DiagnosisText
+    estimate: list[SeedEstimateItem] = Field(min_length=1)
+
+
+class SeedHistoryWorkshop(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    workshop: str
+    templates: list[SeedHistoryTemplate] = Field(min_length=1)
+
+
+class SeedOrderHistory(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    random_seed: int
+    from_days_ago: int = Field(ge=1, le=MAX_HISTORY_DAYS)
+    to_days_ago: int = Field(ge=1, le=MAX_HISTORY_DAYS)
+    min_visits_per_day: int = Field(ge=0)
+    max_visits_per_day: int = Field(ge=1)
+    first_visit_time: time
+    min_step_minutes: int = Field(ge=MIN_STEP_MINUTES, le=MAX_STEP_MINUTES)
+    max_step_minutes: int = Field(ge=MIN_STEP_MINUTES, le=MAX_STEP_MINUTES)
+    no_show_percent: int = Field(ge=0, le=MAX_PERCENT)
+    cancelled_percent: int = Field(ge=0, le=MAX_PERCENT)
+    rejected_percent: int = Field(ge=0, le=MAX_PERCENT)
+    unpaid_percent: int = Field(ge=0, le=MAX_PERCENT)
+    payment_methods: list[PaymentMethod] = Field(min_length=1)
+    excluded_plates: list[PlateNumber] = Field(
+        default_factory=list,
+        description="Vehicles kept out of the history, e.g. to keep their maintenance overdue",
+    )
+    workshops: list[SeedHistoryWorkshop]
+
+    @model_validator(mode="after")
+    def validate_ranges(self) -> Self:
+        if self.from_days_ago > self.to_days_ago:
+            message = "History must start before it ends"
+            raise ValueError(message)
+        if self.min_visits_per_day > self.max_visits_per_day:
+            message = "Minimum visits per day cannot exceed the maximum"
+            raise ValueError(message)
+        if self.min_step_minutes > self.max_step_minutes:
+            message = "Minimum step cannot exceed the maximum"
+            raise ValueError(message)
+        if self.no_show_percent + self.cancelled_percent + self.rejected_percent > MAX_PERCENT:
+            message = "Visit outcome percentages cannot exceed 100"
+            raise ValueError(message)
+        return self
+
+
 class SeedData(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -144,6 +224,28 @@ class SeedData(BaseModel):
     workshops: list[SeedWorkshop]
     clients: list[SeedClient]
     orders: list[SeedOrder]
+    order_history: SeedOrderHistory | None = None
+
+    @model_validator(mode="after")
+    def validate_history_after_orders(self) -> Self:
+        history = self.order_history
+        if history is None:
+            return self
+        oldest_listed_order = max((order.days_ago for order in self.orders), default=0)
+        if history.from_days_ago <= oldest_listed_order:
+            message = "Generated history must be older than the listed demo orders"
+            raise ValueError(message)
+        excluded = set(history.excluded_plates)
+        vehicles = sum(
+            1
+            for client in self.clients
+            for vehicle in client.vehicles
+            if vehicle.plate_number not in excluded
+        )
+        if history.max_visits_per_day * len(history.workshops) > vehicles:
+            message = "Not enough demo vehicles for the generated visits per day"
+            raise ValueError(message)
+        return self
 
 
 def load_seed_data(path: Path = DEMO_DATA_FILE) -> SeedData:

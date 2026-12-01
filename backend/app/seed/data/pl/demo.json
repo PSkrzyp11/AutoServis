@@ -185,6 +185,46 @@
       "billing": { "company_name": "Król Transport sp. z o.o.", "tax_id": "6772354913", "street": "ul. Wielicka 112", "postal_code": "30-552", "city": "Kraków" }
     }
   ],
+  "order_history": {
+    "random_seed": 2026,
+    "from_days_ago": 8,
+    "to_days_ago": 120,
+    "min_visits_per_day": 1,
+    "max_visits_per_day": 3,
+    "first_visit_time": "08:00",
+    "min_step_minutes": 45,
+    "max_step_minutes": 600,
+    "no_show_percent": 6,
+    "cancelled_percent": 4,
+    "rejected_percent": 10,
+    "unpaid_percent": 5,
+    "payment_methods": ["CARD", "CARD", "CASH", "TRANSFER"],
+    "excluded_plates": ["WA 58213"],
+    "workshops": [
+      {
+        "workshop": "Auto Serwis Mokotów",
+        "templates": [
+        { "service": "Wymiana oleju i filtrów", "bay": "Podnośnik A", "diagnosis": "Wymiana oleju 5W-30 oraz filtrów oleju i powietrza. Bez dodatkowych usterek.", "estimate": [{"part": "OLEJ-5W30", "quantity": 5}, {"part": "FILTR-OLEJU", "quantity": 1}, {"part": "FILTR-POW", "quantity": 1}, {"labor": "Wymiana oleju i filtrów", "quantity": 1}] },
+        { "service": "Wymiana klocków hamulcowych (jedna oś)", "bay": "Podnośnik A", "diagnosis": "Klocki osi przedniej zużyte, tarcze poniżej minimum. Wymiana kompletu na osi przedniej.", "estimate": [{"part": "KLOCKI-PRZOD", "quantity": 1}, {"part": "TARCZE-PRZOD", "quantity": 1}, {"labor": "Wymiana klocków i tarcz osi przedniej", "quantity": 1.5}] },
+        { "service": "Przegląd okresowy", "bay": "Stanowisko 1", "diagnosis": "Przegląd okresowy z wymianą filtra kabinowego i świec zapłonowych.", "estimate": [{"part": "FILTR-KAB", "quantity": 1}, {"part": "SWIECA-ZAPL", "quantity": 4}, {"labor": "Przegląd okresowy z wymianą świec", "quantity": 2}] },
+        { "service": "Serwis klimatyzacji", "bay": "Stanowisko 1", "diagnosis": "Odgrzybianie układu i uzupełnienie czynnika R1234yf.", "estimate": [{"part": "CZYNNIK-R1234YF", "quantity": 5}, {"labor": "Odgrzybianie i napełnienie klimatyzacji", "quantity": 1}] },
+        { "service": "Diagnostyka komputerowa", "bay": "Stanowisko diagnostyczne", "diagnosis": "Błąd zapłonu na drugim cylindrze. Uszkodzona cewka zapłonowa do wymiany.", "estimate": [{"part": "CEWKA-ZAPL", "quantity": 1}, {"labor": "Wymiana cewki zapłonowej", "quantity": 0.5}] },
+        { "service": "Wymiana opon (komplet)", "bay": "Wulkanizacja", "diagnosis": "Wymiana kompletu opon, wyważenie kół, kontrola ciśnienia.", "estimate": [{"labor": "Wymiana i wyważenie kompletu opon", "quantity": 1}] }
+        ]
+      },
+      {
+        "workshop": "Garaż pod Wawelem",
+        "templates": [
+        { "service": "Wymiana oleju i filtrów", "bay": "Podnośnik", "diagnosis": "Wymiana oleju 5W-30 oraz filtrów oleju i powietrza. Bez dodatkowych usterek.", "estimate": [{"part": "OLEJ-5W30", "quantity": 5}, {"part": "FILTR-OLEJU", "quantity": 1}, {"part": "FILTR-POW", "quantity": 1}, {"labor": "Wymiana oleju i filtrów", "quantity": 1}] },
+        { "service": "Wymiana klocków hamulcowych (jedna oś)", "bay": "Podnośnik", "diagnosis": "Klocki osi przedniej zużyte, tarcze poniżej minimum. Wymiana kompletu na osi przedniej.", "estimate": [{"part": "KLOCKI-PRZOD", "quantity": 1}, {"part": "TARCZE-PRZOD", "quantity": 1}, {"labor": "Wymiana klocków i tarcz osi przedniej", "quantity": 1.5}] },
+        { "service": "Przegląd okresowy", "bay": "Stanowisko 1", "diagnosis": "Przegląd okresowy z wymianą filtra kabinowego i świec zapłonowych.", "estimate": [{"part": "FILTR-KAB", "quantity": 1}, {"part": "SWIECA-ZAPL", "quantity": 4}, {"labor": "Przegląd okresowy z wymianą świec", "quantity": 2}] },
+        { "service": "Serwis klimatyzacji", "bay": "Stanowisko 1", "diagnosis": "Odgrzybianie układu i uzupełnienie czynnika R1234yf.", "estimate": [{"part": "CZYNNIK-R1234YF", "quantity": 5}, {"labor": "Odgrzybianie i napełnienie klimatyzacji", "quantity": 1}] },
+        { "service": "Diagnostyka komputerowa", "bay": "Stanowisko 2", "diagnosis": "Błąd zapłonu na drugim cylindrze. Uszkodzona cewka zapłonowa do wymiany.", "estimate": [{"part": "CEWKA-ZAPL", "quantity": 1}, {"labor": "Wymiana cewki zapłonowej", "quantity": 0.5}] },
+        { "service": "Wymiana opon (komplet)", "bay": "Wulkanizacja", "diagnosis": "Wymiana kompletu opon, wyważenie kół, kontrola ciśnienia.", "estimate": [{"labor": "Wymiana i wyważenie kompletu opon", "quantity": 1}] }
+        ]
+      }
+    ]
+  },
   "orders": [
     { "workshop": "Auto Serwis Mokotów", "client_email": "magdalena.jankowska@example.com", "plate_number": "WA 58213", "service": "Diagnostyka komputerowa", "bay": "Stanowisko diagnostyczne", "mechanic_email": null, "days_ago": 1, "start_time": "08:00", "status": "RECEIVED" },
     { "workshop": "Auto Serwis Mokotów", "client_email": "piotr.mazur@example.com", "plate_number": "WE 3K721", "service": "Wymiana klocków hamulcowych (jedna oś)", "bay": "Podnośnik A", "mechanic_email": "marek.kaminski@example.com", "days_ago": 1, "start_time": "09:00", "status": "DIAGNOSIS", "diagnosis": "Klocki przednie zużyte do 2 mm, na tarczach wyraźny rant. Sprawdzam stan osi tylnej." },

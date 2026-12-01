@@ -24,6 +24,7 @@ from app.services.appointment_service import AppointmentService
 from app.services.auth_service import AuthService
 from app.services.billing_profile_service import BillingProfileService
 from app.services.chat_service import ChatService
+from app.services.dashboard_service import DashboardService
 from app.services.estimate_service import EstimateService
 from app.services.inventory_service import InventoryService
 from app.services.invoice_service import InvoiceService
@@ -144,6 +145,10 @@ def get_service_book_service(session: SessionDep) -> ServiceBookService:
     return ServiceBookService(session)
 
 
+def get_dashboard_service(session: SessionDep) -> DashboardService:
+    return DashboardService(session)
+
+
 def get_notification_service(session: SessionDep, outbox: OutboxDep) -> NotificationService:
     return NotificationService(session, outbox)
 
@@ -186,6 +191,7 @@ EstimateServiceDep = Annotated[EstimateService, Depends(get_estimate_service)]
 ChatServiceDep = Annotated[ChatService, Depends(get_chat_service)]
 InvoiceServiceDep = Annotated[InvoiceService, Depends(get_invoice_service)]
 ServiceBookServiceDep = Annotated[ServiceBookService, Depends(get_service_book_service)]
+DashboardServiceDep = Annotated[DashboardService, Depends(get_dashboard_service)]
 BillingProfileServiceDep = Annotated[BillingProfileService, Depends(get_billing_profile_service)]
 NotificationServiceDep = Annotated[NotificationService, Depends(get_notification_service)]
 RealtimeServiceDep = Annotated[RealtimeService, Depends(get_realtime_service)]
