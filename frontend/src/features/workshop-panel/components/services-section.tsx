@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 
 import { FormField } from "@/components/form-field";
+import { LoadingState } from "@/components/loading-state";
 import { SelectField } from "@/components/native-select";
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
@@ -278,11 +279,7 @@ export function ServicesSection() {
         {serviceTypes.isError ? (
           <StatusMessage tone="error" message={errorMessage(serviceTypes.error)} />
         ) : null}
-        {serviceTypes.isPending ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            {t("common.loading")}
-          </p>
-        ) : null}
+        {serviceTypes.isPending ? <LoadingState label={t("common.loading")} /> : null}
         {serviceTypes.data?.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("panel.services.empty")}</p>
         ) : null}

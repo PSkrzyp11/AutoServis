@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 
 import { ConfirmButton } from "@/components/confirm-button";
+import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
 import { TextArea } from "@/components/text-area";
@@ -168,11 +169,7 @@ export function ClientEstimateSection({ order }: { order: ClientOrderDetail }) {
       {estimates.isError ? (
         <StatusMessage tone="error" message={errorMessage(estimates.error)} />
       ) : null}
-      {estimates.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("loading")}
-        </p>
-      ) : null}
+      {estimates.isPending ? <LoadingState label={t("loading")} /> : null}
       {estimates.isSuccess && sorted.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("client.none")}</p>
       ) : null}

@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useState } from "react";
 
+import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -156,11 +157,7 @@ export function BookingView() {
   );
 
   if (workshop.isPending) {
-    return (
-      <p role="status" className="text-sm text-muted-foreground">
-        {t("common.loading")}
-      </p>
-    );
+    return <LoadingState label={t("common.loading")} />;
   }
   if (workshop.isError) {
     return <StatusMessage tone="error" message={errorMessage(workshop.error)} />;
@@ -234,11 +231,7 @@ export function BookingView() {
           </ChoiceGroup>
 
           <ChoiceGroup legend={t("booking.vehicleStep")}>
-            {vehicles.isPending ? (
-              <p role="status" className="text-sm text-muted-foreground">
-                {t("common.loading")}
-              </p>
-            ) : null}
+            {vehicles.isPending ? <LoadingState label={t("common.loading")} /> : null}
             {vehicles.data && vehicleItems.length === 0 ? (
               <div className="grid gap-3">
                 <p className="text-muted-foreground">{t("booking.noVehicles")}</p>

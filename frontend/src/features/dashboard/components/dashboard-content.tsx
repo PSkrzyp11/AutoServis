@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
 import { useWorkshopDashboard } from "@/features/dashboard/api";
@@ -42,11 +43,7 @@ export function DashboardContent({
       {dashboard.isError ? (
         <StatusMessage tone="error" message={errorMessage(dashboard.error)} />
       ) : null}
-      {dashboard.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
-      ) : null}
+      {dashboard.isPending ? <LoadingState label={t("common.loading")} /> : null}
       {data ? <SnapshotSection dashboard={data} /> : null}
       <section aria-labelledby={PERIOD_TITLE_ID} className="grid gap-4">
         <div className="grid gap-1">

@@ -4,6 +4,8 @@ import { ClipboardListIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { EmptyState } from "@/components/empty-state";
+import { LoadingState } from "@/components/loading-state";
 import { PageHeader } from "@/components/page-header";
 import { StatusMessage } from "@/components/status-message";
 import { Button } from "@/components/ui/button";
@@ -84,15 +86,12 @@ export function MyOrdersView() {
         ))}
       </div>
       {orders.isError ? <StatusMessage tone="error" message={errorMessage(orders.error)} /> : null}
-      {orders.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("loading")}
-        </p>
-      ) : null}
+      {orders.isPending ? <LoadingState label={t("loading")} /> : null}
       {orders.data?.items.length === 0 ? (
-        <p className="text-muted-foreground">
-          {scope === "active" ? t("emptyActive") : t("emptyClosed")}
-        </p>
+        <EmptyState
+          icon={ClipboardListIcon}
+          title={scope === "active" ? t("emptyActive") : t("emptyClosed")}
+        />
       ) : null}
       {orders.data && orders.data.items.length > 0 ? (
         <ul className="grid gap-4" aria-label={t("listLabel")}>

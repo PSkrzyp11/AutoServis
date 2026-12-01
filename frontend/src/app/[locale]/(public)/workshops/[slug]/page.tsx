@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import { LoadingState } from "@/components/loading-state";
 import { WorkshopDetail } from "@/features/workshops/components/workshop-detail";
 import { getWorkshopBySlug } from "@/features/workshops/server";
 
@@ -22,13 +23,7 @@ export default async function WorkshopDetailPage({
   const t = await getTranslations("common");
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8">
-      <Suspense
-        fallback={
-          <p role="status" className="text-sm text-muted-foreground">
-            {t("loading")}
-          </p>
-        }
-      >
+      <Suspense fallback={<LoadingState label={t("loading")} />}>
         <WorkshopDetail params={params} />
       </Suspense>
     </div>

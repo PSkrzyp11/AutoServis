@@ -29,11 +29,83 @@
     "durationHours": "{hours} godz.{minutes, plural, =0 {} other { # min}}"
   },
   "home": {
+    "eyebrow": "Serwis samochodowy online",
     "title": "Serwis samochodowy bez telefonów i czekania",
     "description": "Zarezerwuj termin w sprawdzonym warsztacie, akceptuj kosztorysy jednym kliknięciem i śledź postęp naprawy na bieżąco.",
     "findWorkshop": "Znajdź warsztat",
     "login": "Zaloguj się",
-    "register": "Załóż konto"
+    "register": "Załóż konto",
+    "highlightsLabel": "Najważniejsze korzyści",
+    "highlights": {
+      "booking": "Rezerwacja o każdej porze",
+      "live": "Status naprawy na żywo",
+      "estimate": "Kosztorys do akceptacji w aplikacji"
+    },
+    "preview": {
+      "label": "Przykładowe zlecenie w aplikacji",
+      "order": "Zlecenie nr 128",
+      "vehicle": "Toyota Corolla · WA 58213",
+      "estimate": "Kosztorys zaakceptowany",
+      "total": "Razem brutto",
+      "message": "Mechanik: klocki wymienione, auto będzie gotowe o 15:00."
+    },
+    "howItWorks": {
+      "title": "Jak to działa",
+      "description": "Od rezerwacji do odbioru auta wszystko masz w jednym miejscu, bez dzwonienia i czekania na oddzwonienie.",
+      "steps": {
+        "book": {
+          "title": "Zarezerwuj termin",
+          "description": "Wybierz warsztat, usługę i wolną godzinę. Potwierdzenie dostaniesz mailem, a dzień przed wizytą przypomnienie."
+        },
+        "track": {
+          "title": "Śledź naprawę",
+          "description": "Po przyjęciu auta widzisz każdy etap zlecenia i diagnozę mechanika. Pytanie zadasz na czacie, także ze zdjęciem."
+        },
+        "approve": {
+          "title": "Zatwierdź kosztorys",
+          "description": "Warsztat wycenia części i robociznę, a Ty akceptujesz albo odrzucasz kosztorys jednym kliknięciem."
+        },
+        "collect": {
+          "title": "Odbierz auto z fakturą",
+          "description": "Faktura PDF czeka w aplikacji, a każda wizyta trafia do książki serwisowej z przypomnieniami o kolejnych przeglądach."
+        }
+      },
+      "stepNumber": "Krok {number}"
+    },
+    "workshops": {
+      "title": "Dla warsztatów",
+      "description": "Cały warsztat w jednym panelu: od kalendarza stanowisk po faktury i wyniki miesiąca.",
+      "features": {
+        "calendar": {
+          "title": "Kalendarz stanowisk",
+          "description": "Wizyty rozłożone na stanowiska bez podwójnych rezerwacji, a przyjęcie auta razem z przebiegiem."
+        },
+        "board": {
+          "title": "Tablica zleceń na żywo",
+          "description": "Przeciągasz zlecenia między etapami, a zmiany od razu widzi cały zespół i klient."
+        },
+        "estimates": {
+          "title": "Kosztorysy z magazynu",
+          "description": "Części ze stanem magazynu i robocizna. Akceptacja klienta sama zdejmuje części ze stanu."
+        },
+        "invoices": {
+          "title": "Faktury i płatności",
+          "description": "Faktura wystawia się sama, gdy auto jest gotowe, a PDF trafia do klienta mailem."
+        },
+        "history": {
+          "title": "Historia pojazdu",
+          "description": "Wcześniejsze wizyty auta w Twoim warsztacie masz pod ręką przy każdym zleceniu."
+        },
+        "dashboard": {
+          "title": "Pulpit kierownika",
+          "description": "Przychód, czas napraw, akceptacja kosztorysów i obciążenie mechaników w jednym widoku."
+        }
+      }
+    },
+    "cta": {
+      "title": "Twój samochód zasługuje na porządny serwis",
+      "description": "Znajdź warsztat w swoim mieście i zarezerwuj pierwszą wizytę w kilka minut."
+    }
   },
   "navigation": {
     "label": "Nawigacja główna",
@@ -193,6 +265,7 @@
     "boardLabel": "Tablica zleceń",
     "onlyMine": "Tylko moje",
     "empty": "Brak zleceń. Zlecenie powstaje, gdy w kalendarzu przyjmiesz auto.",
+    "goToCalendar": "Przejdź do kalendarza",
     "columnEmpty": "Brak zleceń",
     "count": "{count, plural, =0 {brak} one {# zlecenie} few {# zlecenia} many {# zleceń} other {# zlecenia}}",
     "orderNumber": "Zlecenie nr {number}",
@@ -326,6 +399,7 @@
     "formTitleAdd": "Nowy pojazd",
     "formTitleEdit": "Edytuj pojazd",
     "empty": "Nie masz jeszcze żadnych pojazdów.",
+    "emptyHint": "Dodaj pierwszy samochód, a rezerwacja wizyty zajmie potem chwilę.",
     "saved": "Pojazd został zapisany.",
     "deleted": "Pojazd został usunięty.",
     "deleteQuestion": "Usunąć pojazd {name}?",
@@ -649,9 +723,11 @@
     "UPLOAD_FAILED": "Nie udało się przesłać zdjęcia. Spróbuj ponownie."
   },
   "notFound": {
+    "code": "Błąd 404",
     "title": "Nie znaleziono strony",
     "description": "Strona, której szukasz, nie istnieje lub została przeniesiona.",
-    "backHome": "Wróć na stronę główną"
+    "backHome": "Wróć na stronę główną",
+    "findWorkshop": "Znajdź warsztat"
   },
   "units": {
     "PIECE": "szt.",
@@ -1047,7 +1123,8 @@
     "kmLeft": "zostało {km} km",
     "kmOver": "{km} km po terminie",
     "historyTitle": "Historia serwisowa",
-    "historyEmpty": "Nie ma jeszcze wpisów. Zakończone zlecenia z warsztatów pojawią się tu same, a usługi wykonane gdzie indziej możesz dodać ręcznie.",
+    "historyEmpty": "Nie ma jeszcze wpisów w historii.",
+    "historyEmptyHint": "Zakończone zlecenia z warsztatów pojawią się tu same, a usługi wykonane gdzie indziej możesz dodać ręcznie.",
     "historyLabel": "Historia serwisowa auta",
     "workshopOrder": "{workshop} · zlecenie nr {number}",
     "ownEntry": "Wpis własny",
@@ -1158,5 +1235,16 @@
     "mechanic": "Mechanik",
     "openNow": "Otwarte teraz",
     "completedInPeriod": "Zakończone w okresie"
+  },
+  "errorPage": {
+    "title": "Coś poszło nie tak",
+    "description": "Nie udało się wyświetlić tej strony. Spróbuj ponownie, a jeśli problem wróci, wróć na stronę główną.",
+    "reference": "Kod błędu: {reference}",
+    "retry": "Spróbuj ponownie",
+    "backHome": "Wróć na stronę główną"
+  },
+  "footer": {
+    "label": "Stopka",
+    "tagline": "Rezerwacje, naprawy i faktury w jednym miejscu."
   }
 }

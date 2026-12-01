@@ -5,6 +5,7 @@ import { BellIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { LoadingState } from "@/components/loading-state";
 import { StatusMessage } from "@/components/status-message";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -174,11 +175,7 @@ export function NotificationBell() {
             {latest.isError ? (
               <StatusMessage tone="error" message={errorMessage(latest.error)} />
             ) : null}
-            {latest.isPending ? (
-              <p role="status" className="text-sm text-muted-foreground">
-                {t("loading")}
-              </p>
-            ) : null}
+            {latest.isPending ? <LoadingState label={t("loading")} /> : null}
             {latest.data?.items.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("empty")}</p>
             ) : null}

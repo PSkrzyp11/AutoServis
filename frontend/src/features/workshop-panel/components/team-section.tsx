@@ -3,6 +3,7 @@
 import { MailIcon, PhoneIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
 import { useWorkshopMembers } from "@/features/workshop-panel/api";
@@ -21,11 +22,7 @@ export function TeamSection() {
       {members.isError ? (
         <StatusMessage tone="error" message={errorMessage(members.error)} />
       ) : null}
-      {members.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
-      ) : null}
+      {members.isPending ? <LoadingState label={t("common.loading")} /> : null}
       {members.data?.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("panel.team.empty")}</p>
       ) : null}

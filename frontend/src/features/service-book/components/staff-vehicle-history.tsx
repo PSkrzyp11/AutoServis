@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
 import { useStaffVehicleHistory } from "@/features/service-book/api";
@@ -24,11 +25,7 @@ export function StaffVehicleHistoryCard({
       {history.isError ? (
         <StatusMessage tone="error" message={errorMessage(history.error)} />
       ) : null}
-      {history.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
-      ) : null}
+      {history.isPending ? <LoadingState label={t("common.loading")} /> : null}
       {history.data?.orders.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("vehicleHistory.empty")}</p>
       ) : null}

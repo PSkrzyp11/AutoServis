@@ -1,7 +1,8 @@
-import { MapPinIcon, PhoneIcon } from "lucide-react";
+import { MapPinIcon, PhoneIcon, SearchXIcon } from "lucide-react";
 import Form from "next/form";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { EmptyState } from "@/components/empty-state";
 import { NativeSelect } from "@/components/native-select";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -144,9 +145,16 @@ export async function WorkshopSearchResults({
   return (
     <div className="grid gap-6">
       <SearchForm cities={cities} query={query} />
-      <div className="grid gap-1" role="status">
-        <p className="font-medium">{t("resultsCount", { total: results.total })}</p>
-        {results.total === 0 ? <p className="text-muted-foreground">{t("empty")}</p> : null}
+      <div role="status">
+        {results.total === 0 ? (
+          <EmptyState
+            icon={SearchXIcon}
+            title={t("resultsCount", { total: results.total })}
+            description={t("empty")}
+          />
+        ) : (
+          <p className="font-medium">{t("resultsCount", { total: results.total })}</p>
+        )}
       </div>
       {results.items.length > 0 ? (
         <ul className="grid gap-4 sm:grid-cols-2">

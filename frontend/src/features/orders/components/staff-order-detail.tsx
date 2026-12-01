@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { ConfirmButton } from "@/components/confirm-button";
+import { LoadingState } from "@/components/loading-state";
 import { SelectField } from "@/components/native-select";
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
@@ -368,11 +369,7 @@ export function StaffOrderDetailView() {
         {t("orderDetail.back")}
       </Link>
       {order.isError ? <StatusMessage tone="error" message={errorMessage(order.error)} /> : null}
-      {order.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
-      ) : null}
+      {order.isPending ? <LoadingState label={t("common.loading")} /> : null}
       {order.data ? (
         <>
           <div className="flex flex-wrap items-center gap-3">

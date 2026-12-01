@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { LoadingState } from "@/components/loading-state";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
@@ -177,11 +178,7 @@ export function ServiceBookView() {
         {t("serviceBook.back")}
       </Link>
       {book.isError ? <StatusMessage tone="error" message={errorMessage(book.error)} /> : null}
-      {book.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
-      ) : null}
+      {book.isPending ? <LoadingState label={t("common.loading")} /> : null}
       {book.data ? <ServiceBookContent book={book.data} /> : null}
     </div>
   );

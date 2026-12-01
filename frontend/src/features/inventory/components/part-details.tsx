@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 
 import { FormField } from "@/components/form-field";
+import { LoadingState } from "@/components/loading-state";
 import { SelectField } from "@/components/native-select";
 import { StatusMessage } from "@/components/status-message";
 import { TextArea } from "@/components/text-area";
@@ -129,11 +130,7 @@ function MovementHistory({ part, workshopId }: { part: Part; workshopId: string 
       {movements.isError ? (
         <StatusMessage tone="error" message={errorMessage(movements.error)} />
       ) : null}
-      {movements.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
-      ) : null}
+      {movements.isPending ? <LoadingState label={t("common.loading")} /> : null}
       {movements.data?.items.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("inventory.history.empty")}</p>
       ) : null}

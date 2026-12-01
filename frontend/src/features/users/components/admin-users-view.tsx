@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 
+import { LoadingState } from "@/components/loading-state";
 import { StatusMessage } from "@/components/status-message";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -264,9 +265,7 @@ export function AdminUsersView() {
           </Table>
         </div>
       ) : (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
+        <LoadingState label={t("common.loading")} />
       )}
 
       {page ? (

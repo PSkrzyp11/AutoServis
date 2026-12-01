@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { ConfirmButton } from "@/components/confirm-button";
+import { EmptyState } from "@/components/empty-state";
+import { LoadingState } from "@/components/loading-state";
 import { PageHeader } from "@/components/page-header";
 import { StatusMessage } from "@/components/status-message";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -144,6 +146,7 @@ export function VehiclesView() {
   const createVehicle = useCreateVehicle();
   const [isAdding, setIsAdding] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
+  const hasVehicles = (vehicles.data?.items.length ?? 0) > 0;
 
   return (
     <div className="grid gap-6">
@@ -151,7 +154,7 @@ export function VehiclesView() {
         title={t("vehicles.title")}
         description={t("vehicles.description")}
         actions={
-          isAdding ? null : (
+          isAdding || !hasVehicles ? null : (
             <Button
               onClick={() => {
                 setNotice(null);
@@ -197,13 +200,24 @@ export function VehiclesView() {
       {vehicles.isError ? (
         <StatusMessage tone="error" message={errorMessage(vehicles.error)} />
       ) : null}
-      {vehicles.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
-      ) : null}
+      {vehicles.isPending ? <LoadingState label={t("common.loading")} /> : null}
       {vehicles.data?.items.length === 0 && !isAdding ? (
-        <p className="text-muted-foreground">{t("vehicles.empty")}</p>
+        <EmptyState
+          icon={CarIcon}
+          title={t("vehicles.empty")}
+          description={t("vehicles.emptyHint")}
+          action={
+            <Button
+              onClick={() => {
+                setNotice(null);
+                setIsAdding(true);
+              }}
+            >
+              <PlusIcon aria-hidden="true" />
+              {t("vehicles.add")}
+            </Button>
+          }
+        />
       ) : null}
       {vehicles.data && vehicles.data.items.length > 0 ? (
         <ul className="grid gap-4 lg:grid-cols-2" aria-label={t("vehicles.listLabel")}>

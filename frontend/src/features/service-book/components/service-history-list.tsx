@@ -1,6 +1,8 @@
+import { BookOpenIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { ConfirmButton } from "@/components/confirm-button";
+import { EmptyState } from "@/components/empty-state";
 import { recordDate, recordKey, recordMileage } from "@/features/service-book/maintenance-plan";
 import { useFormatQuantity } from "@/hooks/use-format-quantity";
 import { Link } from "@/i18n/navigation";
@@ -137,7 +139,13 @@ export function ServiceHistoryList({
 }) {
   const t = useTranslations("serviceBook");
   if (history.length === 0) {
-    return <p className="text-sm text-muted-foreground">{t("historyEmpty")}</p>;
+    return (
+      <EmptyState
+        icon={BookOpenIcon}
+        title={t("historyEmpty")}
+        description={t("historyEmptyHint")}
+      />
+    );
   }
   return (
     <ol className="grid gap-4" aria-label={t("historyLabel")}>

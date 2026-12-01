@@ -4,6 +4,7 @@ import { ArrowLeftIcon, PhoneIcon } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 
+import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
 import { ChatPanel } from "@/features/chat/components/chat-panel";
@@ -98,11 +99,7 @@ export function ClientOrderDetailView() {
         {t("clientOrders.back")}
       </Link>
       {order.isError ? <StatusMessage tone="error" message={errorMessage(order.error)} /> : null}
-      {order.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
-      ) : null}
+      {order.isPending ? <LoadingState label={t("common.loading")} /> : null}
       {order.data ? (
         <>
           <div className="flex flex-wrap items-center gap-3">
