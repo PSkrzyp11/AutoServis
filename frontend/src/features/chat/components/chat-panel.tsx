@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 
+import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
 import { Button } from "@/components/ui/button";
@@ -98,11 +99,7 @@ export function ChatPanel({ target, description }: { target: ChatTarget; descrip
   return (
     <SectionCard title={t("title")} description={description}>
       {chat.isError ? <StatusMessage tone="error" message={errorMessage(chat.error)} /> : null}
-      {chat.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("loading")}
-        </p>
-      ) : null}
+      {chat.isPending ? <LoadingState label={t("loading")} /> : null}
       {chat.isSuccess ? (
         <>
           {chat.hasNextPage ? (

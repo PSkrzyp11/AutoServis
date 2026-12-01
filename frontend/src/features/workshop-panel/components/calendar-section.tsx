@@ -1,10 +1,18 @@
 "use client";
 
-import { ChevronLeftIcon, ChevronRightIcon, MailIcon, PhoneIcon } from "lucide-react";
+import {
+  CalendarXIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  MailIcon,
+  PhoneIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type CSSProperties, type FormEvent, useId, useState } from "react";
 
 import { ConfirmButton } from "@/components/confirm-button";
+import { EmptyState } from "@/components/empty-state";
+import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -488,15 +496,13 @@ export function CalendarSection() {
         <StatusMessage tone="error" message={errorMessage(appointments.error)} />
       ) : null}
       {appointments.isPending || detail.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
+        <LoadingState label={t("common.loading")} />
       ) : null}
       {detail.data && !opening ? (
         <StatusMessage tone="info" message={t("calendar.closed")} />
       ) : null}
       {appointments.data && visibleAppointments.length === 0 ? (
-        <p className="text-muted-foreground">{t("calendar.empty")}</p>
+        <EmptyState icon={CalendarXIcon} title={t("calendar.empty")} className="py-6" />
       ) : null}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">

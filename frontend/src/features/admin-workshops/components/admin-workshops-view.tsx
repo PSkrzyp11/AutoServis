@@ -4,6 +4,7 @@ import { PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type FormEvent, Fragment, useState } from "react";
 
+import { LoadingState } from "@/components/loading-state";
 import { SelectField } from "@/components/native-select";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
@@ -249,9 +250,7 @@ export function AdminWorkshopsView() {
           </Table>
         </div>
       ) : (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
+        <LoadingState label={t("common.loading")} />
       )}
 
       {page ? (

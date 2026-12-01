@@ -2,21 +2,18 @@ import { getTranslations } from "next-intl/server";
 import { type ReactNode, Suspense } from "react";
 
 import { AppHeader } from "@/components/app-header";
+import { LoadingState } from "@/components/loading-state";
 import { AuthGuard } from "@/features/auth/components/auth-guard";
 import { RealtimeConnection } from "@/features/realtime/components/realtime-connection";
 
-async function LoadingState() {
+async function AppShellLoading() {
   const t = await getTranslations("common");
-  return (
-    <p role="status" className="p-6 text-sm text-muted-foreground">
-      {t("loading")}
-    </p>
-  );
+  return <LoadingState label={t("loading")} className="p-6" />;
 }
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <Suspense fallback={<LoadingState />}>
+    <Suspense fallback={<AppShellLoading />}>
       <AuthGuard>
         <RealtimeConnection />
         <AppHeader />

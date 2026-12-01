@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { ConfirmButton } from "@/components/confirm-button";
+import { EmptyState } from "@/components/empty-state";
+import { LoadingState } from "@/components/loading-state";
 import { PageHeader } from "@/components/page-header";
 import { StatusMessage } from "@/components/status-message";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -146,23 +148,19 @@ export function MyAppointmentsView() {
       {appointments.isError ? (
         <StatusMessage tone="error" message={errorMessage(appointments.error)} />
       ) : null}
-      {appointments.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
-      ) : null}
+      {appointments.isPending ? <LoadingState label={t("common.loading")} /> : null}
       {appointments.data?.items.length === 0 ? (
-        <div className="grid gap-3">
-          <p className="text-muted-foreground">
-            {scope === "upcoming" ? t("appointments.emptyUpcoming") : t("appointments.emptyPast")}
-          </p>
-          <Link
-            href="/workshops"
-            className={buttonVariants({ variant: "outline", className: "justify-self-start" })}
-          >
-            {t("appointments.findWorkshop")}
-          </Link>
-        </div>
+        <EmptyState
+          icon={CalendarIcon}
+          title={
+            scope === "upcoming" ? t("appointments.emptyUpcoming") : t("appointments.emptyPast")
+          }
+          action={
+            <Link href="/workshops" className={buttonVariants({ variant: "outline" })}>
+              {t("appointments.findWorkshop")}
+            </Link>
+          }
+        />
       ) : null}
       {appointments.data && appointments.data.items.length > 0 ? (
         <ul className="grid gap-4" aria-label={t("appointments.listLabel")}>

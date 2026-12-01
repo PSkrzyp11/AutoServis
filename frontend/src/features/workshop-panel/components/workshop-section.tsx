@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 
 import { ConfirmButton } from "@/components/confirm-button";
 import { FormField } from "@/components/form-field";
+import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
 import { Button } from "@/components/ui/button";
@@ -290,11 +291,7 @@ export function WorkshopSection() {
   const updateWorkshop = useUpdateWorkshop(workshop.id);
 
   if (detail.isPending) {
-    return (
-      <p role="status" className="text-sm text-muted-foreground">
-        {tCommon("loading")}
-      </p>
-    );
+    return <LoadingState label={tCommon("loading")} />;
   }
   if (detail.isError) {
     return <StatusMessage tone="error" message={errorMessage(detail.error)} />;

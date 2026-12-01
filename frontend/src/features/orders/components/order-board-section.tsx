@@ -13,13 +13,15 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { GripVerticalIcon } from "lucide-react";
+import { ClipboardListIcon, GripVerticalIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { EmptyState } from "@/components/empty-state";
+import { LoadingState } from "@/components/loading-state";
 import { NativeSelect } from "@/components/native-select";
 import { StatusMessage } from "@/components/status-message";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useCurrentUser } from "@/features/auth/api";
 import { useChangeOrderStatus, useOrderBoard } from "@/features/orders/api";
 import { columnKeyboardCoordinates } from "@/features/orders/board-keyboard";
@@ -288,13 +290,17 @@ export function OrderBoardSection() {
       {changeStatus.isError ? (
         <StatusMessage tone="error" message={errorMessage(changeStatus.error)} />
       ) : null}
-      {board.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
-      ) : null}
+      {board.isPending ? <LoadingState label={t("common.loading")} /> : null}
       {board.data && orders.length === 0 ? (
-        <p className="text-muted-foreground">{t("orderBoard.empty")}</p>
+        <EmptyState
+          icon={ClipboardListIcon}
+          title={t("orderBoard.empty")}
+          action={
+            <Link href="/panel/calendar" className={buttonVariants({ variant: "outline" })}>
+              {t("orderBoard.goToCalendar")}
+            </Link>
+          }
+        />
       ) : null}
 
       {board.data && orders.length > 0 ? (

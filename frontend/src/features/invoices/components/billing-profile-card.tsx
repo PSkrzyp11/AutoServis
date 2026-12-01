@@ -6,6 +6,7 @@ import { useForm, useWatch } from "react-hook-form";
 
 import { ConfirmButton } from "@/components/confirm-button";
 import { FormField } from "@/components/form-field";
+import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
 import { Button } from "@/components/ui/button";
@@ -135,11 +136,7 @@ export function BillingProfileCard() {
 
   return (
     <SectionCard title={t("title")} description={t("description")}>
-      {profile.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {tCommon("loading")}
-        </p>
-      ) : null}
+      {profile.isPending ? <LoadingState label={tCommon("loading")} /> : null}
       {profile.isError ? (
         <StatusMessage tone="error" message={errorMessage(profile.error)} />
       ) : null}

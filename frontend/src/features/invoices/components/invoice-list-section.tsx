@@ -1,9 +1,12 @@
 "use client";
 
+import { ReceiptTextIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { EmptyState } from "@/components/empty-state";
 import { FormField } from "@/components/form-field";
+import { LoadingState } from "@/components/loading-state";
 import { SelectField } from "@/components/native-select";
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
@@ -80,13 +83,9 @@ export function InvoiceListSection() {
       {invoices.isError ? (
         <StatusMessage tone="error" message={errorMessage(invoices.error)} />
       ) : null}
-      {invoices.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
-      ) : null}
+      {invoices.isPending ? <LoadingState label={t("common.loading")} /> : null}
       {page?.items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("invoices.list.empty")}</p>
+        <EmptyState icon={ReceiptTextIcon} title={t("invoices.list.empty")} />
       ) : null}
       {page && page.items.length > 0 ? (
         <>

@@ -40,6 +40,7 @@ const PUBLIC_PAGES: readonly AuditedPage[] = [
   { path: "/warsztaty", heading: "Znajdź warsztat" },
   { path: "/logowanie", heading: "Zaloguj się" },
   { path: "/rejestracja", heading: "Załóż konto" },
+  { path: "/nie-ma-takiej-strony", heading: "Nie znaleziono strony" },
 ];
 
 const CLIENT_PAGES: readonly AuditedPage[] = [

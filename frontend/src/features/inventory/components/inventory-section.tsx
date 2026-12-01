@@ -1,9 +1,12 @@
 "use client";
 
+import { PackageIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { EmptyState } from "@/components/empty-state";
 import { FormField } from "@/components/form-field";
+import { LoadingState } from "@/components/loading-state";
 import { SelectField } from "@/components/native-select";
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
@@ -210,13 +213,9 @@ export function InventorySection({
           </label>
         </div>
         {parts.isError ? <StatusMessage tone="error" message={errorMessage(parts.error)} /> : null}
-        {parts.isPending ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            {t("common.loading")}
-          </p>
-        ) : null}
+        {parts.isPending ? <LoadingState label={t("common.loading")} /> : null}
         {page?.items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("inventory.empty")}</p>
+          <EmptyState icon={PackageIcon} title={t("inventory.empty")} />
         ) : null}
         {page && page.items.length > 0 ? (
           <>

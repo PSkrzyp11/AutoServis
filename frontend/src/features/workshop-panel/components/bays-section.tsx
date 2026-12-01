@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 
 import { FormField } from "@/components/form-field";
+import { LoadingState } from "@/components/loading-state";
 import { SelectField } from "@/components/native-select";
 import { SectionCard } from "@/components/section-card";
 import { StatusMessage } from "@/components/status-message";
@@ -215,11 +216,7 @@ export function BaysSection() {
   return (
     <SectionCard title={t("panel.bays.title")} description={t("panel.bays.description")}>
       {bays.isError ? <StatusMessage tone="error" message={errorMessage(bays.error)} /> : null}
-      {bays.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
-      ) : null}
+      {bays.isPending ? <LoadingState label={t("common.loading")} /> : null}
       {bays.data?.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("panel.bays.empty")}</p>
       ) : null}

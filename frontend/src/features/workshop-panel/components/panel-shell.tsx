@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { createContext, type ReactNode, useContext, useState } from "react";
 
+import { LoadingState } from "@/components/loading-state";
 import { SelectField } from "@/components/native-select";
 import { StatusMessage } from "@/components/status-message";
 import { buttonVariants } from "@/components/ui/button";
@@ -86,11 +87,7 @@ export function PanelShell({ children }: { children: ReactNode }) {
   const [selectedWorkshopId, setSelectedWorkshopId] = useState<string | null>(null);
 
   if (workshops.isPending) {
-    return (
-      <p role="status" className="text-sm text-muted-foreground">
-        {t("common.loading")}
-      </p>
-    );
+    return <LoadingState label={t("common.loading")} />;
   }
   if (workshops.isError) {
     return <StatusMessage tone="error" message={errorMessage(workshops.error)} />;
