@@ -222,7 +222,7 @@ function ServiceTypeRow({ serviceType }: { serviceType: ServiceType }) {
 
   return (
     <TableRow>
-      <TableCell className="whitespace-normal">
+      <TableCell className="whitespace-normal max-lg:text-base">
         <span className="font-medium">{serviceType.name}</span>
         {serviceType.maintenance_kind ? (
           <span className="block text-xs text-muted-foreground">
@@ -232,15 +232,21 @@ function ServiceTypeRow({ serviceType }: { serviceType: ServiceType }) {
           </span>
         ) : null}
       </TableCell>
-      <TableCell>{formatDuration(serviceType.duration_minutes)}</TableCell>
-      <TableCell className="tabular-nums">{formatCurrency(serviceType.base_price_net)}</TableCell>
-      <TableCell className="tabular-nums">{formatCurrency(serviceType.base_price_gross)}</TableCell>
-      <TableCell>
+      <TableCell label={t("workshopDetail.duration")}>
+        {formatDuration(serviceType.duration_minutes)}
+      </TableCell>
+      <TableCell label={t("panel.services.priceNet")} className="tabular-nums">
+        {formatCurrency(serviceType.base_price_net)}
+      </TableCell>
+      <TableCell label={t("panel.services.priceGross")} className="tabular-nums">
+        {formatCurrency(serviceType.base_price_gross)}
+      </TableCell>
+      <TableCell label={t("panel.services.status")}>
         <Badge variant={serviceType.is_active ? "secondary" : "outline"}>
           {serviceType.is_active ? t("common.active") : t("common.inactive")}
         </Badge>
       </TableCell>
-      <TableCell>
+      <TableCell className="max-lg:pt-2">
         {canManage ? (
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
@@ -285,7 +291,7 @@ export function ServicesSection() {
         ) : null}
         {serviceTypes.data && serviceTypes.data.length > 0 ? (
           <div className="overflow-x-auto">
-            <Table>
+            <Table stacked>
               <TableCaption className="sr-only">{t("panel.services.title")}</TableCaption>
               <TableHeader>
                 <TableRow>

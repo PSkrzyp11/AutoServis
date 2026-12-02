@@ -80,7 +80,7 @@ export function EstimateItemsTable({
 
   return (
     <div className="relative overflow-x-auto">
-      <Table>
+      <Table stacked>
         <TableCaption className="sr-only">{caption}</TableCaption>
         <TableHeader>
           <TableRow>
@@ -95,24 +95,26 @@ export function EstimateItemsTable({
         <TableBody>
           {sorted.map((item) => (
             <TableRow key={item.id}>
-              <TableCell className="min-w-48 whitespace-normal">
+              <TableCell className="min-w-48 whitespace-normal max-lg:text-left">
                 <span className="font-medium">{item.name}</span>
                 <span className="block text-xs text-muted-foreground">
                   {t(`itemTypes.${item.type}`)}
                 </span>
               </TableCell>
-              <TableCell className="tabular-nums">
+              <TableCell label={t("columns.quantity")} className="tabular-nums">
                 {formatQuantity(item.quantity, item.unit)}
               </TableCell>
-              <TableCell className="tabular-nums">{formatCurrency(item.unit_price_net)}</TableCell>
-              <TableCell className="tabular-nums">
+              <TableCell label={t("columns.unitPriceNet")} className="tabular-nums">
+                {formatCurrency(item.unit_price_net)}
+              </TableCell>
+              <TableCell label={t("columns.vat")} className="tabular-nums">
                 {t("vatRate", { rate: formatNumber(item.vat_rate) })}
               </TableCell>
-              <TableCell className="font-medium tabular-nums">
+              <TableCell label={t("columns.grossAmount")} className="font-medium tabular-nums">
                 {formatCurrency(item.gross_amount)}
               </TableCell>
               {showStock ? (
-                <TableCell className="tabular-nums">
+                <TableCell label={t("columns.stock")} className="tabular-nums">
                   {hasStock(item) && item.stock_quantity !== null
                     ? formatQuantity(item.stock_quantity, item.unit)
                     : "–"}

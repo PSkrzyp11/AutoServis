@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { createContext, type ReactNode, useContext, useState } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 
 import { LoadingState } from "@/components/loading-state";
 import { SelectField } from "@/components/native-select";
@@ -60,16 +60,30 @@ function PanelTabs({ canManage }: { canManage: boolean }) {
   const t = useTranslations("panel");
   const pathname = usePathname();
   const tabs = PANEL_TABS.filter((tab) => canManage || !tab.managerOnly);
+  const currentTabRef = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    currentTabRef.current?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [pathname]);
+
   return (
-    <nav aria-label={t("sectionsLabel")} className="flex flex-wrap gap-1 border-b pb-2">
+    <nav
+      aria-label={t("sectionsLabel")}
+      className="-mx-4 flex [scrollbar-width:none] gap-1 overflow-x-auto border-b px-4 pb-2 md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
+    >
       {tabs.map((tab) => {
         const isCurrent = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
         return (
           <Link
             key={tab.href}
             href={tab.href}
+            ref={isCurrent ? currentTabRef : undefined}
             aria-current={isCurrent ? "page" : undefined}
-            className={buttonVariants({ variant: isCurrent ? "secondary" : "ghost", size: "sm" })}
+            className={buttonVariants({
+              variant: isCurrent ? "secondary" : "ghost",
+              size: "sm",
+              className: "shrink-0",
+            })}
           >
             {t(`tabs.${tab.labelKey}`)}
           </Link>

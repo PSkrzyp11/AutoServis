@@ -79,8 +79,10 @@ function PartRow({
   return (
     <>
       <TableRow className={part.is_active ? undefined : "text-muted-foreground"}>
-        <TableCell className="font-mono text-xs">{part.sku}</TableCell>
-        <TableCell className="min-w-48 font-medium whitespace-normal">
+        <TableCell label={t("inventory.fields.sku")} className="font-mono text-xs">
+          {part.sku}
+        </TableCell>
+        <TableCell className="min-w-48 font-medium whitespace-normal max-lg:order-first max-lg:text-base">
           {part.name}
           {part.is_active ? null : (
             <Badge variant="outline" className="ml-2">
@@ -88,15 +90,19 @@ function PartRow({
             </Badge>
           )}
         </TableCell>
-        <TableCell>
+        <TableCell label={t("inventory.columns.stock")}>
           <StockCell part={part} />
         </TableCell>
-        <TableCell className="tabular-nums">
+        <TableCell label={t("inventory.columns.minimum")} className="tabular-nums">
           {formatQuantity(part.min_quantity, part.unit)}
         </TableCell>
-        <TableCell className="tabular-nums">{formatCurrency(part.unit_price_net)}</TableCell>
-        <TableCell className="tabular-nums">{formatCurrency(part.unit_price_gross)}</TableCell>
-        <TableCell>
+        <TableCell label={t("inventory.columns.priceNet")} className="tabular-nums">
+          {formatCurrency(part.unit_price_net)}
+        </TableCell>
+        <TableCell label={t("inventory.columns.priceGross")} className="tabular-nums">
+          {formatCurrency(part.unit_price_gross)}
+        </TableCell>
+        <TableCell className="max-lg:pt-2">
           <Button
             variant="outline"
             size="sm"
@@ -220,7 +226,7 @@ export function InventorySection({
         {page && page.items.length > 0 ? (
           <>
             <div className="relative overflow-x-auto">
-              <Table>
+              <Table stacked>
                 <TableCaption className="sr-only">{t("inventory.title")}</TableCaption>
                 <TableHeader>
                   <TableRow>

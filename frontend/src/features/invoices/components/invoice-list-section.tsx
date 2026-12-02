@@ -90,7 +90,7 @@ export function InvoiceListSection() {
       {page && page.items.length > 0 ? (
         <>
           <div className="relative overflow-x-auto">
-            <Table>
+            <Table stacked>
               <TableCaption className="sr-only">{t("invoices.list.title")}</TableCaption>
               <TableHeader>
                 <TableRow>
@@ -105,7 +105,7 @@ export function InvoiceListSection() {
               <TableBody>
                 {page.items.map((invoice) => (
                   <TableRow key={invoice.id}>
-                    <TableCell className="font-medium">
+                    <TableCell className="font-medium max-lg:text-base">
                       <Link
                         href={{
                           pathname: "/panel/orders/[orderId]",
@@ -116,14 +116,19 @@ export function InvoiceListSection() {
                         {invoice.number}
                       </Link>
                     </TableCell>
-                    <TableCell>{formatDate(invoice.issue_date)}</TableCell>
-                    <TableCell className="min-w-40 whitespace-normal">
+                    <TableCell label={t("invoices.list.columns.issueDate")}>
+                      {formatDate(invoice.issue_date)}
+                    </TableCell>
+                    <TableCell
+                      label={t("invoices.list.columns.buyer")}
+                      className="min-w-40 whitespace-normal"
+                    >
                       {invoice.buyer_name}
                     </TableCell>
-                    <TableCell className="tabular-nums">
+                    <TableCell label={t("invoices.list.columns.gross")} className="tabular-nums">
                       {formatCurrency(invoice.total_gross)}
                     </TableCell>
-                    <TableCell>
+                    <TableCell label={t("invoices.list.columns.status")}>
                       <div className="grid justify-items-start gap-1">
                         <InvoiceStatusBadge status={invoice.status} />
                         {invoice.payment_method ? (
@@ -133,7 +138,9 @@ export function InvoiceListSection() {
                         ) : null}
                       </div>
                     </TableCell>
-                    <TableCell>{formatDate(invoice.due_date)}</TableCell>
+                    <TableCell label={t("invoices.list.columns.dueDate")}>
+                      {formatDate(invoice.due_date)}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

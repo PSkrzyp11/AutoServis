@@ -76,7 +76,7 @@ function UserRow({ user, isCurrentUser, onUpdate, isUpdating }: UserRowProps) {
 
   return (
     <TableRow>
-      <TableCell className="font-medium">
+      <TableCell className="font-medium max-lg:text-base">
         {user.full_name}
         {isCurrentUser ? (
           <Badge variant="outline" className="ml-2">
@@ -84,8 +84,10 @@ function UserRow({ user, isCurrentUser, onUpdate, isUpdating }: UserRowProps) {
           </Badge>
         ) : null}
       </TableCell>
-      <TableCell className="break-all">{user.email}</TableCell>
-      <TableCell>
+      <TableCell label={t("adminUsers.columns.email")} className="break-all">
+        {user.email}
+      </TableCell>
+      <TableCell label={t("adminUsers.columns.role")}>
         <label htmlFor={roleSelectId} className="sr-only">
           {t("adminUsers.changeRoleLabel", { name: user.full_name })}
         </label>
@@ -107,15 +109,15 @@ function UserRow({ user, isCurrentUser, onUpdate, isUpdating }: UserRowProps) {
           ))}
         </select>
       </TableCell>
-      <TableCell>
+      <TableCell label={t("adminUsers.columns.status")}>
         <Badge variant={user.is_active ? "secondary" : "destructive"}>
           {user.is_active ? t("adminUsers.active") : t("adminUsers.inactive")}
         </Badge>
       </TableCell>
-      <TableCell>
+      <TableCell label={t("adminUsers.columns.createdAt")}>
         <time dateTime={user.created_at}>{formatDate(user.created_at)}</time>
       </TableCell>
-      <TableCell>
+      <TableCell className="max-lg:pt-2">
         <Button
           variant="outline"
           size="sm"
@@ -231,7 +233,7 @@ export function AdminUsersView() {
 
       {page ? (
         <div className="overflow-x-auto rounded-lg border">
-          <Table>
+          <Table stacked>
             <TableCaption className="sr-only">{t("adminUsers.tableCaption")}</TableCaption>
             <TableHeader>
               <TableRow>

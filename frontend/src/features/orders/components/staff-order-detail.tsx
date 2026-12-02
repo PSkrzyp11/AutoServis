@@ -379,8 +379,10 @@ export function StaffOrderDetailView() {
             <OrderStatusBadge status={order.data.status} />
           </div>
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-            <div className="grid gap-6">
-              <OrderInfo order={order.data} />
+            <div className="grid gap-6 max-lg:contents">
+              <div className="grid max-lg:-order-2">
+                <OrderInfo order={order.data} />
+              </div>
               <DiagnosisForm
                 key={order.data.id}
                 order={order.data}
@@ -402,13 +404,17 @@ export function StaffOrderDetailView() {
                 <OrderHistory entries={order.data.history} />
               </SectionCard>
             </div>
-            <aside className="grid gap-6">
-              <StatusActions
-                order={order.data}
-                workshopId={workshop.id}
-                editable={canOperateOrder(order.data, user)}
-              />
-              <MechanicCard order={order.data} workshopId={workshop.id} canManage={canManage} />
+            <aside className="grid gap-6 max-lg:contents">
+              <div className="grid max-lg:-order-1">
+                <StatusActions
+                  order={order.data}
+                  workshopId={workshop.id}
+                  editable={canOperateOrder(order.data, user)}
+                />
+              </div>
+              <div className="grid max-lg:-order-1">
+                <MechanicCard order={order.data} workshopId={workshop.id} canManage={canManage} />
+              </div>
               <StaffVehicleHistoryCard workshopId={workshop.id} orderId={order.data.id} />
             </aside>
           </div>

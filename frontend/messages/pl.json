@@ -119,7 +119,9 @@
     "login": "Zaloguj się",
     "register": "Załóż konto",
     "logout": "Wyloguj się",
-    "orders": "Moje zlecenia"
+    "orders": "Moje zlecenia",
+    "openMenu": "Otwórz menu",
+    "closeMenu": "Zamknij menu"
   },
   "workshopSearch": {
     "title": "Znajdź warsztat",
