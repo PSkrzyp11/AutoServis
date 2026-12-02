@@ -4,9 +4,10 @@ const DEFAULT_BASE_URL = "http://localhost:3000";
 const TEST_TIMEOUT_MS = 180_000;
 const EXPECT_TIMEOUT_MS = 15_000;
 const IS_CI = Boolean(process.env.CI);
+const SCREENSHOT_VIEWPORT = { width: 1280, height: 800 };
+const SCREENSHOT_SCALE = 2;
 
 export default defineConfig({
-  testDir: "./tests",
   fullyParallel: false,
   workers: 1,
   forbidOnly: IS_CI,
@@ -24,5 +25,16 @@ export default defineConfig({
     screenshot: "only-on-failure",
     video: "retain-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", testDir: "./tests", use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "screenshots",
+      testDir: "./screenshots",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: SCREENSHOT_VIEWPORT,
+        deviceScaleFactor: SCREENSHOT_SCALE,
+      },
+    },
+  ],
 });

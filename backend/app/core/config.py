@@ -55,6 +55,7 @@ class Settings(BaseSettings):
     mail_from: str = "AutoServis <no-reply@autoservis.local>"
 
     sentry_dsn: str | None = None
+    app_release: str | None = None
 
     demo_user_password: SecretStr | None = None
 

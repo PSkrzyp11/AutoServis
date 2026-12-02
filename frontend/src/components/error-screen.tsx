@@ -2,9 +2,11 @@
 
 import { RotateCcwIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useEffect } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { reportError } from "@/lib/monitoring";
 
 function errorReference(error: unknown): string | null {
   if (error instanceof Error && "digest" in error && typeof error.digest === "string") {
@@ -16,6 +18,10 @@ function errorReference(error: unknown): string | null {
 export function ErrorScreen({ error, retry }: { error: unknown; retry: () => void }) {
   const t = useTranslations("errorPage");
   const reference = errorReference(error);
+
+  useEffect(() => {
+    void reportError(error);
+  }, [error]);
 
   return (
     <div className="mx-auto grid w-full max-w-xl justify-items-start gap-4 px-4 py-16">
