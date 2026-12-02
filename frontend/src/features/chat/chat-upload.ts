@@ -4,9 +4,9 @@ export const MAX_PHOTOS_PER_MESSAGE = 5;
 export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 export const MESSAGE_MAX_LENGTH = 2000;
 export const PHOTO_INPUT_ACCEPT = ATTACHMENT_CONTENT_TYPES.join(",");
-export const STORAGE_FILE_FIELD = "file";
+const STORAGE_FILE_FIELD = "file";
 
-export type PhotoProblem = "unsupportedType" | "tooLarge";
+type PhotoProblem = "unsupportedType" | "tooLarge";
 
 export type PhotoCandidate = {
   key: string;
@@ -14,13 +14,13 @@ export type PhotoCandidate = {
   contentType: AttachmentContentType;
 };
 
-export type PhotoSelection = {
+type PhotoSelection = {
   accepted: PhotoCandidate[];
   rejected: { name: string; problem: PhotoProblem }[];
   overLimit: number;
 };
 
-export function toAttachmentContentType(type: string): AttachmentContentType | null {
+function toAttachmentContentType(type: string): AttachmentContentType | null {
   return ATTACHMENT_CONTENT_TYPES.find((allowed) => allowed === type) ?? null;
 }
 

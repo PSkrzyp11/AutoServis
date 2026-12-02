@@ -1,7 +1,7 @@
 import { INVENTORY_SEARCH_PARAM } from "@/features/inventory/query-keys";
 import type { AppNotification, MaintenanceKind, OrderStatus } from "@/lib/api/types";
 
-export type NotificationLink =
+type NotificationLink =
   | { pathname: "/orders/[orderId]"; params: { orderId: string } }
   | { pathname: "/panel/orders/[orderId]"; params: { orderId: string } }
   | { pathname: "/panel/inventory"; query: Record<typeof INVENTORY_SEARCH_PARAM, string> }

@@ -18,13 +18,13 @@ import type {
 import type { DayKey } from "@/lib/day-keys";
 
 type Schemas = components["schemas"];
-export type BayCreatePayload = Schemas["BayCreate"];
-export type BayUpdatePayload = Schemas["BayUpdate"];
+type BayCreatePayload = Schemas["BayCreate"];
+type BayUpdatePayload = Schemas["BayUpdate"];
 export type ServiceTypeCreatePayload = Schemas["ServiceTypeCreate"];
-export type ServiceTypeUpdatePayload = Schemas["ServiceTypeUpdate"];
-export type ClosureCreatePayload = Schemas["ClosureCreate"];
+type ServiceTypeUpdatePayload = Schemas["ServiceTypeUpdate"];
+type ClosureCreatePayload = Schemas["ClosureCreate"];
 export type OpeningHoursPayload = Schemas["OpeningHoursUpdate"];
-export type WorkshopUpdatePayload = Schemas["WorkshopUpdate"];
+type WorkshopUpdatePayload = Schemas["WorkshopUpdate"];
 
 export const workshopKeys = {
   mine: ["my-workshops"] as const,

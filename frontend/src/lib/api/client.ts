@@ -28,7 +28,7 @@ async function performRefresh(): Promise<string | null> {
   return body.access_token;
 }
 
-export function refreshAccessToken(): Promise<string | null> {
+function refreshAccessToken(): Promise<string | null> {
   pendingRefresh ??= performRefresh().finally(() => {
     pendingRefresh = null;
   });

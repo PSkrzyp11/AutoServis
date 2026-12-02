@@ -1,15 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { addDays, dayKeyOf, isoWeekdayOf, todayKey } from "@/lib/day-keys";
+import { addDays, isoWeekdayOf, todayKey } from "@/lib/day-keys";
 
 describe("day keys", () => {
   it("uses the Warsaw calendar day for today", () => {
     expect(todayKey(new Date("2026-11-30T23:30:00Z"))).toBe("2026-12-01");
     expect(todayKey(new Date("2026-07-15T21:59:00Z"))).toBe("2026-07-15");
-  });
-
-  it("maps timestamps to Warsaw days", () => {
-    expect(dayKeyOf("2026-12-31T23:15:00Z")).toBe("2027-01-01");
   });
 
   it("adds days across month and year boundaries", () => {

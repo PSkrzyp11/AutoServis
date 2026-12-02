@@ -44,7 +44,7 @@ const ESTIMATE_DRIVEN_STATUSES = [
   "WAITING_FOR_APPROVAL",
 ] as const satisfies readonly BoardColumn[];
 
-export type EstimateDrivenStatus = (typeof ESTIMATE_DRIVEN_STATUSES)[number];
+type EstimateDrivenStatus = (typeof ESTIMATE_DRIVEN_STATUSES)[number];
 
 export function isEstimateDrivenStatus(status: OrderStatus): status is EstimateDrivenStatus {
   return (ESTIMATE_DRIVEN_STATUSES as readonly OrderStatus[]).includes(status);

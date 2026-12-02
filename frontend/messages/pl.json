@@ -46,7 +46,6 @@
       "order": "Zlecenie nr 128",
       "vehicle": "Toyota Corolla · WA 58213",
       "estimate": "Kosztorys zaakceptowany",
-      "total": "Razem brutto",
       "message": "Mechanik: klocki wymienione, auto będzie gotowe o 15:00."
     },
     "howItWorks": {
@@ -1158,7 +1157,6 @@
     "description": "Zakończone zlecenia tego auta w Twoim warsztacie.",
     "empty": "To pierwsza wizyta tego auta w Twoim warsztacie.",
     "visit": "{date} · zlecenie nr {number}",
-    "mileage": "{km} km",
     "open": "Otwórz zlecenie nr {number}"
   },
   "dashboard": {

@@ -6,7 +6,7 @@ const PREVIOUS_COLUMN_KEY = "ArrowLeft";
 const COLUMN_INSET_PX = 8;
 const COLUMN_HEADER_OFFSET_PX = 40;
 
-export type ColumnDirection = "next" | "previous";
+type ColumnDirection = "next" | "previous";
 
 export function neighbourColumnPosition(
   columns: readonly ClientRect[],

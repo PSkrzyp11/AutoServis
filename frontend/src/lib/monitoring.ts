@@ -3,7 +3,7 @@ const SENTRY_ENVIRONMENT = process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT || process
 const APP_RELEASE = process.env.NEXT_PUBLIC_APP_RELEASE || undefined;
 const TRACES_SAMPLE_RATE = 0.1;
 
-export type MonitoringOptions = {
+type MonitoringOptions = {
   dsn: string | undefined;
   environment: string;
   release: string | undefined;

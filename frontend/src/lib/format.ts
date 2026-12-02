@@ -1,7 +1,7 @@
 import { APP_TIME_ZONE } from "@/i18n/routing";
 
-export const APP_FORMAT_LOCALE = "pl-PL";
-export const APP_CURRENCY = "PLN";
+const APP_FORMAT_LOCALE = "pl-PL";
+const APP_CURRENCY = "PLN";
 
 const dateFormatter = new Intl.DateTimeFormat(APP_FORMAT_LOCALE, {
   day: "2-digit",

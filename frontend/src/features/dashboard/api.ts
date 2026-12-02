@@ -6,7 +6,7 @@ import { callApi } from "@/lib/api/call";
 import { apiClient } from "@/lib/api/client";
 import type { WorkshopDashboard } from "@/lib/api/types";
 
-export const dashboardKeys = {
+const dashboardKeys = {
   workshop: (workshopId: string, period: DashboardPeriod) =>
     [...orderKeys.all, "dashboard", workshopId, period.from, period.to] as const,
 };

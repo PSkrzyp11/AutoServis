@@ -1,6 +1,6 @@
 const MINUTES_PER_HOUR = 60;
 
-export type DurationParts = {
+type DurationParts = {
   hours: number;
   minutes: number;
 };
