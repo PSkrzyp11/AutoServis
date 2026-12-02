@@ -132,14 +132,14 @@ function BayRow({ bay }: { bay: Bay }) {
 
   return (
     <TableRow>
-      <TableCell className="font-medium">{bay.name}</TableCell>
-      <TableCell>{t(`bayTypes.${bay.type}`)}</TableCell>
-      <TableCell>
+      <TableCell className="font-medium max-lg:text-base">{bay.name}</TableCell>
+      <TableCell label={t("panel.bays.type")}>{t(`bayTypes.${bay.type}`)}</TableCell>
+      <TableCell label={t("panel.bays.status")}>
         <Badge variant={bay.is_active ? "secondary" : "outline"}>
           {bay.is_active ? t("common.active") : t("common.inactive")}
         </Badge>
       </TableCell>
-      <TableCell>
+      <TableCell className="max-lg:pt-2">
         {canManage ? (
           <div className="flex flex-wrap gap-2">
             <Button
@@ -222,7 +222,7 @@ export function BaysSection() {
       ) : null}
       {bays.data && bays.data.length > 0 ? (
         <div className="overflow-x-auto">
-          <Table>
+          <Table stacked>
             <TableCaption className="sr-only">{t("panel.bays.title")}</TableCaption>
             <TableHeader>
               <TableRow>

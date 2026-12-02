@@ -75,15 +75,19 @@ function WorkshopRow({
   return (
     <Fragment>
       <TableRow>
-        <TableCell className="font-medium whitespace-normal">{workshop.name}</TableCell>
-        <TableCell>{workshop.city}</TableCell>
-        <TableCell className="font-mono">{workshop.tax_id}</TableCell>
-        <TableCell>
+        <TableCell className="font-medium whitespace-normal max-lg:text-base">
+          {workshop.name}
+        </TableCell>
+        <TableCell label={t("adminWorkshops.columns.city")}>{workshop.city}</TableCell>
+        <TableCell label={t("adminWorkshops.columns.taxId")} className="font-mono">
+          {workshop.tax_id}
+        </TableCell>
+        <TableCell label={t("adminWorkshops.columns.status")}>
           <Badge variant={workshop.is_active ? "secondary" : "destructive"}>
             {workshop.is_active ? t("common.active") : t("common.inactive")}
           </Badge>
         </TableCell>
-        <TableCell>
+        <TableCell className="max-lg:pt-2">
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" aria-expanded={isExpanded} onClick={onToggleStaff}>
               {isExpanded ? t("adminWorkshops.hideStaff") : t("adminWorkshops.showStaff")}
@@ -215,7 +219,7 @@ export function AdminWorkshopsView() {
 
       {page ? (
         <div className="overflow-x-auto rounded-lg border">
-          <Table>
+          <Table stacked>
             <TableCaption className="sr-only">{t("adminWorkshops.tableCaption")}</TableCaption>
             <TableHeader>
               <TableRow>

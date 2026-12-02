@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useLogout } from "@/features/auth/api";
 import { useRouter } from "@/i18n/navigation";
 
-export function LogoutButton() {
+export function LogoutButton({ className }: { className?: string }) {
   const t = useTranslations("navigation");
   const router = useRouter();
   const logout = useLogout();
@@ -15,6 +15,7 @@ export function LogoutButton() {
   return (
     <Button
       variant="ghost"
+      className={className}
       disabled={logout.isPending}
       onClick={() => logout.mutate(undefined, { onSettled: () => router.replace("/login") })}
     >

@@ -100,5 +100,13 @@
   }
   html {
     @apply font-sans;
+
+    @media (min-width: 80rem) {
+      font-size: 106.25%;
+    }
+
+    @media (min-width: 96rem) {
+      font-size: 112.5%;
+    }
   }
 }

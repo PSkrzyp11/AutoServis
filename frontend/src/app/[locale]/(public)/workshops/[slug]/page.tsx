@@ -22,7 +22,7 @@ export default async function WorkshopDetailPage({
 }: PageProps<"/[locale]/workshops/[slug]">) {
   const t = await getTranslations("common");
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-8">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8">
       <Suspense fallback={<LoadingState label={t("loading")} />}>
         <WorkshopDetail params={params} />
       </Suspense>

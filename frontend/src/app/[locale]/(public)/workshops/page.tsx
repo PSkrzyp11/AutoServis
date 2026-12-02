@@ -16,7 +16,7 @@ export default async function WorkshopSearchPage({
 }: PageProps<"/[locale]/workshops">) {
   const t = await getTranslations();
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-6 px-4 py-8">
+    <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-8">
       <PageHeader title={t("workshopSearch.title")} description={t("workshopSearch.description")} />
       <Suspense fallback={<LoadingState label={t("common.loading")} />}>
         <WorkshopSearchResults searchParams={searchParams} />

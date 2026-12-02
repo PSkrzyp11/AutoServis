@@ -32,7 +32,7 @@ function ProfileForm({ user }: { user: User }) {
   const onSubmit = form.handleSubmit((values) => updateProfile.mutate(values));
 
   return (
-    <form className="grid gap-4" method="post" onSubmit={onSubmit} noValidate>
+    <form className="grid max-w-xl gap-4" method="post" onSubmit={onSubmit} noValidate>
       {updateProfile.isError ? (
         <StatusMessage tone="error" message={errorMessage(updateProfile.error)} />
       ) : null}

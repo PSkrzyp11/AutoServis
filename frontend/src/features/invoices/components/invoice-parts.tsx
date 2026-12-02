@@ -110,7 +110,7 @@ export function InvoiceDetails({ invoice }: { invoice: Invoice }) {
         <Party title={t("buyer")} party={invoice.buyer} email={invoice.buyer_email} />
       </div>
       <div className="relative overflow-x-auto">
-        <Table>
+        <Table stacked>
           <TableCaption className="sr-only">
             {t("itemsCaption", { number: invoice.number })}
           </TableCaption>
@@ -127,16 +127,16 @@ export function InvoiceDetails({ invoice }: { invoice: Invoice }) {
             {invoice.items.map((item) => (
               <TableRow key={item.id}>
                 <TableCell className="min-w-48 whitespace-normal">{item.name}</TableCell>
-                <TableCell className="tabular-nums">
+                <TableCell label={t("columns.quantity")} className="tabular-nums">
                   {formatQuantity(item.quantity, item.unit)}
                 </TableCell>
-                <TableCell className="tabular-nums">
+                <TableCell label={t("columns.unitPriceNet")} className="tabular-nums">
                   {formatCurrency(item.unit_price_net)}
                 </TableCell>
-                <TableCell className="tabular-nums">
+                <TableCell label={t("columns.vat")} className="tabular-nums">
                   {t("vatRate", { rate: formatNumber(item.vat_rate) })}
                 </TableCell>
-                <TableCell className="font-medium tabular-nums">
+                <TableCell label={t("columns.gross")} className="font-medium tabular-nums">
                   {formatCurrency(item.gross_amount)}
                 </TableCell>
               </TableRow>
@@ -151,8 +151,12 @@ export function InvoiceDetails({ invoice }: { invoice: Invoice }) {
                     net: formatCurrency(row.net_amount),
                   })}
                 </TableCell>
-                <TableCell className="tabular-nums">{formatCurrency(row.vat_amount)}</TableCell>
-                <TableCell className="tabular-nums">{formatCurrency(row.gross_amount)}</TableCell>
+                <TableCell label={t("columns.vat")} className="tabular-nums">
+                  {formatCurrency(row.vat_amount)}
+                </TableCell>
+                <TableCell label={t("columns.gross")} className="tabular-nums">
+                  {formatCurrency(row.gross_amount)}
+                </TableCell>
               </TableRow>
             ))}
           </TableFooter>
