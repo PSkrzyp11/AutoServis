@@ -4,15 +4,21 @@ import "./globals.css";
 
 import { RotateCcwIcon, TriangleAlertIcon } from "lucide-react";
 import Link from "next/link";
+import { useEffect } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { routing } from "@/i18n/routing";
+import { reportError } from "@/lib/monitoring";
 
 import messages from "../../messages/pl.json";
 
 const texts = messages.errorPage;
 
-export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
+export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
+  useEffect(() => {
+    void reportError(error);
+  }, [error]);
+
   return (
     <html lang={routing.defaultLocale} className="h-full antialiased">
       <body className="flex min-h-full flex-col bg-background text-foreground">

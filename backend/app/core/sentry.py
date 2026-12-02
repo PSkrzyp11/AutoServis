@@ -11,5 +11,6 @@ def configure_sentry(settings: Settings) -> None:
     sentry_sdk.init(
         dsn=settings.sentry_dsn,
         environment=settings.app_env.value,
+        release=settings.app_release or None,
         traces_sample_rate=TRACES_SAMPLE_RATE,
     )

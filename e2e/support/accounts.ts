@@ -17,6 +17,10 @@ export function mechanic(): Account {
   return { email: "marek.kaminski@example.com", password: demoPassword() };
 }
 
+export function estimateClient(): Account {
+  return { email: "agnieszka.krawczyk@example.com", password: demoPassword() };
+}
+
 export function serviceBookClient(): Account {
   return { email: "magdalena.jankowska@example.com", password: demoPassword() };
 }

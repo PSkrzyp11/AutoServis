@@ -1,37 +1,227 @@
+<div align="center">
+
 # AutoServis
 
-AutoServis is a web platform that connects car owners with car repair workshops. It covers the full lifecycle of a repair order: booking a slot, vehicle intake, diagnosis, cost estimate and client approval, repair, invoice and payment.
+### Car repairs without the phone tag
 
-The user interface is in Polish because the target users are Polish clients and workshops. Everything aimed at developers (code, API, documentation, commits) is in English.
+Book a slot in seconds, watch the repair move from diagnosis to pickup in real time, approve the estimate with one tap and keep every invoice and service in one place.<br>
+Workshops get a live calendar, a drag-and-drop order board, estimates built from their own stock, invoices that issue themselves and a dashboard that shows how the month is going.
 
-> Status: **Stage 7 of 8 completed** — public workshop search, client vehicles, online booking, a daily workshop calendar, service orders on a live Kanban board, repair estimates with client approval, workshop inventory, an order chat with photos, PDF invoices with payments recorded by the workshop, a vehicle service book with maintenance reminders, a manager dashboard and in-app notifications.
+[![Backend](https://github.com/PSkrzyp11/AutoServis/actions/workflows/backend.yml/badge.svg)](https://github.com/PSkrzyp11/AutoServis/actions/workflows/backend.yml)
+[![Frontend](https://github.com/PSkrzyp11/AutoServis/actions/workflows/frontend.yml/badge.svg)](https://github.com/PSkrzyp11/AutoServis/actions/workflows/frontend.yml)
+[![End-to-end tests](https://github.com/PSkrzyp11/AutoServis/actions/workflows/e2e.yml/badge.svg)](https://github.com/PSkrzyp11/AutoServis/actions/workflows/e2e.yml)
+[![Repository quality](https://github.com/PSkrzyp11/AutoServis/actions/workflows/quality.yml/badge.svg)](https://github.com/PSkrzyp11/AutoServis/actions/workflows/quality.yml)
 
-## Features
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-async-009688?logo=fastapi&logoColor=white)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Playwright](https://img.shields.io/badge/E2E-Playwright-2EAD33?logo=playwright&logoColor=white)
 
-| Who | What |
+<img src="docs/screenshots/landing.png" alt="AutoServis home page with an order moving through the repair steps" width="900">
+
+</div>
+
+---
+
+## Why it exists
+
+Getting a car fixed still runs on phone calls. You call to book, you call to ask whether it is done, and the price lands on the counter when you come to pick it up. The workshop, meanwhile, juggles a paper calendar, a whiteboard of jobs and an invoicing tool that knows nothing about either.
+
+AutoServis puts both sides in one shared, live view of the repair:
+
+- **Drivers** book online, follow every step, approve or reject the estimate before any work starts, chat with the workshop (photos included) and keep a service book that reminds them about the next oil change.
+- **Workshops** see every bay on one calendar, move jobs across a live board, price estimates straight from their stock, have invoices issue themselves and read the month at a glance on a dashboard.
+
+The interface speaks Polish (`pl-PL`, `Europe/Warsaw`, PLN) and is built on next-intl, so adding another language is a matter of a translation file.
+
+## A tour
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/booking.png" alt="Booking a visit: service, car, day and a free slot"><br><b>Book in four clicks.</b> Pick a service, a car, a day and a free slot. Double bookings are impossible: the database itself refuses them.</td>
+    <td width="50%"><img src="docs/screenshots/estimate-approval.png" alt="Client view of an estimate waiting for approval"><br><b>No surprise bills.</b> The mechanic prices parts and labour, the client approves or rejects with one tap, and only then does the repair start.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/order-board.png" alt="Workshop order board with columns per repair status"><br><b>A live order board.</b> Drag a card with a mouse, a finger or the keyboard. Everyone in the workshop and the client see the change instantly.</td>
+    <td><img src="docs/screenshots/staff-order.png" alt="Staff order view with the estimate, the invoice and the chat"><br><b>Everything about a job in one place.</b> Every estimate version, the invoice with payment recording, chat with photos and the car's earlier visits.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/service-book.png" alt="Service book with the maintenance plan and history"><br><b>A service book that thinks ahead.</b> Every repair lands in the car's history, and the plan warns 30 days or 1000 km before the next service is due.</td>
+    <td><img src="docs/screenshots/dashboard.png" alt="Manager dashboard with key figures and a revenue chart"><br><b>The workshop at a glance.</b> Revenue, repair times, estimate approval and no-shows, each compared with the period before.</td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/phone-order.png" alt="Order progress on a phone" width="300"><br>
+  <b>Made for the phone in your pocket</b>, with every screen checked for keyboard and screen reader use.
+</p>
+
+## One repair, start to finish
+
+This is the exact journey the end-to-end test drives through a real browser on every pull request:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Client
+    participant App as AutoServis
+    actor Manager
+    actor Mechanic
+    Client->>App: Books an oil change for Tuesday 10:00
+    App-->>Client: Confirmation email, reminder the day before
+    Manager->>App: Checks the car in with the odometer reading
+    App-->>Client: "Your car is at the workshop"
+    Mechanic->>App: Writes the diagnosis, prices parts from stock and labour
+    App-->>Client: The estimate is waiting for your approval
+    Client->>App: Approves the estimate
+    App->>App: Takes the parts from stock and starts the repair
+    Mechanic->>App: Marks the car ready for pickup
+    App-->>Client: Invoice PDF by email
+    Manager->>App: Records the card payment and closes the order
+    App->>App: Adds the visit to the service book and plans the next service
+```
+
+## What each role gets
+
+| | |
 | --- | --- |
-| Everyone | Search workshops by city and name (`/warsztaty`), see opening hours, upcoming closures and the price list |
-| Client | Register, sign in, manage profile and vehicles (`/pojazdy`) with VIN and plate validation; keep a service book per vehicle (`/pojazdy/[id]/ksiazka-serwisowa`) with the maintenance plan, the history from workshops and own entries, reminders and a PDF export |
-| Client | Follow repair orders (`/zlecenia`) with a progress bar, the diagnosis and the status history, accept or reject repair estimates, talk to the workshop with photos, see and download invoices and keep billing details for company invoices in the account; get live notifications under the bell icon and emails for key status changes |
-| Client | Book a visit (`/warsztaty/[slug]/rezerwacja`): pick a service, vehicle, day and free time slot; see upcoming and past visits and cancel them up to 12 hours ahead (`/wizyty`) |
-| Mechanic | Order board (`/panel/zlecenia`) with drag and drop, keyboard support and live updates, order details with diagnosis, estimates built from the inventory, a chat with the client and photos, status notes and history; inventory (`/panel/magazyn`); daily workshop calendar (`/panel/kalendarz`) with appointments per bay, vehicle check-in with the odometer reading and no-show marking; read-only workshop data, opening hours, bays, services and team |
-| Manager | A dashboard (`/panel/pulpit`) with key figures for a chosen period compared with the period before, a revenue chart, top services, mechanic workload and the current state of the workshop; everything a mechanic sees plus issuing invoices early, recording payments, the invoice list (`/panel/faktury`), moving any order, assigning mechanics, cancelling appointments and editing workshop data, opening hours, closures, bays and the price list with a required bay type per service |
-| Administrator | Manage users and roles (`/admin/uzytkownicy`), create and deactivate workshops and assign staff (`/admin/warsztaty`) |
+| **Everyone** | Search workshops by city and name, opening hours, upcoming days off and the price list |
+| **Drivers** | Booking with live free slots, visit history and cancellation up to 12 hours ahead, repair progress with the diagnosis, estimate approval, chat with photos, invoices with company billing details, a service book with reminders and a PDF export, in-app and email notifications |
+| **Mechanics** | The daily calendar per bay with check-in and no-shows, the live order board, diagnosis and estimates built from the inventory, the chat, the car's earlier visits and the parts inventory |
+| **Managers** | Everything mechanics have, plus the dashboard, assigning mechanics, recording payments, the invoice list, stock deliveries and corrections, and the workshop's hours, days off, bays and price list |
+| **Administrators** | Users and roles, creating workshops and assigning their staff |
 
-## Tech stack
+## Under the hood
 
-| Area | Technologies |
+```mermaid
+flowchart LR
+    Browser -->|"pages and /api/* on one origin"| Next[Next.js 16]
+    Next -->|"/api/v1"| API[FastAPI]
+    API --> Postgres[(PostgreSQL 16)]
+    API -->|"jobs and events"| Redis[(Redis)]
+    Worker[ARQ worker] -->|"consumes jobs"| Redis
+    Worker -->|"emails"| SMTP[SMTP / Mailpit]
+    Worker -->|"PDFs, cleaned photos"| Storage[(SeaweedFS S3)]
+    Browser -->|"direct signed upload"| Storage
+    Redis -->|"pub/sub"| API
+    Browser <-->|"WebSocket"| API
+```
+
+| Layer | Built with |
 | --- | --- |
-| Frontend | Next.js 16 (App Router, React Server Components, Cache Components), TypeScript, next-intl, TanStack Query, Zustand, Tailwind CSS, shadcn/ui, React Hook Form, Zod, openapi-fetch |
-| Backend | Python 3.12, FastAPI, SQLAlchemy 2 (async), Alembic, Pydantic v2, ARQ, structlog |
-| Data | PostgreSQL 16, Redis 7, SeaweedFS as S3 compatible object storage |
-| Quality | Ruff, mypy (strict), pytest, ESLint, Prettier, Vitest, Testing Library, GitHub Actions |
-| Local tooling | Docker Compose, uv, pnpm, Mailpit |
-| Images | Pillow (metadata removal, WebP conversion, thumbnails), aiobotocore |
+| Frontend | Next.js 16 (App Router, React Server Components, Cache Components), TypeScript, TanStack Query, Zustand, next-intl, Tailwind CSS, shadcn/ui, React Hook Form, Zod, Recharts, dnd-kit, openapi-fetch |
+| Backend | Python 3.12, FastAPI, SQLAlchemy 2 (async), Alembic, Pydantic v2, ARQ, structlog, WeasyPrint, Pillow |
+| Data | PostgreSQL 16, Redis 7, SeaweedFS (S3 compatible) |
+| Quality | pytest, Vitest, Testing Library, Playwright, axe-core, mypy (strict), Ruff, ESLint, Prettier, GitHub Actions |
+| Monitoring | structlog logs with request ids, health and readiness probes, optional Sentry for the API, the worker and the web app |
 
-## Getting started
+### The parts worth a closer look
 
-Requirements: Docker Desktop (or Docker Engine with Compose v2) and Git.
+- **Double booking is impossible, not just unlikely.** Two `EXCLUDE USING gist` constraints on a generated `tstzrange` stop overlapping appointments on the same bay and for the same car. A test books the last free slot from two transactions at once and expects exactly one winner.
+- **No lost updates on the order board.** Every status change carries the status the user saw, the row is locked with `SELECT ... FOR UPDATE`, and a stale move gets `ORDER_STATUS_CONFLICT` instead of silently overwriting someone else's change. The board rolls the card back.
+- **Invoice numbers without gaps, even under load.** `FV/YYYY/MM/NNNN` per workshop comes from an `INSERT ... ON CONFLICT DO UPDATE ... RETURNING` counter inside the issuing transaction, so a rolled back invoice never burns a number.
+- **Realtime that cannot leak tokens.** The browser trades its session for a one-time WebSocket ticket, events are published only after the database commits (an outbox collected during the request) and every API process fans them out through Redis pub/sub.
+- **Photos never pass through the API.** The browser uploads straight to storage with a short-lived signed form; the worker re-encodes the image to WebP and strips every byte of metadata, so GPS coordinates never reach the other side.
+- **Money is exact everywhere.** `NUMERIC(12,2)` and `Decimal` on the server, integer grosze (`BigInt`) for the live estimate preview in the browser, the same per-line rounding on both sides.
+- **One contract for both sides.** The OpenAPI schema is exported from FastAPI and the TypeScript client is generated from it; CI fails when either side drifts.
+- **Sessions that survive theft.** Short-lived access tokens live in memory, refresh tokens rotate on every use, and reusing an old one revokes the whole session family.
+- **Accessible by default.** axe-core audits the main pages on every pull request, the order board works with the keyboard and announces moves in Polish, and chart colours are validated for colour blindness and contrast.
+
+<details>
+<summary><b>Bookings and the calendar</b></summary>
+
+- Free slots are computed every 15 minutes from the weekly opening hours, days off, the service duration and existing appointments. A slot is free when at least one suitable bay is free for the whole visit, and services can require a bay type such as a tyre bay.
+- Clients pick a time and the bay is assigned automatically inside a database savepoint. When two bookings race for the last bay, PostgreSQL may resolve the exclusion check with a deadlock; the losing booking retries, waits for the winner and gets the regular `APPOINTMENT_SLOT_TAKEN` answer, after which the page reloads the free slots.
+- Opening hours are local wall-clock times converted to UTC with `zoneinfo`, so daylight saving changes just work.
+- A confirmation email follows every booking. A cron job sends reminders 24 hours ahead and claims rows with `FOR UPDATE SKIP LOCKED`, so parallel workers never send the same reminder twice.
+- Lead time, booking horizon, the client cancellation deadline and the reminder window are configurable.
+- The workshop calendar is a grid with one column per bay and 15-minute rows on larger screens, and a list grouped by bay on phones. Checking a car in records the odometer reading, which can never go below the last known value.
+
+</details>
+
+<details>
+<summary><b>Repair orders and the board</b></summary>
+
+- Checking a car in opens an order in the same transaction. Statuses follow an explicit transition map: `RECEIVED → DIAGNOSIS → WAITING_FOR_APPROVAL → (WAITING_FOR_PARTS →) IN_PROGRESS → READY → COMPLETED`, back to diagnosis after a rejected estimate, and `CANCELLED` from any open status except ready for pickup. Anything else returns `INVALID_STATUS_TRANSITION`.
+- Every change is kept in the order history with its author and an optional internal note that clients never see.
+- Mechanics see all orders of their workshop but move only their own or unassigned ones (moving an unassigned order assigns it). Managers move any order and assign mechanics. Each order in the API lists the moves the signed-in user may make, so the frontend never duplicates the rules.
+- Clients get an in-app notification for every status change and an email when the order waits for their approval, is ready for pickup or is cancelled.
+- Cards move by dragging the handle, with the keyboard (space to pick up, arrows to jump between columns, space to drop) or from the status list on the card. Moves are optimistic and roll back on errors, and columns the order cannot reach are dimmed.
+
+</details>
+
+<details>
+<summary><b>Estimates and the inventory</b></summary>
+
+- Each workshop keeps parts with a SKU, net price, VAT rate, stock and a minimum level. Deliveries and corrections are stock movements with an author and a reason.
+- Mechanics build estimates from inventory parts and labour at the workshop's hourly rate. Amounts are computed on the server, rounded per line to the grosz and stored as net, VAT and gross.
+- Sending the estimate moves the order to waiting for approval, and only the estimate can move it in or out of that status. A manager can record the client's decision after a phone call, with a required note.
+- Approval takes the parts from stock. A missing part sends the order to wait for parts, and managers are notified when anything drops below its minimum. Part rows are always locked in the same order, so two approvals that share parts never deadlock.
+- A rejected estimate sends the order back to diagnosis; the next version starts as a copy, and every version stays in the history. A partial unique index allows only one open estimate per order.
+
+</details>
+
+<details>
+<summary><b>Chat with photos</b></summary>
+
+- Every order has a conversation between the client and the workshop. Messages cannot be edited or deleted, so the chat stays a record of what was agreed.
+- The API hands out a presigned POST valid for five minutes that accepts only the declared image type up to 10 MB. When the message is sent, the API checks that each photo exists, belongs to the author and was not used before, then queues processing after the commit.
+- The worker rejects anything that is not a JPEG, PNG or WebP or has too many pixels, applies the camera orientation and rebuilds the pixels without metadata. It stores a 2048 px WebP and a 480 px thumbnail and deletes the original. An hourly job removes uploads that were never sent.
+- Download links are short-lived and renewed automatically; a new message creates at most one unread notification per order for the other side.
+
+</details>
+
+<details>
+<summary><b>Invoices and payments</b></summary>
+
+- An invoice issues itself when the car is ready for pickup; a manager can issue it earlier once the repair has started. Items are the booked service and the approved estimate, seller and buyer details are copied at issue time, and the invoice keeps a summary per VAT rate.
+- Clients can save company billing details (NIP and address) once and get company invoices from then on.
+- The worker renders the PDF from a Jinja template with WeasyPrint, stores it and emails it as an attachment. Download links are signed and short-lived.
+- Payments are taken at the workshop: a manager records cash, card or transfer, which emails a confirmation. A daily job sends one reminder for invoices still unpaid after three days, and completing an order with an unpaid invoice asks for confirmation.
+
+</details>
+
+<details>
+<summary><b>The service book</b></summary>
+
+- Every car has a service book: completed orders from all workshops with their invoice items, plus entries the owner adds for service done elsewhere.
+- A maintenance catalogue drives the plan: oil every 12 months or 15 000 km, technical inspection every 12 months, brake fluid every 24 months, air conditioning every 12 months and the timing belt every 60 months or 120 000 km. Managers tag the services in their price list, so a completed order counts automatically.
+- Each item is fine, due soon, overdue or unknown. A daily job sends one email and in-app reminder per state and cycle, guaranteed by a unique key, and owners can switch reminders off per car.
+- Staff see the car's earlier visits in their own workshop only; other workshops' orders and the owner's own entries stay private. The owner can download the whole book as a PDF.
+
+</details>
+
+<details>
+<summary><b>The manager dashboard</b></summary>
+
+- One endpoint returns the key figures for a period (the last 30 days by default, up to a year) and for the period of the same length right before it: invoiced and paid revenue, orders opened, completed and cancelled, mean and median repair time, estimate approval and no-show rates.
+- It also returns a revenue series (daily up to 31 days, weekly from Mondays beyond that), the top five services, each mechanic's workload and the workshop right now: open orders by status, unassigned orders, unpaid invoices, appointments today and tomorrow and parts below their minimum.
+- Every figure is an SQL aggregate over the live tables in the workshop's time zone. The period lives in the address, so a view can be shared, and every chart has a table view.
+
+</details>
+
+<details>
+<summary><b>Security, errors and internationalisation</b></summary>
+
+- Passwords are hashed with Argon2id. Sign-in, registration and password reset are rate limited in Redis. The refresh token is an `HttpOnly` cookie scoped to the auth endpoints and stored as a SHA-256 hash.
+- Next.js rewrites `/api/*` to the backend, so the browser talks to a single origin and no CORS is needed for the API.
+- Roles are `CLIENT`, `MECHANIC`, `MANAGER` and `ADMIN`; workshop data is scoped by membership.
+- Every error has the same shape, and the frontend translates the code:
+
+  ```json
+  { "error": { "code": "APPOINTMENT_SLOT_TAKEN", "message": "This time has just been booked by someone else", "details": {} } }
+  ```
+
+- Translation keys are type-checked, so a new backend error code without a translation fails the build. Polish URLs such as `/logowanie` map to route folders through next-intl.
+- Public pages are rendered on the server with Partial Prerendering: a static shell is served at once and workshop data streams in.
+
+</details>
+
+## Run it locally
+
+You only need Docker (Docker Desktop or Docker Engine with Compose v2) and Git. Everything else runs in containers.
 
 ```bash
 git clone https://github.com/PSkrzyp11/AutoServis.git
@@ -39,263 +229,106 @@ cd AutoServis
 cp .env.example .env
 ```
 
-Set `JWT_SECRET_KEY` in `.env` to a random string of at least 32 characters and `S3_SECRET_ACCESS_KEY` to a random string of at least 16 characters, then start the stack:
+Put a random string of at least 32 characters in `JWT_SECRET_KEY` and at least 16 characters in `S3_SECRET_ACCESS_KEY`, then start everything:
 
 ```bash
 docker compose up --build
 ```
 
-| Service | URL |
-| --- | --- |
-| Web application | http://localhost:3000 |
-| API documentation (Swagger UI) | http://localhost:8000/docs |
-| Readiness probe | http://localhost:8000/health/ready |
-| Mailpit (captured emails) | http://localhost:8025 |
-| Object storage (S3 API) | http://localhost:8333 |
-
-The `migrate` service applies database migrations and prepares the photo bucket (`python -m app.cli init-storage`) before the API and the worker start.
-
-Create an administrator account:
-
-```bash
-docker compose exec backend python -m app.cli create-admin --email admin@autoservis.pl --full-name "Administrator"
-```
-
-Load demo data (two workshops in Warsaw and Kraków, their staff, clients, vehicles and about four months of order history):
+Load the demo data: two workshops in Warsaw and Kraków with their staff, clients, cars and about four months of history, so the dashboard and the service books have something to show.
 
 ```bash
 docker compose exec backend python -m app.cli seed-demo
+docker compose exec backend python -m app.cli create-admin --email admin@example.com --full-name "Administrator"
 ```
 
-The command is idempotent and refuses to run when `APP_ENV=production`. Orders and their history are only added to workshops that have no orders yet, so a database seeded before this version needs a reset (`docker compose down -v`) to show the generated history. All demo accounts use the password from `DEMO_USER_PASSWORD` in `.env`, for example:
-
-| Role | Email |
+| Open | Address |
 | --- | --- |
-| Manager (Warsaw) | `tomasz.wisniewski@example.com` |
-| Mechanic (Warsaw) | `marek.kaminski@example.com` |
-| Manager (Kraków) | `katarzyna.lewandowska@example.com` |
-| Client | `magdalena.jankowska@example.com` |
+| The app | http://localhost:3000 |
+| API docs (Swagger UI) | http://localhost:8000/docs |
+| Captured emails (Mailpit) | http://localhost:8025 |
+| Readiness probe | http://localhost:8000/health/ready |
 
-Demo content lives in `backend/app/seed/data/pl/demo.json` and is validated with the same schemas as the API.
+Every demo account uses the password from `DEMO_USER_PASSWORD` in `.env`:
 
-## Development commands
+| Try it as | Email |
+| --- | --- |
+| Manager in Warsaw | `tomasz.wisniewski@example.com` |
+| Mechanic in Warsaw | `marek.kaminski@example.com` |
+| Manager in Kraków | `katarzyna.lewandowska@example.com` |
+| Driver with an overdue oil change | `magdalena.jankowska@example.com` |
+| Driver with an estimate waiting for approval | `agnieszka.krawczyk@example.com` |
 
-All tooling runs inside containers, so nothing except Docker has to be installed locally.
+The seed is idempotent and refuses to run in production. The demo content lives in `backend/app/seed/data/pl/demo.json` and is validated with the same schemas as the API.
 
-### Backend
+## Tests and quality
+
+| Suite | What it covers | Run it |
+| --- | --- | --- |
+| Backend | 368 pytest tests: services, API endpoints, migrations, real two-transaction races, the seeder | `docker compose run --rm backend pytest --cov` |
+| Frontend | 200 Vitest and Testing Library tests: pure logic, forms and screens | `docker compose run --rm --no-deps frontend pnpm test` |
+| End to end | Playwright on the production images: the full repair above, the service book, the dashboard, role access and an axe accessibility audit | `sh scripts/run-e2e.sh` |
+| Static checks | mypy in strict mode, Ruff, TypeScript in strict mode, ESLint, Prettier, Alembic drift check | see the CI workflows |
+
+The end-to-end run starts its own Compose project with a freshly seeded database and no published ports, so it never touches your development stack, and it cleans up after itself. The same setup refreshes the screenshots in this README:
+
+```bash
+sh scripts/run-e2e.sh pnpm screenshots
+```
+
+Every pull request runs all of it on GitHub Actions, together with a build of the production images.
+
+<details>
+<summary><b>Day-to-day commands</b></summary>
 
 ```bash
 docker compose run --rm backend ruff format .
 docker compose run --rm backend ruff check .
 docker compose run --rm backend mypy app alembic tests
-docker compose run --rm backend pytest --cov
 docker compose run --rm backend alembic upgrade head
-docker compose run --rm backend python -m app.cli export-openapi --output openapi.json
-```
-
-### Frontend
-
-```bash
 docker compose run --rm --no-deps frontend pnpm lint
 docker compose run --rm --no-deps frontend pnpm typecheck
-docker compose run --rm --no-deps frontend pnpm test
 docker compose run --rm --no-deps frontend pnpm build
 ```
 
-### End-to-end tests
-
-Playwright drives a real Chromium against the production images of the whole stack. The run uses its own Compose project with a freshly seeded database and no published ports, so it never touches the development stack:
+After changing an endpoint or a schema, export the contract and regenerate the typed client:
 
 ```bash
-sh scripts/run-e2e.sh
+docker compose run --rm backend python -m app.cli export-openapi --output openapi.json
+cd frontend && pnpm generate:api
 ```
 
-The suite walks a new client from registration through booking, check-in, diagnosis, the estimate, approval, the invoice and the card payment, checks the service book, the manager dashboard and role access, and runs an axe accessibility audit on the main pages. The HTML report lands in `e2e/playwright-report`.
+</details>
 
-### API contract
+## Monitoring
 
-`backend/openapi.json` is the contract between the backend and the frontend. After changing an endpoint or schema:
+Logs are structured with structlog and switch to JSON lines with `LOG_JSON=true`, every request carries an id, and the API exposes liveness and readiness probes. Error tracking with Sentry is optional and switches on only when a DSN is set:
 
-1. Export the schema with `python -m app.cli export-openapi --output openapi.json` (backend).
-2. Regenerate the typed client with `pnpm generate:api` (frontend).
+| Variable | Used by |
+| --- | --- |
+| `SENTRY_DSN` | the API and the background worker |
+| `NEXT_PUBLIC_SENTRY_DSN` | the web app, in the browser and on the server |
+| `APP_RELEASE` | tags every event with the deployed version, for example a commit hash |
 
-CI fails when either file is out of date.
+Without a DSN nothing is sent and the browser never even downloads the Sentry SDK. Personal data is not attached to events.
 
-## Architecture
-
-```mermaid
-flowchart LR
-    Browser -->|"pages, /api/* rewrite"| Next[Next.js]
-    Next -->|"/api/v1"| API[FastAPI]
-    API --> Postgres[(PostgreSQL)]
-    API --> Redis[(Redis)]
-    API -->|enqueue jobs| Redis
-    Worker[ARQ worker] -->|consume jobs| Redis
-    Worker --> Mailpit[SMTP / Mailpit]
-    Browser -->|"signed photo upload"| Storage[(SeaweedFS S3)]
-    API -->|"sign links, check uploads"| Storage
-    Worker -->|"clean and resize photos"| Storage
-    API -->|publish events| Redis
-    Redis -->|pub/sub| API
-    Browser <-->|WebSocket| API
-```
-
-### Backend layers
+## Project layout
 
 ```
-backend/app
-├── api            HTTP routers, versioned under /api/v1, request and response mapping only
-├── services       business logic, transactions and authorization rules
-├── repositories   database access with SQLAlchemy
-├── models         SQLAlchemy models
-├── schemas        Pydantic request and response models
-├── core           configuration, security, errors, logging, infrastructure clients
-├── workers        ARQ background tasks and task queue abstraction
-├── ws             WebSocket gateway, connection manager and Redis pub/sub hub
-└── templates/pl   Polish email and document templates
+.
+├── backend          FastAPI app: api → services → repositories, models, Alembic migrations,
+│                    ARQ worker, WebSocket hub, Polish email and PDF templates, demo seed
+├── frontend         Next.js app: routes in src/app, one folder per feature in src/features,
+│                    translations in messages/pl.json, API types generated from openapi.json
+├── e2e              Playwright tests, accessibility audit and the screenshot script
+├── docs/screenshots Screenshots used in this README
+├── infra            Database bootstrap for local development
+└── scripts          Helper scripts, including the end-to-end runner
 ```
 
-Routers call services, services call repositories. Business logic never lives in routers.
+## Not in scope yet
 
-### Error format
-
-Every error response has the same shape. The frontend maps `code` to a Polish message.
-
-```json
-{
-  "error": {
-    "code": "INVALID_CREDENTIALS",
-    "message": "Invalid email or password",
-    "details": {}
-  }
-}
-```
-
-Validation errors use the `VALIDATION_ERROR` code and list invalid fields in `details.fields`.
-
-### Authentication
-
-- Sign in returns a short-lived access token (JWT, 15 minutes) that the frontend keeps in memory.
-- The refresh token is an opaque random value stored as a SHA-256 hash in the database and sent to the browser as an `HttpOnly`, `SameSite=Lax` cookie scoped to `/api/v1/auth`.
-- Every refresh rotates the refresh token. Reusing an already rotated token revokes the whole session family, which protects against stolen tokens.
-- Passwords are hashed with Argon2id. Sign in, registration and password reset are rate limited in Redis.
-- Next.js rewrites `/api/*` to the backend, so the browser talks to a single origin and no CORS configuration is needed.
-- Roles: `CLIENT`, `MECHANIC`, `MANAGER`, `ADMIN`. Endpoints declare required roles through FastAPI dependencies.
-- Workshop data is scoped by membership: mechanics and managers only reach workshops they are assigned to, managers can change them, administrators can access all of them.
-
-### Domain rules
-
-- Money is stored as `NUMERIC(12,2)` and handled with `Decimal`. Prices are kept net with a VAT rate (0, 5, 8 or 23 percent) and serialized as strings with two decimal places.
-- Opening hours are stored as local wall-clock times in the workshop time zone (`Europe/Warsaw`), with ISO weekdays where 1 is Monday.
-- VINs and plate numbers are normalized to upper case without spaces. A VIN is unique among vehicles that are not deleted, so a sold car can be added to a new account.
-- Vehicles are soft deleted to keep their service history.
-
-### Bookings
-
-- Free slots are computed every 15 minutes from the weekly opening hours, closure days, the service duration and existing appointments. A slot is free when at least one suitable bay is free for the whole duration. Services can require a bay type, for example a tire bay.
-- Clients pick a time, the bay is assigned automatically inside a database savepoint.
-- Double booking is impossible at the database level. Two `EXCLUDE USING gist` constraints on a generated `tstzrange` column prevent overlapping active appointments on the same bay and for the same vehicle. A concurrency test books the last free slot from two transactions at once and expects exactly one winner.
-- When two transactions insert conflicting rows at the same moment, PostgreSQL can resolve the exclusion check with a deadlock instead of a constraint violation. The losing booking retries the insert on the same bay, waits for the winner and then gets the regular `APPOINTMENT_SLOT_TAKEN` answer.
-- Opening hours are local wall-clock times. Slots are converted to UTC with `zoneinfo`, so daylight saving time changes are handled.
-- A confirmation email is sent after booking. An ARQ cron job runs every 15 minutes and sends reminders 24 hours ahead, claiming rows with `FOR UPDATE SKIP LOCKED` so that parallel workers never send the same reminder twice.
-- Booking rules are configurable in `.env`: lead time, booking horizon, client cancellation deadline and reminder window.
-- The booking page shows the next three weeks with closed days disabled. When someone takes the chosen slot first, the API returns `APPOINTMENT_SLOT_TAKEN` and the page reloads free slots.
-- The workshop calendar is a grid with one column per bay and 15 minute rows on larger screens and a list grouped by bay on phones.
-
-### Service orders
-
-- Checking a vehicle in on the workshop calendar opens a service order in status `RECEIVED` in the same transaction. A checked-in appointment can no longer be cancelled; the order is cancelled instead.
-- Order statuses follow an explicit transition map in `app/services/order_workflow.py`: `RECEIVED → DIAGNOSIS → WAITING_FOR_APPROVAL → (WAITING_FOR_PARTS →) IN_PROGRESS → READY → COMPLETED`, back from `WAITING_FOR_APPROVAL` to `DIAGNOSIS` after a rejected estimate, and `CANCELLED` from every open status except `READY`. Any other change returns `INVALID_STATUS_TRANSITION`. Asking the client for approval requires a diagnosis.
-- Every change is stored in `order_status_history` with the author and an optional note. Clients see the history without internal notes.
-- A status change states the status the user saw (`expected_status`). The order row is locked with `SELECT ... FOR UPDATE`, so when two people move the same card at once the second one gets `ORDER_STATUS_CONFLICT` instead of silently overwriting the first change. A test runs both changes in parallel transactions.
-- Mechanics see all orders of their workshop but change only orders assigned to them or unassigned ones; moving an unassigned order assigns it to them. Managers can change any order and assign mechanics. Each order in the API lists the transitions the signed in user may perform, so the frontend does not duplicate the rules.
-- Clients receive an in-app notification for every status change and an email (Polish template) when the order waits for their approval, is ready for pickup or is cancelled. Mechanics are notified when a manager assigns them an order.
-
-### Estimates and inventory
-
-- Every workshop keeps its parts in stock with a SKU, net price, VAT rate, quantity and minimum level (`/api/v1/workshops/{id}/parts`). Managers add parts, record deliveries and corrections, and every change is stored as a stock movement with its author and reason.
-- Mechanics prepare an estimate from inventory parts and labor hours. Part prices default to the inventory price and labor to the workshop hourly rate. Amounts are calculated on the server with `Decimal`, rounded per line to grosze and stored as net, VAT and gross.
-- Sending the estimate moves the order to `WAITING_FOR_APPROVAL`. Only the estimate can move the order into or out of that status: staff cannot do it by hand (`ESTIMATE_REQUIRED`).
-- The client accepts or rejects the estimate with one click. A manager can record the decision on the client's behalf after a phone call, with a required note kept in the order history.
-- Acceptance takes the parts from stock and starts the repair. When a part is missing, the stock goes below zero, the order waits for parts and managers see the shortage in the low stock list. Managers get an in-app notification and an email when a part drops below its minimum.
-- Part rows are locked in the same order (by id) during acceptance, so two acceptances sharing parts never deadlock. A test accepts two estimates with the same parts in reverse order at the same time.
-- A rejected estimate sends the order back to diagnosis; the next version starts as a copy of the rejected one, and all versions stay in the history. Only one estimate per order can be in progress, enforced by a partial unique index.
-- In the staff order view the estimate editor searches the workshop inventory, adds labor at the workshop hourly rate (set in the workshop tab), warns when a part is missing from stock and previews the totals with the same per line rounding as the server, using `BigInt` grosze instead of floating point numbers. Unsaved changes trigger a warning before leaving the page.
-- Clients see the pending estimate in their order with every item and the totals, accept it after a confirmation or reject it with an optional reason. Older versions stay available in a collapsible history.
-- The inventory tab (`/panel/magazyn`) lists parts with search, a below minimum filter, sorting and paging. Managers add and edit parts, record deliveries and corrections and see the movement history with links to orders. Low stock notifications open the inventory filtered to the part.
-### Order chat with photos
-
-- Every order has a conversation between the client and the workshop (`/api/v1/orders/{id}/chat` for the client, `/api/v1/workshops/{id}/orders/{id}/chat` for staff). Every member of the workshop can write. Messages cannot be edited or deleted, so the chat stays a record of what was agreed, and closed orders keep a read-only chat.
-- Photos never pass through the API. The browser asks for an upload form, the API stores a pending attachment and returns an S3 presigned POST valid for 5 minutes that only accepts the declared image type and at most 10 MB, and the browser posts the file straight to storage. The bucket allows browser uploads only from the frontend origin (CORS).
-- When the message is sent, the API checks that each photo really exists in storage, belongs to the author and was not sent before (rows are locked), then queues processing after the commit.
-- The ARQ worker opens the file with Pillow, rejects anything that is not a JPEG, PNG or WebP image or has too many pixels, applies the camera orientation and rebuilds the pixels without any metadata, so GPS coordinates and camera details never reach other users. It stores a WebP image (up to 2048 px) and a thumbnail (480 px), deletes the original and notifies both sides through the realtime channel.
-- Messages list newest pages first with a cursor (`before`) and return short lived signed download links. An hourly job removes uploads that were never sent.
-- A new message creates at most one unread notification per order for the other side: the client, or the assigned mechanic, or the managers when nobody is assigned. Reading the chat marks those notifications as read.
-- In both order views the chat loads the newest messages first with a button for older ones, groups them by day in the Warsaw time zone and scrolls to the newest message. The composer accepts up to 5 photos with previews, rejects other file types and files over 10 MB before upload and shows the upload progress; Ctrl+Enter sends.
-- Thumbnails open in an accessible dialog with the full photo. While photos are processed the chat refreshes every few seconds, and signed links are renewed every 10 minutes before they expire. The `chat.changed` event updates an open chat at once, and an open chat marks new messages as read.
-
-### Invoices
-
-- An invoice is issued automatically when an order moves to ready for pickup; a manager can issue it earlier once the repair has started. Each order has at most one invoice.
-- Items are the booked service and the items of the accepted estimate. Amounts are rounded per line like estimates, the invoice keeps a summary per VAT rate, and seller and buyer details are copied at issue time so later edits of the workshop or the client profile never change an issued invoice.
-- The buyer is the client, or the company with its NIP and address when the client saved billing details in the account (`/api/v1/users/me/billing-profile`).
-- Numbers follow `FV/YYYY/MM/NNNN` per workshop and month without gaps: the counter row is incremented with `INSERT ... ON CONFLICT DO UPDATE ... RETURNING` inside the issuing transaction, so parallel invoices wait for each other and a rolled back invoice does not burn a number. A test takes numbers from three transactions at once.
-- The ARQ worker renders the PDF from a Jinja template with WeasyPrint, stores it in object storage and emails it to the client as an attachment. Download links are short lived and signed; when a document is missing the API answers `INVOICE_PDF_NOT_READY` and queues it again.
-- Payments are taken at the workshop: a manager records cash, card or transfer, which emails a confirmation. A daily job sends one reminder for invoices unpaid after three days.
-- In the app, clients see the invoice in their order with the items, the VAT summary and a PDF download, and keep billing details in their account. Staff see the invoice card in the order with the PDF, managers issue invoices early and record payments, and the workshop invoice list filters by status and searches by number or buyer. Completing an order with an unpaid invoice shows a warning and asks for confirmation.
-- Out of scope for this portfolio project: online payments, corrective invoices and the national e-invoicing system KSeF.
-
-### Vehicle service book
-
-- Every vehicle has a service book (`/api/v1/vehicles/{id}/service-book`): completed orders from all workshops with their invoice items, plus own entries the owner adds for service done elsewhere (date, mileage, optional maintenance item and workshop name). Dates in the future are rejected.
-- A fixed maintenance catalog drives the plan: oil change every 12 months or 15 000 km, technical inspection every 12 months, brake fluid every 24 months, air conditioning every 12 months, timing belt every 60 months or 120 000 km. Managers tag a service in the price list with the maintenance item it covers, so a completed order counts automatically. Each item is OK, due soon (30 days or 1000 km ahead), overdue or unknown without history; the plan is computed on read in pure, unit tested code.
-- Staff enter the odometer reading at check-in. It is stored on the order and becomes the vehicle mileage, and a reading lower than the last known one is rejected with `MILEAGE_LOWER_THAN_RECORDED`.
-- Staff see the earlier visits of the vehicle in their own workshop only (`/vehicle-history` on an order); orders from other workshops and the owner's own entries stay private.
-- A daily ARQ job sends an email and an in-app notification when an item becomes due soon or overdue. A row in `maintenance_reminders` with a unique key per vehicle, item, cycle and state guarantees one reminder per state and cycle, and owners can turn reminders off per vehicle.
-- The owner downloads the service book as a PDF rendered on request with WeasyPrint.
-- In the app the service book page lists the plan with items needing attention first and the days or kilometres left, the merged history with invoice items, a form for own entries and the reminders switch. Managers pick the maintenance item in the price list, and the staff order view shows the intake mileage and the earlier visits in the same workshop. Maintenance reminders in the notification bell open the service book of the vehicle.
-
-### Manager dashboard
-
-- `GET /api/v1/workshops/{id}/dashboard` returns key figures for a period (the last 30 days by default, at most 366 days) and for the period of the same length right before it: invoiced and paid revenue, orders opened, completed and cancelled, mean and median repair time, estimate acceptance rate and the no-show rate.
-- It also returns a revenue series (daily up to 31 days, weekly from Mondays above that), the top five services, the workload of each mechanic and a snapshot of the workshop now: open orders by status, unassigned orders, unpaid invoices, appointments today and tomorrow and parts below their minimum.
-- Every figure is an SQL aggregate over existing tables, with dates local to the workshop; only managers of the workshop and administrators can read it.
-- The dashboard page (`/panel/pulpit`) is the managers' start page in the panel. It shows the workshop right now (appointments today and tomorrow, orders without a mechanic, unpaid invoices, parts below minimum, open orders by status, each linking to the matching view) above a period filter (7, 30 or 90 days or a custom range, kept in the address so a view can be shared). Below the filter come six key figures with their change against the previous period, coloured by whether the change is good or bad, a Recharts revenue chart with a legend, tooltips and a table view, the top services and the mechanic workload. Mechanics do not see the tab.
-- Chart colours come from a palette checked for colour blindness and contrast against the card background in both themes, and every chart has a text or table equivalent.
-- The demo seed generates about four months of history from patterns in `demo.json` with a fixed random seed: completed and cancelled orders, rejected estimates, unpaid invoices and no-shows. Generated estimates do not take parts from stock, and selected vehicles are kept out so their maintenance stays overdue in the service book.
-
-### Realtime updates
-
-- The browser asks `POST /api/v1/realtime/tickets` for a one-time ticket (stored hashed in Redis for 30 seconds) and opens `ws://.../api/v1/realtime/socket?ticket=...`. The access token never appears in a URL, and the `Origin` header is checked against an allow list.
-- A ticket lists the channels the user may listen to: their own notification channel and the channels of workshops they work in.
-- Services publish small events (`order.changed`, `appointment.changed`, `notification.created`, `chat.changed`) to Redis only after the database transaction commits, through an outbox collected during the request. Clients react by reloading data through the REST API.
-- Every API process subscribes to `realtime:*` in Redis and forwards messages to its own WebSocket connections, so events reach users connected to any process.
-- The frontend keeps one connection per signed in user. Each event invalidates the matching TanStack Query caches, reconnects use exponential backoff (1 s up to 30 s) and every reconnect refreshes all data to catch up with missed events. The connection state lives in a small Zustand store shown on the order board.
-- On the order board a card can be moved by dragging its handle with a mouse or a finger, with the keyboard (space to pick up, arrows to jump between columns, space to drop) or with the status list on the card. Moves are applied optimistically and rolled back when the API returns an error such as `ORDER_STATUS_CONFLICT`. Columns the order cannot move to are dimmed, and screen readers get Polish announcements for every step.
-### Internationalization
-
-- UI texts live only in `frontend/messages/pl.json` with English keys such as `auth.login.submit`. The structure is ready for additional locales.
-- Translation keys are type-checked. Adding a new backend error code without a Polish translation fails the TypeScript build.
-- Polish URLs (`/logowanie`, `/konto`) map to English route folders through next-intl pathnames.
-- Public pages (`/warsztaty`) are rendered on the server with Partial Prerendering: a static shell is served immediately and workshop data is streamed in, so search engines see the full content.
-- Signed-in areas are client-side guarded and fetch data with TanStack Query through the typed API client.
-- Dates, numbers and amounts are formatted for `pl-PL` in the `Europe/Warsaw` time zone. All timestamps are stored in UTC.
-- Texts generated by the backend for users (emails, documents) use templates in `backend/app/templates/pl`.
-
-## Conventions
-
-- **No comments in code or configuration.** Names, types, enums and small functions explain the code. API documentation comes from FastAPI parameters. `scripts/check_no_comments.py` and an ESLint rule enforce this in CI.
-- **English for developers, Polish for users.** Code, commits, logs and API messages are English. UI texts are Polish and go through i18n.
-- **Strict typing.** mypy runs in strict mode and TypeScript runs in strict mode with `noUncheckedIndexedAccess`.
-- **Conventional Commits** for commit messages and one branch per stage.
-
-## Roadmap
-
-1. ✅ Monorepo foundation, Docker Compose, configuration, health checks, CI, i18n, authentication and RBAC
-2. ✅ Workshops, vehicles, service bays and demo seed data
-3. ✅ Bookings and calendar with database-level double booking protection
-4. ✅ Repair orders, state machine, Kanban board, WebSockets, notifications
-5. ✅ Cost estimates, inventory, chat with photo attachments
-6. ✅ PDF invoices, payments recorded by the workshop, background emails
-7. ✅ Vehicle service book with maintenance reminders and the manager dashboard
-8. End-to-end tests, UI polish, monitoring and deployment
+- Online card payments (payments are recorded at the workshop)
+- Corrective invoices and the Polish national e-invoicing system (KSeF)
+- A production deployment setup
+- Interface languages other than Polish (the translation layer is ready for them)
