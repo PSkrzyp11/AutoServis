@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useRef } from "react";
 
 import { LoadingState } from "@/components/loading-state";
 import { SelectField } from "@/components/native-select";
@@ -9,6 +9,7 @@ import { StatusMessage } from "@/components/status-message";
 import { buttonVariants } from "@/components/ui/button";
 import { useCurrentUser } from "@/features/auth/api";
 import { useMyWorkshops } from "@/features/workshop-panel/api";
+import { useWorkshopSelectionStore } from "@/features/workshop-panel/workshop-selection-store";
 import { useApiErrorMessage } from "@/hooks/use-api-error-message";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { StaticAppPathname } from "@/i18n/routing";
@@ -69,7 +70,7 @@ function PanelTabs({ canManage }: { canManage: boolean }) {
   return (
     <nav
       aria-label={t("sectionsLabel")}
-      className="-mx-4 flex [scrollbar-width:none] gap-1 overflow-x-auto border-b px-4 pb-2 md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
+      className="-mx-4 flex [scrollbar-width:none] gap-1 overflow-x-auto border-b px-4 pb-2 md:mx-0 md:flex-wrap md:px-0 lg:hidden [&::-webkit-scrollbar]:hidden"
     >
       {tabs.map((tab) => {
         const isCurrent = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
@@ -98,7 +99,8 @@ export function PanelShell({ children }: { children: ReactNode }) {
   const errorMessage = useApiErrorMessage();
   const { data: user } = useCurrentUser();
   const workshops = useMyWorkshops();
-  const [selectedWorkshopId, setSelectedWorkshopId] = useState<string | null>(null);
+  const selectedWorkshopId = useWorkshopSelectionStore((state) => state.workshopId);
+  const selectWorkshop = useWorkshopSelectionStore((state) => state.select);
 
   if (workshops.isPending) {
     return <LoadingState label={t("common.loading")} />;
@@ -124,18 +126,20 @@ export function PanelShell({ children }: { children: ReactNode }) {
           </p>
         </div>
         {workshops.data.length > 1 ? (
-          <SelectField
-            id="workshop-switcher"
-            label={t("panel.workshopSwitcher")}
-            value={workshop.id}
-            onChange={(event) => setSelectedWorkshopId(event.target.value)}
-          >
-            {workshops.data.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </SelectField>
+          <div className="lg:hidden">
+            <SelectField
+              id="workshop-switcher"
+              label={t("panel.workshopSwitcher")}
+              value={workshop.id}
+              onChange={(event) => selectWorkshop(event.target.value)}
+            >
+              {workshops.data.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </SelectField>
+          </div>
         ) : null}
       </header>
       {canManage ? null : <StatusMessage tone="info" message={t("panel.readOnly")} />}

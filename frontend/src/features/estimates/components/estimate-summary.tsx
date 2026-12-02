@@ -95,7 +95,7 @@ export function EstimateItemsTable({
         <TableBody>
           {sorted.map((item) => (
             <TableRow key={item.id}>
-              <TableCell className="min-w-48 whitespace-normal max-lg:text-left">
+              <TableCell className="min-w-48 whitespace-normal max-xl:text-left">
                 <span className="font-medium">{item.name}</span>
                 <span className="block text-xs text-muted-foreground">
                   {t(`itemTypes.${item.type}`)}

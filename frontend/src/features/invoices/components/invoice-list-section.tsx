@@ -105,7 +105,7 @@ export function InvoiceListSection() {
               <TableBody>
                 {page.items.map((invoice) => (
                   <TableRow key={invoice.id}>
-                    <TableCell className="font-medium max-lg:text-base">
+                    <TableCell className="font-medium max-xl:text-base">
                       <Link
                         href={{
                           pathname: "/panel/orders/[orderId]",

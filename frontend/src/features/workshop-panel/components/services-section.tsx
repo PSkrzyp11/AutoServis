@@ -222,7 +222,7 @@ function ServiceTypeRow({ serviceType }: { serviceType: ServiceType }) {
 
   return (
     <TableRow>
-      <TableCell className="whitespace-normal max-lg:text-base">
+      <TableCell className="whitespace-normal max-xl:text-base">
         <span className="font-medium">{serviceType.name}</span>
         {serviceType.maintenance_kind ? (
           <span className="block text-xs text-muted-foreground">
@@ -246,7 +246,7 @@ function ServiceTypeRow({ serviceType }: { serviceType: ServiceType }) {
           {serviceType.is_active ? t("common.active") : t("common.inactive")}
         </Badge>
       </TableCell>
-      <TableCell className="max-lg:pt-2">
+      <TableCell className="max-xl:pt-2">
         {canManage ? (
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>

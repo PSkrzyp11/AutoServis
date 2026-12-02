@@ -122,6 +122,41 @@
     "openMenu": "Otwórz menu",
     "closeMenu": "Zamknij menu"
   },
+  "sidebar": {
+    "trail": "Ścieżka",
+    "collapse": "Zwiń menu",
+    "expand": "Rozwiń menu",
+    "headings": {
+      "workshop": "Warsztat",
+      "settings": "Ustawienia warsztatu",
+      "personal": "Twoje konto",
+      "admin": "Administracja",
+      "account": "Konto"
+    },
+    "links": {
+      "appointments": "Moje wizyty",
+      "orders": "Moje zlecenia",
+      "vehicles": "Moje pojazdy",
+      "findWorkshop": "Znajdź warsztat",
+      "account": "Moje konto",
+      "dashboard": "Pulpit",
+      "calendar": "Kalendarz",
+      "workshopOrders": "Zlecenia",
+      "inventory": "Magazyn",
+      "invoices": "Faktury",
+      "workshop": "Dane i godziny",
+      "bays": "Stanowiska",
+      "services": "Usługi",
+      "team": "Zespół",
+      "adminWorkshops": "Warsztaty",
+      "users": "Użytkownicy"
+    },
+    "details": {
+      "order": "Szczegóły zlecenia",
+      "serviceBook": "Książka serwisowa",
+      "booking": "Rezerwacja wizyty"
+    }
+  },
   "workshopSearch": {
     "title": "Znajdź warsztat",
     "description": "Sprawdź godziny otwarcia, ceny usług i dane kontaktowe warsztatów w Twojej okolicy.",

@@ -213,7 +213,7 @@ export function BookingView() {
         </p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
         <div className="grid gap-8">
           <ChoiceGroup legend={t("booking.serviceStep")}>
             {services.length === 0 ? (

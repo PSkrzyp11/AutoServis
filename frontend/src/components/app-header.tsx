@@ -4,6 +4,7 @@ import { MenuIcon, WrenchIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { Breadcrumbs } from "@/components/app-shell/breadcrumbs";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useCurrentUser } from "@/features/auth/api";
 import { LogoutButton } from "@/features/auth/components/logout-button";
@@ -74,47 +75,25 @@ export function AppHeader() {
     setIsMenuOpen(false);
   }
 
-  const renderLinks = (isMobile: boolean) =>
-    visibleItems.map((item) => {
-      const isCurrent = pathname.startsWith(item.activePrefix);
-      return (
-        <Link
-          key={item.href}
-          href={item.href}
-          aria-current={isCurrent ? "page" : undefined}
-          className={buttonVariants({
-            variant: isCurrent ? "secondary" : "ghost",
-            size: isMobile ? "lg" : "default",
-            className: isMobile ? "h-11 w-full justify-start text-base" : undefined,
-          })}
-        >
-          {t(`navigation.${item.labelKey}`)}
-        </Link>
-      );
-    });
-
   return (
     <header
-      className="border-b"
+      className="border-b bg-background lg:sticky lg:top-0 lg:z-30"
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           setIsMenuOpen(false);
         }
       }}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 lg:h-14 lg:max-w-none lg:px-8 lg:py-0">
+        <Link href="/" className="flex items-center gap-2 font-semibold lg:hidden">
           <WrenchIcon aria-hidden="true" className="size-5" />
           {t("common.appName")}
         </Link>
+        <div className="hidden min-w-0 lg:block">
+          <Breadcrumbs />
+        </div>
         <div className="flex items-center gap-1">
-          <nav aria-label={t("navigation.label")} className="hidden items-center gap-1 lg:flex">
-            {renderLinks(false)}
-          </nav>
           <NotificationBell />
-          <div className="hidden lg:block">
-            <LogoutButton />
-          </div>
           <Button
             variant="ghost"
             size="icon-lg"
@@ -135,7 +114,23 @@ export function AppHeader() {
           className="border-t px-4 py-3 lg:hidden"
         >
           <div className="grid gap-1">
-            {renderLinks(true)}
+            {visibleItems.map((item) => {
+              const isCurrent = pathname.startsWith(item.activePrefix);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isCurrent ? "page" : undefined}
+                  className={buttonVariants({
+                    variant: isCurrent ? "secondary" : "ghost",
+                    size: "lg",
+                    className: "h-11 w-full justify-start text-base",
+                  })}
+                >
+                  {t(`navigation.${item.labelKey}`)}
+                </Link>
+              );
+            })}
             <LogoutButton className="h-11 w-full justify-start text-base" />
           </div>
         </nav>

@@ -378,11 +378,8 @@ export function StaffOrderDetailView() {
             </h2>
             <OrderStatusBadge status={order.data.status} />
           </div>
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-            <div className="grid gap-6 max-lg:contents">
-              <div className="grid max-lg:-order-2">
-                <OrderInfo order={order.data} />
-              </div>
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start 3xl:grid-cols-[20rem_minmax(0,1fr)_20rem]">
+            <div className="grid gap-6 max-xl:contents 3xl:col-start-2 3xl:row-start-1">
               <DiagnosisForm
                 key={order.data.id}
                 order={order.data}
@@ -400,22 +397,33 @@ export function StaffOrderDetailView() {
                 target={{ kind: "staff", workshopId: workshop.id, orderId: order.data.id }}
                 description={t("chat.staffDescription")}
               />
-              <SectionCard title={t("orderHistory.title")}>
-                <OrderHistory entries={order.data.history} />
-              </SectionCard>
             </div>
-            <aside className="grid gap-6 max-lg:contents">
-              <div className="grid max-lg:-order-1">
-                <StatusActions
-                  order={order.data}
-                  workshopId={workshop.id}
-                  editable={canOperateOrder(order.data, user)}
-                />
+            <aside className="grid gap-6 max-xl:contents 3xl:contents">
+              <div className="contents 3xl:col-start-1 3xl:row-start-1 3xl:grid 3xl:gap-6">
+                <div className="grid max-xl:-order-3 xl:order-1">
+                  <OrderInfo order={order.data} />
+                </div>
+                <div className="grid max-xl:order-1 xl:order-4">
+                  <SectionCard title={t("orderHistory.title")}>
+                    <OrderHistory entries={order.data.history} />
+                  </SectionCard>
+                </div>
               </div>
-              <div className="grid max-lg:-order-1">
-                <MechanicCard order={order.data} workshopId={workshop.id} canManage={canManage} />
+              <div className="contents 3xl:col-start-3 3xl:row-start-1 3xl:grid 3xl:gap-6">
+                <div className="grid max-xl:-order-2 xl:order-2">
+                  <StatusActions
+                    order={order.data}
+                    workshopId={workshop.id}
+                    editable={canOperateOrder(order.data, user)}
+                  />
+                </div>
+                <div className="grid max-xl:-order-1 xl:order-3">
+                  <MechanicCard order={order.data} workshopId={workshop.id} canManage={canManage} />
+                </div>
+                <div className="grid max-xl:order-2 xl:order-5">
+                  <StaffVehicleHistoryCard workshopId={workshop.id} orderId={order.data.id} />
+                </div>
               </div>
-              <StaffVehicleHistoryCard workshopId={workshop.id} orderId={order.data.id} />
             </aside>
           </div>
         </>

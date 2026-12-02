@@ -82,7 +82,7 @@ function PartRow({
         <TableCell label={t("inventory.fields.sku")} className="font-mono text-xs">
           {part.sku}
         </TableCell>
-        <TableCell className="min-w-48 font-medium whitespace-normal max-lg:order-first max-lg:text-base">
+        <TableCell className="min-w-48 font-medium whitespace-normal max-xl:order-first max-xl:text-base">
           {part.name}
           {part.is_active ? null : (
             <Badge variant="outline" className="ml-2">
@@ -102,7 +102,7 @@ function PartRow({
         <TableCell label={t("inventory.columns.priceGross")} className="tabular-nums">
           {formatCurrency(part.unit_price_gross)}
         </TableCell>
-        <TableCell className="max-lg:pt-2">
+        <TableCell className="max-xl:pt-2">
           <Button
             variant="outline"
             size="sm"

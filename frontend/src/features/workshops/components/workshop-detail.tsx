@@ -97,7 +97,7 @@ async function ServicesCard({ services }: { services: ServiceType[] }) {
               <TableBody>
                 {services.map((service) => (
                   <TableRow key={service.id}>
-                    <TableCell className="whitespace-normal max-lg:font-medium">
+                    <TableCell className="whitespace-normal max-xl:font-medium">
                       {service.name}
                     </TableCell>
                     <TableCell label={t("duration")}>

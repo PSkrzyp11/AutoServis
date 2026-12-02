@@ -5,7 +5,7 @@ import { signIn } from "../support/session";
 
 test("a manager starts at the dashboard and changes the period", async ({ page }) => {
   await signIn(page, manager());
-  await page.getByRole("link", { name: "Panel warsztatu" }).click();
+  await page.getByRole("complementary").getByRole("link", { name: "Pulpit" }).click();
 
   await expect(page).toHaveURL(/\/panel\/pulpit$/);
   await expect(page.getByRole("heading", { name: "Teraz w warsztacie" })).toBeVisible();
@@ -27,17 +27,15 @@ test("a manager starts at the dashboard and changes the period", async ({ page }
 test("a mechanic has no access to the dashboard", async ({ page }) => {
   await signIn(page, mechanic());
 
-  await expect(page.getByRole("link", { name: "Panel warsztatu" })).toHaveAttribute(
+  const sidebar = page.getByRole("complementary");
+  await expect(sidebar.getByRole("link", { name: "Kalendarz" })).toHaveAttribute(
     "href",
     "/panel/kalendarz",
   );
+  await expect(sidebar.getByRole("link", { name: "Pulpit" })).toHaveCount(0);
   await page.goto("/panel/pulpit");
   await expect(
     page.getByText("Pulpit z wynikami warsztatu jest dostępny tylko dla kierownika."),
   ).toBeVisible();
-  await expect(
-    page.getByRole("navigation", { name: "Sekcje panelu warsztatu" }).getByRole("link", {
-      name: "Pulpit",
-    }),
-  ).toHaveCount(0);
+  await expect(sidebar.getByRole("link", { name: "Pulpit" })).toHaveCount(0);
 });

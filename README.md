@@ -55,7 +55,7 @@ The interface speaks Polish (`pl-PL`, `Europe/Warsaw`, PLN) and is built on next
 
 <p align="center">
   <img src="docs/screenshots/phone-order.png" alt="Order progress on a phone" width="300"><br>
-  <b>Made for the phone in your pocket</b>, with every screen checked for keyboard and screen reader use.
+  <b>Made for the phone in your pocket</b> and a proper web app on the desktop, with a collapsible side menu, breadcrumbs and a three-column order view on wide screens. Every screen is checked for keyboard and screen reader use.
 </p>
 
 ## One repair, start to finish
@@ -266,7 +266,7 @@ The seed is idempotent and refuses to run in production. The demo content lives 
 | Suite | What it covers | Run it |
 | --- | --- | --- |
 | Backend | 368 pytest tests: services, API endpoints, migrations, real two-transaction races, the seeder | `docker compose run --rm backend pytest --cov` |
-| Frontend | 200 Vitest and Testing Library tests: pure logic, forms and screens | `docker compose run --rm --no-deps frontend pnpm test` |
+| Frontend | 204 Vitest and Testing Library tests: pure logic, forms and screens | `docker compose run --rm --no-deps frontend pnpm test` |
 | End to end | Playwright on the production images: the full repair above, the service book, the dashboard, role access and an axe accessibility audit | `sh scripts/run-e2e.sh` |
 | Static checks | mypy in strict mode, Ruff, TypeScript in strict mode, ESLint, Prettier, Alembic drift check | see the CI workflows |
 
