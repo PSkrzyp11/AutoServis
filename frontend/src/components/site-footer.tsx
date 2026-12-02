@@ -8,7 +8,7 @@ export async function SiteFooter() {
 
   return (
     <footer className="border-t">
-      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-sm text-muted-foreground">
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-sm text-muted-foreground">
         <div className="grid gap-1">
           <span className="flex items-center gap-2 font-semibold text-foreground">
             <WrenchIcon aria-hidden="true" className="size-4" />

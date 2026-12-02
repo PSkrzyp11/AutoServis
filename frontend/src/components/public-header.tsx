@@ -31,7 +31,7 @@ export function PublicHeader() {
 
   return (
     <header className="border-b">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
         <Link href="/" className="flex items-center gap-2 font-semibold">
           <WrenchIcon aria-hidden="true" className="size-5" />
           {tCommon("appName")}

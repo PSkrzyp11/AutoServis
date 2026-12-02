@@ -119,7 +119,7 @@ export default async function HomePage() {
 
   return (
     <div className="w-full">
-      <section className="mx-auto grid w-full max-w-5xl items-center gap-12 px-4 py-16 md:grid-cols-[minmax(0,1fr)_22rem] md:py-24">
+      <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-16 md:grid-cols-[minmax(0,1fr)_22rem] md:py-24">
         <div className="grid gap-6">
           <p className="text-sm font-medium text-muted-foreground">{t("eyebrow")}</p>
           <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
@@ -148,7 +148,7 @@ export default async function HomePage() {
       </section>
 
       <section aria-labelledby="how-it-works-title" className="border-t bg-muted/40">
-        <div className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-16">
+        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-16">
           <div className="grid max-w-2xl gap-2">
             <h2
               id="how-it-works-title"
@@ -180,7 +180,7 @@ export default async function HomePage() {
       </section>
 
       <section aria-labelledby="for-workshops-title" className="border-t">
-        <div className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-16">
+        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-16">
           <div className="grid max-w-2xl gap-2">
             <h2
               id="for-workshops-title"
@@ -209,7 +209,7 @@ export default async function HomePage() {
       </section>
 
       <section aria-labelledby="cta-title" className="border-t bg-primary text-primary-foreground">
-        <div className="mx-auto grid w-full max-w-5xl justify-items-start gap-4 px-4 py-14">
+        <div className="mx-auto grid w-full max-w-6xl justify-items-start gap-4 px-4 py-14">
           <h2
             id="cta-title"
             className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
