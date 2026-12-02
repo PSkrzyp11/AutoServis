@@ -87,7 +87,7 @@ export function DashboardContent({
             >
               <RevenueChart dashboard={data} />
             </SectionCard>
-            <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+            <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
               <TopServicesCard dashboard={data} />
               <MechanicsCard dashboard={data} />
             </div>

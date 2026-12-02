@@ -75,7 +75,7 @@ function WorkshopRow({
   return (
     <Fragment>
       <TableRow>
-        <TableCell className="font-medium whitespace-normal max-lg:text-base">
+        <TableCell className="font-medium whitespace-normal max-xl:text-base">
           {workshop.name}
         </TableCell>
         <TableCell label={t("adminWorkshops.columns.city")}>{workshop.city}</TableCell>
@@ -87,7 +87,7 @@ function WorkshopRow({
             {workshop.is_active ? t("common.active") : t("common.inactive")}
           </Badge>
         </TableCell>
-        <TableCell className="max-lg:pt-2">
+        <TableCell className="max-xl:pt-2">
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" aria-expanded={isExpanded} onClick={onToggleStaff}>
               {isExpanded ? t("adminWorkshops.hideStaff") : t("adminWorkshops.showStaff")}

@@ -109,7 +109,10 @@ export function KpiGrid({ dashboard }: { dashboard: WorkshopDashboard }) {
   const detailOf = useKpiDetail(dashboard);
 
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label={t("kpiLabel")}>
+    <ul
+      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-6"
+      aria-label={t("kpiLabel")}
+    >
       {kpisOf(dashboard).map((kpi) => {
         const detail = detailOf(kpi);
         return (

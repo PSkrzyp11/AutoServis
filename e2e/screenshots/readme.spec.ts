@@ -76,8 +76,8 @@ test("service book", async ({ page }) => {
 test("order board", async ({ page }) => {
   await signIn(page, manager());
   await page.goto("/panel/zlecenia");
-  await expect(page.getByRole("heading", { name: "Zlecenia" })).toBeVisible();
-  await scrollToTop(page.getByRole("heading", { name: "Zlecenia" }));
+  await expect(page.getByRole("heading", { name: "Zlecenia", exact: true })).toBeVisible();
+  await scrollToTop(page.getByRole("heading", { name: "Zlecenia", exact: true }));
   await capture(page, "order-board");
 });
 

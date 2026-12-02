@@ -76,7 +76,7 @@ function UserRow({ user, isCurrentUser, onUpdate, isUpdating }: UserRowProps) {
 
   return (
     <TableRow>
-      <TableCell className="font-medium max-lg:text-base">
+      <TableCell className="font-medium max-xl:text-base">
         {user.full_name}
         {isCurrentUser ? (
           <Badge variant="outline" className="ml-2">
@@ -117,7 +117,7 @@ function UserRow({ user, isCurrentUser, onUpdate, isUpdating }: UserRowProps) {
       <TableCell label={t("adminUsers.columns.createdAt")}>
         <time dateTime={user.created_at}>{formatDate(user.created_at)}</time>
       </TableCell>
-      <TableCell className="max-lg:pt-2">
+      <TableCell className="max-xl:pt-2">
         <Button
           variant="outline"
           size="sm"

@@ -220,7 +220,10 @@ export function VehiclesView() {
         />
       ) : null}
       {vehicles.data && vehicles.data.items.length > 0 ? (
-        <ul className="grid gap-4 lg:grid-cols-2" aria-label={t("vehicles.listLabel")}>
+        <ul
+          className="grid gap-4 lg:grid-cols-2 3xl:grid-cols-3"
+          aria-label={t("vehicles.listLabel")}
+        >
           {vehicles.data.items.map((vehicle) => (
             <li key={vehicle.id}>
               <VehicleCard

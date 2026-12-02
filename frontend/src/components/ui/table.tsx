@@ -16,7 +16,7 @@ function Table({
         data-stacked={stacked ? "" : undefined}
         className={cn(
           "group/table w-full caption-bottom text-sm",
-          stacked && "max-lg:block",
+          stacked && "max-xl:block",
           className,
         )}
         {...props}
@@ -30,7 +30,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
     <thead
       data-slot="table-header"
       role="rowgroup"
-      className={cn("[&_tr]:border-b", "group-data-[stacked]/table:max-lg:sr-only", className)}
+      className={cn("[&_tr]:border-b", "group-data-[stacked]/table:max-xl:sr-only", className)}
       {...props}
     />
   );
@@ -43,7 +43,7 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
       role="rowgroup"
       className={cn(
         "[&_tr:last-child]:border-0",
-        "group-data-[stacked]/table:max-lg:block",
+        "group-data-[stacked]/table:max-xl:block",
         className,
       )}
       {...props}
@@ -58,7 +58,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
       role="rowgroup"
       className={cn(
         "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0",
-        "group-data-[stacked]/table:max-lg:block",
+        "group-data-[stacked]/table:max-xl:block",
         className,
       )}
       {...props}
@@ -73,7 +73,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
       role="row"
       className={cn(
         "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
-        "group-data-[stacked]/table:max-lg:flex group-data-[stacked]/table:max-lg:flex-col group-data-[stacked]/table:max-lg:py-3",
+        "group-data-[stacked]/table:max-xl:flex group-data-[stacked]/table:max-xl:flex-col group-data-[stacked]/table:max-xl:py-3",
         className,
       )}
       {...props}
@@ -107,10 +107,10 @@ function TableCell({
       data-label={label}
       className={cn(
         "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
-        "group-data-[stacked]/table:max-lg:px-0 group-data-[stacked]/table:max-lg:py-1 group-data-[stacked]/table:max-lg:whitespace-normal",
+        "group-data-[stacked]/table:max-xl:px-0 group-data-[stacked]/table:max-xl:py-1 group-data-[stacked]/table:max-xl:whitespace-normal",
         label === undefined
-          ? "group-data-[stacked]/table:max-lg:block"
-          : "group-data-[stacked]/table:max-lg:flex group-data-[stacked]/table:max-lg:items-baseline group-data-[stacked]/table:max-lg:justify-between group-data-[stacked]/table:max-lg:gap-4 group-data-[stacked]/table:max-lg:text-right group-data-[stacked]/table:max-lg:before:shrink-0 group-data-[stacked]/table:max-lg:before:text-left group-data-[stacked]/table:max-lg:before:text-muted-foreground group-data-[stacked]/table:max-lg:before:content-[attr(data-label)]",
+          ? "group-data-[stacked]/table:max-xl:block"
+          : "group-data-[stacked]/table:max-xl:flex group-data-[stacked]/table:max-xl:items-baseline group-data-[stacked]/table:max-xl:justify-between group-data-[stacked]/table:max-xl:gap-4 group-data-[stacked]/table:max-xl:text-right group-data-[stacked]/table:max-xl:before:shrink-0 group-data-[stacked]/table:max-xl:before:text-left group-data-[stacked]/table:max-xl:before:text-muted-foreground group-data-[stacked]/table:max-xl:before:content-[attr(data-label)]",
         className,
       )}
       {...props}

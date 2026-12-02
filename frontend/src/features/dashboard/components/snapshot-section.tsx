@@ -38,7 +38,7 @@ export function SnapshotSection({ dashboard }: { dashboard: WorkshopDashboard })
 
   return (
     <SectionCard title={t("dashboard.nowTitle")} description={t("dashboard.nowDescription")}>
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <ul className="grid grid-cols-2 gap-3 xl:grid-cols-5">
         <StatLink
           href="/panel/calendar"
           label={t("dashboard.appointmentsToday")}

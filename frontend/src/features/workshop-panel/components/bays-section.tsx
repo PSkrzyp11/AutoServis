@@ -132,14 +132,14 @@ function BayRow({ bay }: { bay: Bay }) {
 
   return (
     <TableRow>
-      <TableCell className="font-medium max-lg:text-base">{bay.name}</TableCell>
+      <TableCell className="font-medium max-xl:text-base">{bay.name}</TableCell>
       <TableCell label={t("panel.bays.type")}>{t(`bayTypes.${bay.type}`)}</TableCell>
       <TableCell label={t("panel.bays.status")}>
         <Badge variant={bay.is_active ? "secondary" : "outline"}>
           {bay.is_active ? t("common.active") : t("common.inactive")}
         </Badge>
       </TableCell>
-      <TableCell className="max-lg:pt-2">
+      <TableCell className="max-xl:pt-2">
         {canManage ? (
           <div className="flex flex-wrap gap-2">
             <Button

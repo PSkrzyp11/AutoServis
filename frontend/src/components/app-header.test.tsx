@@ -30,14 +30,15 @@ describe("AppHeader", () => {
     const user = userEvent.setup();
     renderWithProviders(<AppHeader />);
 
-    expect(screen.getAllByRole("link", { name: "Moje zlecenia" })).toHaveLength(1);
+    expect(screen.queryByRole("link", { name: "Moje zlecenia" })).not.toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Ścieżka" })).toHaveTextContent("Moje pojazdy");
     await user.click(screen.getByRole("button", { name: "Otwórz menu" }));
 
     expect(screen.getByRole("button", { name: "Zamknij menu" })).toHaveAttribute(
       "aria-expanded",
       "true",
     );
-    expect(screen.getAllByRole("link", { name: "Moje zlecenia" })).toHaveLength(2);
+    expect(screen.getAllByRole("link", { name: "Moje zlecenia" })).toHaveLength(1);
     expect(screen.queryByRole("link", { name: "Panel warsztatu" })).not.toBeInTheDocument();
 
     await user.keyboard("{Escape}");
@@ -46,6 +47,6 @@ describe("AppHeader", () => {
       "aria-expanded",
       "false",
     );
-    expect(screen.getAllByRole("link", { name: "Moje zlecenia" })).toHaveLength(1);
+    expect(screen.queryByRole("link", { name: "Moje zlecenia" })).not.toBeInTheDocument();
   });
 });
