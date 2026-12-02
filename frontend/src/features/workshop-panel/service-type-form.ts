@@ -18,8 +18,8 @@ const DECIMAL_POINT = ".";
 export const ANY_BAY_TYPE = "";
 export const NO_MAINTENANCE_KIND = "";
 
-export type VatRateOption = (typeof VAT_RATES)[number];
-export type BayTypeOption = BayType | typeof ANY_BAY_TYPE;
+type VatRateOption = (typeof VAT_RATES)[number];
+type BayTypeOption = BayType | typeof ANY_BAY_TYPE;
 export type MaintenanceKindOption = MaintenanceKind | typeof NO_MAINTENANCE_KIND;
 
 export type ServiceTypeDraft = {

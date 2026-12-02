@@ -12,13 +12,13 @@ export type PricedLineInput = {
   vatRate: string;
 };
 
-export type LineAmounts = {
+type LineAmounts = {
   net: string;
   vat: string;
   gross: string;
 };
 
-export type EstimateTotalsPreview = {
+type EstimateTotalsPreview = {
   laborNet: string;
   partsNet: string;
   totalNet: string;

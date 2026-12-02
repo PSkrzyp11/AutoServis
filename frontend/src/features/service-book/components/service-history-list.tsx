@@ -14,7 +14,7 @@ import type {
 } from "@/lib/api/types";
 import { formatCurrency, formatDate, formatNumber } from "@/lib/format";
 
-export type OrderLinkTarget = "client" | "staff";
+type OrderLinkTarget = "client" | "staff";
 
 function RecordHeader({ title, record }: { title: string; record: ServiceHistoryRecord }) {
   const t = useTranslations("serviceBook");

@@ -1,7 +1,7 @@
 import { APP_TIME_ZONE } from "@/i18n/routing";
 import type { ChatMessage, ChatPage } from "@/lib/api/types";
 
-export type ChatDay = {
+type ChatDay = {
   dayKey: string;
   messages: ChatMessage[];
 };
@@ -13,7 +13,7 @@ const dayKeyFormatter = new Intl.DateTimeFormat("en-CA", {
   timeZone: APP_TIME_ZONE,
 });
 
-export function messageDayKey(createdAt: string): string {
+function messageDayKey(createdAt: string): string {
   return dayKeyFormatter.format(new Date(createdAt));
 }
 

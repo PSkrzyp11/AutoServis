@@ -1,10 +1,10 @@
 import type { useTranslations } from "next-intl";
 import { z } from "zod";
 
-export const PASSWORD_MIN_LENGTH = 8;
-export const PASSWORD_MAX_LENGTH = 128;
-export const FULL_NAME_MIN_LENGTH = 2;
-export const FULL_NAME_MAX_LENGTH = 200;
+const PASSWORD_MIN_LENGTH = 8;
+const PASSWORD_MAX_LENGTH = 128;
+const FULL_NAME_MIN_LENGTH = 2;
+const FULL_NAME_MAX_LENGTH = 200;
 export const PHONE_PATTERN = /^\+?[0-9 ]{9,20}$/;
 
 export type ValidationTranslator = ReturnType<typeof useTranslations<"validation">>;
@@ -17,7 +17,7 @@ export function emailField(t: ValidationTranslator) {
     .pipe(z.email({ error: t("invalidEmail") }));
 }
 
-export function newPasswordField(t: ValidationTranslator) {
+function newPasswordField(t: ValidationTranslator) {
   return z
     .string()
     .min(PASSWORD_MIN_LENGTH, { error: t("passwordTooShort", { min: PASSWORD_MIN_LENGTH }) })

@@ -18,20 +18,20 @@ import {
 } from "@/lib/api/types";
 
 export const MAX_ESTIMATE_LINES = 50;
-export const LABOR_NAME_MIN_LENGTH = 2;
-export const LABOR_NAME_MAX_LENGTH = 200;
-export const DEFAULT_LABOR_VAT_RATE = "23";
-export const DEFAULT_LABOR_HOURS = "1";
-export const DEFAULT_PART_QUANTITY = "1";
+const LABOR_NAME_MIN_LENGTH = 2;
+const LABOR_NAME_MAX_LENGTH = 200;
+const DEFAULT_LABOR_VAT_RATE = "23";
+const DEFAULT_LABOR_HOURS = "1";
+const DEFAULT_PART_QUANTITY = "1";
 
 const ZERO = BigInt(0);
 const DRAFTABLE_ORDER_STATUSES = ["RECEIVED", "DIAGNOSIS"] as const;
 const ESTIMATE_SEND_STATUS = "DIAGNOSIS";
 const OPEN_ESTIMATE_STATUSES: readonly EstimateStatus[] = ["DRAFT", "SENT"];
 
-export type LaborVatRate = (typeof VAT_RATES)[number];
+type LaborVatRate = (typeof VAT_RATES)[number];
 
-export type PartDraftLine = {
+type PartDraftLine = {
   key: string;
   type: "PART";
   partId: string;
@@ -43,7 +43,7 @@ export type PartDraftLine = {
   stockQuantity: string | null;
 };
 
-export type LaborDraftLine = {
+type LaborDraftLine = {
   key: string;
   type: "LABOR";
   name: string;
@@ -54,7 +54,7 @@ export type LaborDraftLine = {
 
 export type DraftLine = PartDraftLine | LaborDraftLine;
 
-export type LineErrorCode = "laborNameLength" | "invalidQuantity" | "invalidPrice";
+type LineErrorCode = "laborNameLength" | "invalidQuantity" | "invalidPrice";
 export type LineErrors = Partial<Record<"name" | "quantity" | "unitPriceNet", LineErrorCode>>;
 export type DraftErrors = Record<string, LineErrors>;
 
@@ -62,7 +62,7 @@ export function isOpenEstimate(estimate: { status: EstimateStatus }): boolean {
   return OPEN_ESTIMATE_STATUSES.includes(estimate.status);
 }
 
-export type SendBlocker = "notInDiagnosis" | "needsDiagnosis" | "empty" | null;
+type SendBlocker = "notInDiagnosis" | "needsDiagnosis" | "empty" | null;
 
 export function sendBlocker(
   order: { status: string; has_diagnosis: boolean },
@@ -86,7 +86,7 @@ export function toLaborVatRate(value: string): LaborVatRate {
   return VAT_RATES.find((rate) => rate === integerRate) ?? DEFAULT_LABOR_VAT_RATE;
 }
 
-export function toDraftLine(item: StaffEstimateItem): DraftLine {
+function toDraftLine(item: StaffEstimateItem): DraftLine {
   const common = {
     key: item.id,
     name: item.name,
@@ -141,7 +141,7 @@ function isPositiveQuantity(value: string): boolean {
   return isUnsignedDecimal(value) && toHundredths(value) > ZERO;
 }
 
-export function validateLine(line: DraftLine): LineErrors {
+function validateLine(line: DraftLine): LineErrors {
   const errors: LineErrors = {};
   const nameLength = line.name.trim().length;
   if (

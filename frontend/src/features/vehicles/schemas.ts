@@ -3,8 +3,8 @@ import { z } from "zod";
 import type { ValidationTranslator } from "@/features/auth/schemas";
 import type { Vehicle } from "@/lib/api/types";
 
-export const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/;
-export const PLATE_NUMBER_PATTERN = /^[A-Z]{1,3}[A-Z0-9]{2,5}$/;
+const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/;
+const PLATE_NUMBER_PATTERN = /^[A-Z]{1,3}[A-Z0-9]{2,5}$/;
 const PLATE_NUMBER_MIN_LENGTH = 4;
 const PLATE_NUMBER_MAX_LENGTH = 8;
 const YEAR_PATTERN = /^\d{4}$/;

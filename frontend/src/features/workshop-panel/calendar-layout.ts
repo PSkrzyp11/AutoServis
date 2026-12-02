@@ -19,22 +19,22 @@ export type CalendarWindow = {
   endMinutes: number;
 };
 
-export type TimedItem = {
+type TimedItem = {
   start_at: string;
   end_at: string;
 };
 
-export type OpeningTimes = {
+type OpeningTimes = {
   opens_at: string;
   closes_at: string;
 };
 
-export type BlockPlacement = {
+type BlockPlacement = {
   rowStart: number;
   rowSpan: number;
 };
 
-export function minutesFromTimeString(value: string): number {
+function minutesFromTimeString(value: string): number {
   const [hours = 0, minutes = 0] = value.split(":").map(Number);
   return hours * MINUTES_PER_HOUR + minutes;
 }

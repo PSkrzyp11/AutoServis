@@ -17,7 +17,7 @@ import {
 } from "@/lib/api/types";
 
 export const SKU_MAX_LENGTH = 64;
-export const PART_NAME_MIN_LENGTH = 2;
+const PART_NAME_MIN_LENGTH = 2;
 export const PART_NAME_MAX_LENGTH = 150;
 export const MOVEMENT_NOTE_MAX_LENGTH = 300;
 
@@ -26,8 +26,8 @@ const DEFAULT_VAT_RATE = "23";
 const DEFAULT_UNIT = "PIECE";
 const ZERO = BigInt(0);
 
-export type PartUnitOption = (typeof PART_UNITS)[number];
-export type PartVatRate = (typeof VAT_RATES)[number];
+type PartUnitOption = (typeof PART_UNITS)[number];
+type PartVatRate = (typeof VAT_RATES)[number];
 
 export type PartDraft = {
   sku: string;
@@ -39,8 +39,7 @@ export type PartDraft = {
   initialQuantity: string;
 };
 
-export type PartDraftErrorCode =
-  "invalidSku" | "partNameLength" | "invalidPrice" | "invalidQuantity";
+type PartDraftErrorCode = "invalidSku" | "partNameLength" | "invalidPrice" | "invalidQuantity";
 
 export type PartDraftErrors = Partial<Record<keyof PartDraft, PartDraftErrorCode>>;
 

@@ -21,7 +21,7 @@ export const bookingKeys = {
   myAppointments: ["my-appointments"] as const,
 };
 
-export type BookingRequest = {
+type BookingRequest = {
   workshop_id: string;
   service_type_id: string;
   vehicle_id: string;

@@ -14,10 +14,6 @@ from app.schemas.order import OrderPerson
 from app.services.invoice_pricing import vat_summary
 
 
-def to_invoice_summary(invoice: Invoice) -> InvoiceSummary:
-    return InvoiceSummary.model_validate(invoice)
-
-
 def to_invoice_list_item(invoice: Invoice) -> InvoiceListItem:
     return InvoiceListItem(
         **InvoiceSummary.model_validate(invoice).model_dump(),

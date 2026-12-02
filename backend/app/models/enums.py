@@ -74,9 +74,6 @@ class EstimateStatus(StrEnum):
     REJECTED = "REJECTED"
 
 
-OPEN_ESTIMATE_STATUSES = frozenset({EstimateStatus.DRAFT, EstimateStatus.SENT})
-
-
 class EstimateItemType(StrEnum):
     PART = "PART"
     LABOR = "LABOR"

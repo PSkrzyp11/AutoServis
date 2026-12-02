@@ -9,7 +9,7 @@ import { apiClient } from "@/lib/api/client";
 import { ApiError, toNetworkError } from "@/lib/api/errors";
 import type { AttachmentUpload, ChatMessage, ChatPage, MessageCreate } from "@/lib/api/types";
 
-export const CHAT_PAGE_SIZE = 30;
+const CHAT_PAGE_SIZE = 30;
 const SIGNED_LINK_REFRESH_MS = 10 * 60 * 1000;
 const PROCESSING_REFRESH_MS = 5 * 1000;
 
@@ -112,7 +112,7 @@ export function useChat(target: ChatTarget) {
   });
 }
 
-export type SendChatMessage = {
+type SendChatMessage = {
   body: string;
   photos: readonly PhotoCandidate[];
   onPhotoUploaded?: (key: string) => void;

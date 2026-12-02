@@ -2,10 +2,9 @@ import type { DashboardPeriodMetrics, WorkshopDashboard } from "@/lib/api/types"
 
 export type Trend = "up" | "down" | "flat";
 export type Tone = "good" | "bad" | "neutral";
-export type MetricFormat = "currency" | "count" | "hours" | "rate";
+type MetricFormat = "currency" | "count" | "hours" | "rate";
 
-export type KpiKey =
-  "invoiced" | "paid" | "completedOrders" | "repairTime" | "acceptance" | "noShow";
+type KpiKey = "invoiced" | "paid" | "completedOrders" | "repairTime" | "acceptance" | "noShow";
 
 export type KpiDelta = {
   kind: "relative" | "points";
@@ -70,7 +69,7 @@ const KPI_DEFINITIONS: readonly KpiDefinition[] = [
   },
 ];
 
-export function trendOf(current: number, previous: number): Trend {
+function trendOf(current: number, previous: number): Trend {
   if (current > previous) {
     return "up";
   }

@@ -3,8 +3,8 @@ import { addDays, type DayKey, daysBetween } from "@/lib/day-keys";
 export const DASHBOARD_FROM_PARAM = "from";
 export const DASHBOARD_TO_PARAM = "to";
 export const PERIOD_PRESET_DAYS = [7, 30, 90] as const;
-export const DEFAULT_PERIOD_DAYS = 30;
-export const MAX_PERIOD_DAYS = 366;
+const DEFAULT_PERIOD_DAYS = 30;
+const MAX_PERIOD_DAYS = 366;
 
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_KEY_LENGTH = 10;

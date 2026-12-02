@@ -8,10 +8,10 @@ import { notificationKeys } from "@/features/notifications/query-keys";
 import { orderKeys } from "@/features/orders/query-keys";
 import { workshopKeys } from "@/features/workshop-panel/api";
 
-export const REALTIME_SOCKET_PATH = "/api/v1/realtime/socket";
-export const RECONNECT_BASE_DELAY_MS = 1_000;
+const REALTIME_SOCKET_PATH = "/api/v1/realtime/socket";
+const RECONNECT_BASE_DELAY_MS = 1_000;
 export const RECONNECT_MAX_DELAY_MS = 30_000;
-export const ORIGIN_NOT_ALLOWED_CLOSE_CODE = 4403;
+const ORIGIN_NOT_ALLOWED_CLOSE_CODE = 4403;
 
 const SECURE_HTTP_PROTOCOL = "https:";
 
@@ -21,7 +21,7 @@ const realtimeEventSchema = z.object({
   workshop_id: z.string().nullish(),
 });
 
-export type RealtimeEvent = z.infer<typeof realtimeEventSchema>;
+type RealtimeEvent = z.infer<typeof realtimeEventSchema>;
 
 export function parseRealtimeEvent(data: unknown): RealtimeEvent | null {
   if (typeof data !== "string") {

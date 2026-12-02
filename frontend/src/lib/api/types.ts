@@ -47,7 +47,6 @@ export type WorkshopDashboard = Schemas["WorkshopDashboard"];
 export type DashboardPeriodMetrics = Schemas["PeriodMetrics"];
 export type RevenuePoint = Schemas["RevenuePoint"];
 export type SeriesGranularity = Schemas["SeriesGranularity"];
-export type OpenOrdersCount = Schemas["StatusCount"];
 export type MechanicWorkload = Schemas["MechanicWorkload"];
 export type TopService = Schemas["TopService"];
 export type OrderScope = Schemas["OrderScope"];
@@ -69,7 +68,6 @@ export type PartPage = Schemas["Page_PartRead_"];
 export type PartCreate = Schemas["PartCreate"];
 export type PartUpdate = Schemas["PartUpdate"];
 export type PartSortField = Schemas["PartSortField"];
-export type StockMovement = Schemas["StockMovementRead"];
 export type StockMovementPage = Schemas["Page_StockMovementRead_"];
 export type StockMovementCreate = Schemas["StockMovementCreate"];
 export type ManualMovementReason = Schemas["ManualMovementReason"];
@@ -120,17 +118,6 @@ export const BAY_TYPES = [
 ] as const satisfies readonly BayType[];
 
 export const VAT_RATES = ["23", "8", "5", "0"] as const;
-
-export const ORDER_STATUSES = [
-  "RECEIVED",
-  "DIAGNOSIS",
-  "WAITING_FOR_APPROVAL",
-  "WAITING_FOR_PARTS",
-  "IN_PROGRESS",
-  "READY",
-  "COMPLETED",
-  "CANCELLED",
-] as const satisfies readonly OrderStatus[];
 
 export const PART_UNITS = ["PIECE", "SET", "LITER"] as const satisfies readonly QuantityUnit[];
 

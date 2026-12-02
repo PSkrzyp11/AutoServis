@@ -26,7 +26,7 @@ const STATE_BORDER_CLASS_NAMES: Record<MaintenanceState, string> = {
   UNKNOWN: "border-dashed border-border",
 };
 
-export function MaintenanceStateBadge({ state }: { state: MaintenanceState }) {
+function MaintenanceStateBadge({ state }: { state: MaintenanceState }) {
   const t = useTranslations("maintenanceState");
   return <Badge variant={STATE_BADGE_VARIANTS[state]}>{t(state)}</Badge>;
 }

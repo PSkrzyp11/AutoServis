@@ -9,7 +9,7 @@ export const PROGRESS_STEPS = [
   "COMPLETED",
 ] as const satisfies readonly OrderStatus[];
 
-export type ProgressStep = (typeof PROGRESS_STEPS)[number];
+type ProgressStep = (typeof PROGRESS_STEPS)[number];
 
 const STEP_OF_STATUS: Record<OrderStatus, ProgressStep | null> = {
   RECEIVED: "RECEIVED",

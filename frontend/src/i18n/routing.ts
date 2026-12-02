@@ -34,7 +34,7 @@ export const routing = defineRouting({
   },
 });
 
-export type AppLocale = (typeof routing.locales)[number];
+type AppLocale = (typeof routing.locales)[number];
 export type AppPathname = keyof typeof routing.pathnames;
 export type StaticAppPathname = Exclude<AppPathname, `${string}[${string}]${string}`>;
 

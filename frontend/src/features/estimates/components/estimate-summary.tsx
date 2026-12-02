@@ -13,7 +13,7 @@ import { useFormatQuantity } from "@/hooks/use-format-quantity";
 import type { EstimateItem, StaffEstimateItem } from "@/lib/api/types";
 import { formatCurrency, formatNumber } from "@/lib/format";
 
-export type EstimateTotalsValues = {
+type EstimateTotalsValues = {
   laborNet: string;
   partsNet: string;
   totalNet: string;

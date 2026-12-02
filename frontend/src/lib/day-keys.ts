@@ -22,10 +22,6 @@ export function todayKey(now: Date = new Date()): DayKey {
   return DAY_KEY_FORMATTER.format(now);
 }
 
-export function dayKeyOf(isoTimestamp: string): DayKey {
-  return DAY_KEY_FORMATTER.format(new Date(isoTimestamp));
-}
-
 export function addDays(dayKey: DayKey, days: number): DayKey {
   return new Date(dayKeyToUtcMidnight(dayKey) + days * MILLISECONDS_PER_DAY)
     .toISOString()

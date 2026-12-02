@@ -1,15 +1,15 @@
 import type { BackendErrorCode, ErrorResponse } from "@/lib/api/types";
 
-export type ClientErrorCode = "NETWORK_ERROR" | "UNKNOWN_ERROR" | "UPLOAD_FAILED";
-export type ApiErrorCode = BackendErrorCode | ClientErrorCode;
+type ClientErrorCode = "NETWORK_ERROR" | "UNKNOWN_ERROR" | "UPLOAD_FAILED";
+type ApiErrorCode = BackendErrorCode | ClientErrorCode;
 
-export type FieldIssue = {
+type FieldIssue = {
   field: string;
   code: string;
   message: string;
 };
 
-export const NETWORK_ERROR_STATUS = 0;
+const NETWORK_ERROR_STATUS = 0;
 
 export class ApiError extends Error {
   readonly status: number;

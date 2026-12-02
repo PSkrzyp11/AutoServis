@@ -1,8 +1,8 @@
 import { addDays, type DayKey, isoWeekdayOf } from "@/lib/day-keys";
 
-export const BOOKING_DAYS_SHOWN = 21;
+const BOOKING_DAYS_SHOWN = 21;
 
-export type BookingDay = {
+type BookingDay = {
   key: DayKey;
   isOpen: boolean;
 };

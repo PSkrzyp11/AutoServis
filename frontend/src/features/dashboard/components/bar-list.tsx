@@ -1,6 +1,6 @@
 const FULL_WIDTH_PERCENT = 100;
 
-export type BarListItem = {
+type BarListItem = {
   key: string;
   label: string;
   value: number;
